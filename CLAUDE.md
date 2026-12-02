@@ -189,9 +189,10 @@ WeakCyl, and on 0x607 PrvStored (bit 0 of byte 7). **Uploaded and read in the
 car 22/11/2026**: 0x607 showed the previous drive after a power-up. The two
 `WeakCyl` rows and `PrvStored` were on no page and are not seen yet.
 
-**The TRI file carries the converter's version tags** (`canfuel/docs/firmware/changelog.md`,
-*Versions*): `v2.0` here is the TRI that goes with firmware 2.0, `v1.2` the one
-before. A new firmware MAJOR is a TRI change, tagged with the same number.
+**Which TRI goes with which firmware version** is in
+`canfuel/docs/firmware/changelog.md`, *Versions*: a table of versions and
+commits, no git tags. A new firmware MAJOR is a TRI change, and its commit
+here goes into that table.
 
 **0x601 changed layout on 2/12/2026** (the converter's torque rule): Torque
 (position 8) is whole Nm and **signed**, column 6 = 0 — below zero is engine
