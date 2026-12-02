@@ -53,7 +53,7 @@ before being asked for one. **This file is verified against display firmware
   the battery; `docs/sensors.md`, *Voltage*). 56 is the display's special
   default; any other value there is a plain multiplier.
 
-Offline validation also passes: 59 sensors in the right order, both Gen2
+Offline validation also passes: 60 sensors in the right order, both Gen2
 internal rows verbatim, `tools/validate_tri.py` clean on this file and on both
 reference files, all tests green.
 
@@ -141,7 +141,7 @@ DisplayVolt's column 17 is `27.30000000`, not 56, the calibration of
 
 ---
 
-## S-AQY.TRI — 59 sensors, do not reorder the rows
+## S-AQY.TRI — 60 sensors, do not reorder the rows
 
 ```
 RPM, Speed, CLT, FuelNow, FuelAvg, FuelTank, Range, Torque, Power,
@@ -154,7 +154,8 @@ IdleHealth, Misfires, IdleSec, MisfAvg, StartCrank, StartDip,
 StartClt, IdleNow, StartSeen, HealthLive,
 Cyl1, Cyl2, Cyl3, Cyl4, CylWeak, CylBlocks, CylNamed,
 DrvIdleMin, DrvHealth, DrvMisf, DrvWeak, DrvWeakCyl,
-PrvIdleMin, PrvHealth, PrvMisf, PrvWeak, PrvWeakCyl, PrvStored
+PrvIdleMin, PrvHealth, PrvMisf, PrvWeak, PrvWeakCyl, PrvStored,
+Pedal
 ```
 
 **APPEND, NEVER INSERT.** A TRI file is addressed by position and the display
@@ -187,6 +188,15 @@ seconds shown as minutes), Health, Misf (× 0.1), Weak (`× 0.5 − 64`),
 WeakCyl, and on 0x607 PrvStored (bit 0 of byte 7). **Uploaded and read in the
 car 22/11/2026**: 0x607 showed the previous drive after a power-up. The two
 `WeakCyl` rows and `PrvStored` were on no page and are not seen yet.
+
+**0x601 changed layout on 2/12/2026** (the converter's torque rule): Torque
+(position 8) is whole Nm and **signed**, column 6 = 0 — below zero is engine
+braking; Power (position 9) is one byte, whole kW with initOffset −64; byte 1
+is the new **`Pedal`, appended as position 60**, 0–100 %. The positions of
+Torque and Power did not move, so every page showing them still does.
+**The old rows read the new frame as nonsense, and the other way round**: this
+file and the converter's firmware of 2/12/2026 are uploaded and flashed
+together.
 
 **The twelve rows before the 0x604 rows read frame 0x603, which the converter transmits
 only while its `DBG_EN` jumper is fitted.** They read zero without it, and that is

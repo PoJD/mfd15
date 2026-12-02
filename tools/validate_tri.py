@@ -61,6 +61,7 @@ AQY_ORDER = [
     "Cyl1", "Cyl2", "Cyl3", "Cyl4", "CylWeak", "CylBlocks", "CylNamed",
     "DrvIdleMin", "DrvHealth", "DrvMisf", "DrvWeak", "DrvWeakCyl",
     "PrvIdleMin", "PrvHealth", "PrvMisf", "PrvWeak", "PrvWeakCyl", "PrvStored",
+    "Pedal",
 ]
 
 # Verified against the official Gen2 files. They write numbers in a shorter

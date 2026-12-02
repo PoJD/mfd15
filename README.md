@@ -31,22 +31,27 @@ before after the next power-up. `CylBlocks`, the two `WeakCyl` rows and
 `PrvStored` were on no page and are not seen yet. The first forty-one rows keep
 their positions.
 
+**0x601's new layout, 2/12/2026**: Torque signed in whole Nm (engine braking
+below zero), Power in whole kW in one byte (offset −64), and **`Pedal`
+appended as row 60**. Not uploaded yet: it goes in together with the
+converter firmware of the same day, never one without the other.
+
 **The whole build path, across all three repositories, is
 [`canfuel/docs/firmware/install.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/install.md).**
 The step this repository owns is step 2, and it is done.
 
 ## What the file does
 
-59 sensors. Nine of them read the car's powertrain CAN directly and work on
+60 sensors. Nine of them read the car's powertrain CAN directly and work on
 their own, with no converter present at all:
 
 RPM, Speed, CLT, OilTemp, TankL, AccelG, FuelCntRaw, DisplayVolt, DisplayTemp
 
-Ten are filled by the `canfuel` converter from frames 0x600, 0x601 and 0x602,
+Eleven are filled by the `canfuel` converter from frames 0x600, 0x601 and 0x602,
 which it transmits whenever it is powered:
 
 FuelNow, FuelAvg, FuelTank, Range, Torque, Power, Flow, VddConv, TripFuel,
-TripDist
+TripDist, and since 2/12/2026 Pedal
 
 The remaining twelve decode the converter's diagnostic frame 0x603, which is
 **only transmitted while JP1 is fitted**:
@@ -271,7 +276,7 @@ python -m unittest discover -s tools -p "test_*.py"
 
 ```
 tri/
-  S-AQY.TRI              production file, 59 sensors
+  S-AQY.TRI              production file, 60 sensors
   reference/             official Gen2 files used as examples
 logo/
   logo.bmp               start image: the car photo, 128 x 128, 24-bit BMP

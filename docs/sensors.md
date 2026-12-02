@@ -16,8 +16,8 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 5 | FuelAvg | average consumption l/100 km | 0x600 b2-3 | ❌ needs converter |
 | 6 | FuelTank | fuel in tank, damped | 0x600 b4-5 | ❌ needs converter |
 | 7 | Range | range estimate in km | 0x600 b6-7 | ❌ needs converter |
-| 8 | Torque | torque in Nm | 0x601 b2-3 | ❌ needs converter |
-| 9 | Power | instantaneous power in kW | 0x601 b0-1 | ❌ needs converter |
+| 8 | Torque | torque in Nm, signed | 0x601 b2-3 | ❌ needs converter |
+| 9 | Power | instantaneous power in kW, offset | 0x601 b0 | ❌ needs converter |
 | 10 | OilTemp | oil temperature | 0x420 b3 | ✅ yes |
 | 11 | TankL | fuel in tank, raw from the car | 0x320 b2 | ✅ yes |
 | 12 | AccelG | lateral (cornering) acceleration | 0x5A0 b0 | ✅ yes |
@@ -136,8 +136,14 @@ The seventh, #15, is a new addition described below.
 
 ## 8. Torque
 
-- **Source:** 0x601 bytes 2–3, big endian
-- **Formula:** `raw × 0.1` = Nm
+- **Source:** 0x601 bytes 2–3, big endian, **signed** (column 6 = 0)
+- **Formula:** `raw` = Nm, whole units since 2/12/2026 (tenths before)
+- **What it shows** (the converter's rule of 2/12/2026,
+  `canfuel/docs/firmware/frames.md`, *The rule of 2/12/2026*): zero standing
+  or cranking; the net torque while driving with the pedal pressed; with the
+  pedal at rest only **engine braking, below zero**, faded out towards idle;
+  filtered and updated about four times a second. Min −60: the drag line at
+  the rev limit is about 55 Nm, the deepest braking it can show.
 - **Why it goes through the converter and not straight from 0x280 b7:** the ECU
   sends **indicated** torque, i.e. what the combustion produces, not what
   reaches the wheels. Drag torque (friction, pumps, alternator) has to be
@@ -162,12 +168,25 @@ The seventh, #15, is a new addition described below.
 
 ## 9. Power
 
-- **Source:** 0x601 bytes 0–1, big endian
-- **Formula:** `raw × 0.1` = kW
+- **Source:** 0x601 byte 0, unsigned with an offset
+- **Formula:** `raw − 64` = kW (initOffset −64): 64 is zero, below it engine
+  braking. Whole kW since 2/12/2026 (two bytes of tenths before); the byte it
+  freed carries the pedal. Min −40: 55 Nm at the rev limit is about 37 kW.
 - **Why through the converter:** `power = torque × rpm ÷ 9550`. The MFD15
   cannot compute it — per the manual, the math channels (MathChannel1-8) exist
   only on the MFD28/32 Gen2. The MFD15 does not have them, so the converter has
   to compute it and send the finished value.
+
+## Pedal — the accelerator pedal (row 60, appended 2/12/2026)
+
+- **Source:** 0x601 byte 1, unsigned
+- **Formula:** `raw` = per cent of the pedal's travel, 0–100
+- **What it is:** 0x280 byte 5 as a share of its measured travel — 35 at rest
+  on the throttle body fitted 2/10/2026, 218 on the full-throttle plateau.
+  Its first step off rest is a 6 % jump, so the converter walks the shown
+  value through 0–6 % slowly and follows fast above it: no 0 ↔ 6 flicker on a
+  light foot, under a second of lag from rest to the floor.
+  `canfuel/docs/firmware/frames.md`, *The pedal — 0x601 b1*.
 
 ## 10. OilTemp — oil temperature
 
