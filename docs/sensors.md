@@ -385,6 +385,34 @@ The seventh, #15, is a new addition described below.
 | DrvWeakCyl / PrvWeakCyl | 5 | `raw` | the cylinder that was weakest most often |
 | PrvStored | 0x607 byte 7 bit 0 | `(raw & 1) >> 0` | a previous drive was found in the EEPROM |
 
+## The knock control's retard through a pull: PullRetard, DrvRetard, DrvKnocks, PrvKnocks (rows 61–64, appended 18/12/2026)
+
+- **Source:** byte 6 of 0x605 (two nibbles) and byte 6 of 0x606 and 0x607,
+  converter firmware 3.0 on. **Transmitted always.** Appended, **not yet
+  uploaded**.
+- **What it is:** an approximation of VCDS block 020 from the bus alone —
+  whether the ECU's knock control took spark back in a full-throttle pull,
+  how much, and how often in the drive. A pull is the pedal on the floor
+  for a second; no cylinder is named. What it can and cannot see is
+  `canfuel/docs/firmware/frames.md`, *The knock control's retard through a
+  pull*.
+- **How to read it: 0 is a clean pull, any other figure is spark taken
+  back.** `PullRetard` keeps the last pull's figure until the next pull.
+
+| Row | Byte | Formula | Meaning |
+|---|---|---|---|
+| PullRetard | 0x605 byte 6, low nibble | `(raw & 0x0F) >> 0` | the largest retard of the pull now running or the last one, in bits of the ECU's torque byte (about a degree each at 4,700–5,900 rpm on the ECU images of 17/12/2026); 14 = 14 or more; **15 = not known** (no pull read yet this drive) |
+| DrvRetard | 0x605 byte 6, high nibble | `(raw & 0xF0) >> 4` | the largest of the drive; 15 = not known |
+| DrvKnocks | 0x606 byte 6 | `raw` | how many times in this drive a retard appeared or grew; a floor; 255 = not known |
+| PrvKnocks | 0x607 byte 6 | `raw` | the previous drive's, from the converter's EEPROM; 255 = not known |
+
+- **Limits 15 and 255**, the fields' whole range; pop and blink off. The
+  mask is applied before the shift (`docs/tri-format.md`), the same way as
+  the flag rows; `S-LINKG4X.TRI`'s `CruiseStatus` is the official precedent
+  for a high nibble (shift 4, mask F0).
+- **On firmware 2.1 and earlier** byte 6 of all three frames is 255, so the
+  rows read 15, 15, 255 and 255.
+
 ## Voltage — what was found and what to do about it
 
 ### There is no voltage on the CAN bus

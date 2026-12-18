@@ -46,6 +46,25 @@ class TestRealFiles(unittest.TestCase):
             "VddConv", "DisplayVolt", "DisplayTemp",
         ])
 
+    def test_the_knock_rows_are_two_nibbles_and_two_bytes(self):
+        """Positions 61-64, appended with converter firmware 3.0: byte 6 of
+        0x605 as two nibbles -- `(raw & mask) >> shift`, the mask first
+        (docs/tri-format.md) -- and byte 6 of 0x606 and of 0x607 whole.
+        canfuel's test/test_txframes.c pins the same offsets from its side."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        rows = {c[9]: c for c in (l[:-1].split(";") for l in lines[1:] if l.strip())}
+        want = {            # CanID, start byte, length, shift, mask
+            "PullRetard": ("0605", "6", "1", "0", "000F"),
+            "DrvRetard":  ("0605", "6", "1", "4", "00F0"),
+            "DrvKnocks":  ("0606", "6", "1", "0", "0000"),
+            "PrvKnocks":  ("0607", "6", "1", "0", "0000"),
+        }
+        for name, cols in want.items():
+            r = rows[name]
+            self.assertEqual((r[1], r[3], r[4], r[6], r[7]), cols, name)
+            self.assertEqual((r[5], r[10], r[11]), ("1", "1.00000000", "0.00000000"), name)
+        self.assertEqual(_names()[60:], list(want))
+
     def test_internal_gen2_lines_are_verbatim(self):
         """DisplayTemp verbatim; DisplayVolt verbatim but for its calibration."""
         text = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig")

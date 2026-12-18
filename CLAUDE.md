@@ -53,7 +53,7 @@ before being asked for one. **This file is verified against display firmware
   the battery; `docs/sensors.md`, *Voltage*). 56 is the display's special
   default; any other value there is a plain multiplier.
 
-Offline validation also passes: 60 sensors in the right order, both Gen2
+Offline validation also passes: 64 sensors in the right order, both Gen2
 internal rows verbatim, `tools/validate_tri.py` clean on this file and on both
 reference files, all tests green.
 
@@ -141,7 +141,7 @@ DisplayVolt's column 17 is `27.30000000`, not 56, the calibration of
 
 ---
 
-## S-AQY.TRI — 60 sensors, do not reorder the rows
+## S-AQY.TRI — 64 sensors, do not reorder the rows
 
 ```
 RPM, Speed, CLT, FuelNow, FuelAvg, FuelTank, Range, Torque, Power,
@@ -155,7 +155,8 @@ StartClt, IdleNow, StartSeen, HealthLive,
 Cyl1, Cyl2, Cyl3, Cyl4, CylWeak, CylBlocks, CylNamed,
 DrvIdleMin, DrvHealth, DrvMisf, DrvWeak, DrvWeakCyl,
 PrvIdleMin, PrvHealth, PrvMisf, PrvWeak, PrvWeakCyl, PrvStored,
-Pedal
+Pedal,
+PullRetard, DrvRetard, DrvKnocks, PrvKnocks
 ```
 
 **APPEND, NEVER INSERT.** A TRI file is addressed by position and the display
@@ -202,6 +203,20 @@ Torque and Power did not move, so every page showing them still does.
 **The old rows read the new frame as nonsense, and the other way round**: this
 file and the converter's firmware of 2/12/2026 are uploaded and flashed
 together.
+
+**The four rows after `Pedal`, positions 61–64, are the knock control's
+retard through a full-throttle pull** (18/12/2026, converter firmware 3.0):
+`PullRetard` and `DrvRetard` are the two nibbles of 0x605 byte 6 (mask 000F;
+shift 4, mask 00F0) — the largest retard of the last pull and of the drive,
+in bits of the ECU's torque byte, **0 a clean pull and 15 "not known"**;
+`DrvKnocks` and `PrvKnocks` are byte 6 of 0x606 and of 0x607, how many times
+a retard appeared or grew in this drive and in the previous one, 255 "not
+known". `canfuel/docs/firmware/frames.md`, *The knock control's retard
+through a pull*, has what they mean. **Not uploaded yet**: this file and
+firmware 3.0 go in together. Until then the display reads byte 6 of all
+three frames as 255 from firmware 2.1 — the new rows would show 15, 15, 255
+and 255 — and nothing else differs, so uploading this file before the flash
+breaks no page.
 
 **The twelve rows before the 0x604 rows read frame 0x603, which the converter transmits
 only while its `DBG_EN` jumper is fitted.** They read zero without it, and that is

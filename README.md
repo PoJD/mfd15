@@ -36,13 +36,18 @@ below zero), Power in whole kW in one byte (offset −64), and **`Pedal`
 appended as row 60**. Not uploaded yet: it goes in together with the
 converter firmware of the same day, never one without the other.
 
+**The knock control's retard through a pull, 18/12/2026**: four rows
+appended as 61–64 — `PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks` —
+for converter firmware 3.0. Not uploaded yet: it goes in together with that
+firmware.
+
 **The whole build path, across all three repositories, is
 [`canfuel/docs/firmware/install.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/install.md).**
 The step this repository owns is step 2, and it is done.
 
 ## What the file does
 
-60 sensors. Nine of them read the car's powertrain CAN directly and work on
+64 sensors. Nine of them read the car's powertrain CAN directly and work on
 their own, with no converter present at all:
 
 RPM, Speed, CLT, OilTemp, TankL, AccelG, FuelCntRaw, DisplayVolt, DisplayTemp
@@ -84,6 +89,15 @@ cylinder it was; PrvStored says a previous drive was found at all:
 
 DrvIdleMin, DrvHealth, DrvMisf, DrvWeak, DrvWeakCyl,
 PrvIdleMin, PrvHealth, PrvMisf, PrvWeak, PrvWeakCyl, PrvStored
+
+The last four are the knock control's retard through a full-throttle pull,
+from converter firmware 3.0 on — VCDS block 020's question without VCDS: the
+largest retard found in the last pull and in the drive (0 is a clean pull; in
+bits of the ECU's torque byte, about a degree each at 4,700–5,900 rpm on this
+car's present ECU image; 15 is "not known"), and how many times a retard
+appeared or grew in this drive and in the previous one (255 "not known"):
+
+PullRetard, DrvRetard, DrvKnocks, PrvKnocks
 
 `canfuel/docs/firmware/frames.md` is the authority on every layout above, and the flag
 and reset-cause bits are tabulated there.
@@ -276,7 +290,7 @@ python -m unittest discover -s tools -p "test_*.py"
 
 ```
 tri/
-  S-AQY.TRI              production file, 60 sensors
+  S-AQY.TRI              production file, 64 sensors
   reference/             official Gen2 files used as examples
 logo/
   logo.bmp               start image: the car photo, 128 x 128, 24-bit BMP

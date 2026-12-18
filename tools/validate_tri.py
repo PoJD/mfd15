@@ -62,6 +62,7 @@ AQY_ORDER = [
     "DrvIdleMin", "DrvHealth", "DrvMisf", "DrvWeak", "DrvWeakCyl",
     "PrvIdleMin", "PrvHealth", "PrvMisf", "PrvWeak", "PrvWeakCyl", "PrvStored",
     "Pedal",
+    "PullRetard", "DrvRetard", "DrvKnocks", "PrvKnocks",
 ]
 
 # Verified against the official Gen2 files. They write numbers in a shorter
