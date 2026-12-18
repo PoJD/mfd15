@@ -16,24 +16,30 @@ circulation; it is not this, and it is not needed for anything here.
 
 A separate repo because the TRI file changes at a different rate than the
 firmware, and because it is the one part of the project somebody else with a
-Beetle and an MFD15 might want — it is usable even without the converter (six
-channels then read zero).
+Beetle and an MFD15 might want — it is usable even without the converter (nine
+rows read the car or the display; the other fifty-five then read zero or
+"not known").
 
 ---
 
 ## What this repository holds
 
-**`tri/S-AQY.TRI` is final and verified on a real display**, uploaded through
-oDSS and checked in the vehicle with the converter fitted and transmitting.
+**`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
+checked in the vehicle with the converter fitted and transmitting. **The
+display carries the TRI of firmware 2.0/2.1 (`06bbba3`); this tree is the
+TRI of firmware 3.0** (rows 61–64 and the one "not known"), uploaded only
+together with that firmware — canfuel's `docs/firmware/changelog.md`,
+*Versions*, says which is in the car.
 
 - All nine channels that read the car's bus directly show correct values.
-- The ten channels fed from 0x600, 0x601 and 0x602 show correct values against
-  the converter.
+- The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
+  2/12/2026) show correct values against the converter.
 - The twelve channels fed from 0x603 read 0 unless the converter's `DBG_EN`
   jumper (JP1) is fitted, because that frame is not transmitted without it.
   Zero there is a missing jumper, not a fault.
 - The ten channels fed from 0x604 were uploaded and read in the car:
-  `IdleHealth` leaves 255 after 30 s of idle and settles, `StartCrank` shows
+  `IdleHealth` left "not known" once the idle had been graded (30 s then;
+  about 5 s since firmware 2.1) and settled, `StartCrank` shows
   the start, and the rest read as expected.
   `Misfires` and `MisfAvg`, positions 33 and 35 since layout 2 (4/11/2026),
   were read in the car the same day after the converter was flashed and the
@@ -57,15 +63,16 @@ Offline validation also passes: 64 sensors in the right order, both Gen2
 internal rows verbatim, `tools/validate_tri.py` clean on this file and on both
 reference files, all tests green.
 
-### There is no outstanding work in this repo
+### No work is outstanding here beyond the next upload
 
-The TRI file is done. Do not change it speculatively — but it is no longer
+The TRI file is done for firmware 3.0, and waits to be uploaded with it. Do not change it speculatively — but it is no longer
 frozen against the converter: every value `canfuel` transmits now has a row
 here, and a new field in `canfuel/docs/firmware/frames.md` needs one adding in the same
 breath.
 
 **The project's plan lives in `canfuel/docs/firmware/install.md`** and step 2 — the one
-this repository owns — is done. Nothing here tracks "what next"; that document
+this repository owns — is done once, and repeated with every major firmware
+version. Nothing here tracks "what next"; that document
 does, for all three repositories.
 
 The one standing obligation is the coupling to the converter: the layout in
@@ -160,7 +167,7 @@ PullRetard, DrvRetard, DrvKnocks, PrvKnocks
 ```
 
 **APPEND, NEVER INSERT.** A TRI file is addressed by position and the display
-is already configured against the first sixteen. Everything after
+is already configured against the rows it has. Everything after
 `DisplayTemp` was appended for exactly that reason, and the two Gen2 internal
 rows being in the middle of the file rather than at the end is a consequence of
 it, not an error — `S-LINKG4X.TRI` has its internal rows in the middle too.
@@ -186,7 +193,11 @@ showed one of the old two shows the new one in its place.
 (22/11/2026), also not behind the jumper: Cyl1–Cyl4 as `raw × 0.5 − 64.5`
 (− 64 before firmware 3.0), per cent of a stroke from the four's mean, "not
 known" −64.5; CylWeak 1–4; CylBlocks; CylNamed, bit 0 of byte 7. **Uploaded and read in the
-car 22/11/2026** (`README.md`, *Status*; `CylBlocks` on no page yet);
+car 22/11/2026** (`README.md`, *Status*; `CylBlocks` was on no page then).
+**Since firmware 2.1 (18/12/2026)** the cylinders are named by the
+camshaft's mark, a figure comes at every idling stroke standing or
+crawling, CylBlocks counts figures and CylNamed says the mark holds a name
+now — the rows did not move;
 `canfuel/docs/firmware/frames.md` has the layout and what the values mean.
 
 **The eleven rows after `CylNamed` read 0x606 and 0x607**, this drive's and
@@ -194,7 +205,7 @@ the previous drive's warm idles, one layout for both: IdleMin (two bytes,
 seconds shown as minutes), Health, Misf (× 0.1), Weak (`× 0.5 − 64.5`),
 WeakCyl, and on 0x607 PrvStored (bit 0 of byte 7). **Uploaded and read in the
 car 22/11/2026**: 0x607 showed the previous drive after a power-up. The two
-`WeakCyl` rows and `PrvStored` were on no page and are not seen yet.
+`WeakCyl` rows and `PrvStored` were on no page then.
 
 **Which TRI goes with which firmware version** is in
 `canfuel/docs/firmware/changelog.md`, *Versions*: a table of versions and
@@ -206,9 +217,9 @@ here goes into that table.
 braking; Power (position 9) is one byte, whole kW with initOffset −64; byte 1
 is the new **`Pedal`, appended as position 60**, 0–100 %. The positions of
 Torque and Power did not move, so every page showing them still does.
-**The old rows read the new frame as nonsense, and the other way round**: this
-file and the converter's firmware of 2/12/2026 are uploaded and flashed
-together.
+**The old rows read the new frame as nonsense, and the other way round**: the
+file and the converter's firmware of 2/12/2026 (2.0) were uploaded and
+flashed together, as every major version since is.
 
 **The four rows after `Pedal`, positions 61–64, are the knock control's
 retard through a full-throttle pull** (18/12/2026, converter firmware 3.0):
@@ -354,12 +365,16 @@ The original measurement text is kept; the corrections sit alongside it.
 
 ## Related repositories
 
-Two siblings sit next to this one, with separate toolchains and separate GitHub
+Three siblings sit next to this one, with separate toolchains and separate GitHub
 remotes under `PoJD/`. The directory above them is deliberately not a git repo,
 so always run git inside one of the three.
 
 - `canfuel` — the firmware that fills frames 0x600–0x607
 - `kicad` — the converter board
+- `aqyecu` — the development car's own engine (since 17/12/2026): the idle
+  investigation the rows of 0x604 to 0x607 serve, the recorded drives,
+  `tools/cylscan.py`, and `tools/displaylog.py`, which reads the display's
+  photographed summaries. Not needed for a device.
 
 **`canfuel/docs/firmware/refuted.md` collects the refuted hypotheses of all three
 repositories.** The two inaccuracies above are entries B7 and B8 there, and the

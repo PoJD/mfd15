@@ -71,9 +71,11 @@ display itself. The channel number goes in column 4 (Start byte):
 | 10 | GearCalc |
 | 11 | FlexFuel |
 
-These two rows are copied verbatim. They are verified against the official Gen2
-files and write their numbers in a shorter form than the other rows — do not
-reformat them:
+These two rows are copied from the official Gen2 files, which write their
+numbers in a shorter form than the other rows — do not reformat them. The one
+exception in `S-AQY.TRI` is DisplayVolt's column 17, the calibration below,
+written in the long form (`27.30000000`); `tools/validate_tri.py` holds both
+the official text and that one column:
 
 ```
 0;FFF;0;4;230;0;0;0;1;DisplayVolt;1;0;1;0;1023;0;56;1;10;16;255;0;0;0;0;0;

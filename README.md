@@ -8,42 +8,50 @@ documentation for the format.
 
 ## Status
 
-**Final.** `tri/S-AQY.TRI` has been uploaded to the display and verified in the
-vehicle, with the converter fitted and transmitting. Every channel that reads
-the vehicle's bus shows correct values, and so do the converter's.
+**In the display: the TRI of firmware 2.1** (mfd15 `06bbba3`, uploaded
+2/12/2026 with firmware 2.0; 2.1 of 18/12/2026 kept it). It has been
+verified in the vehicle with the converter fitted and transmitting: every
+channel that reads the vehicle's bus shows correct values, and so do the
+converter's. **This tree is ahead of the display**: the four knock rows and
+the one "not known" of firmware 3.0 (below) are uploaded together with that
+firmware, never one without the other. canfuel's
+[`docs/firmware/changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)
+maps every converter version to the TRI commit that goes with it.
 
 The twelve channels fed from frame 0x603 read 0 unless the converter's `DBG_EN`
 jumper (JP1) is fitted — that frame is not transmitted at all without it. Zero
 there is a missing jumper, not a fault.
 
-The last ten rows, frame 0x604, have been uploaded with the rest and read in
-the car against the converter: `IdleHealth` left 255 after half a minute of
-idle and settled on a plausible value, `StartCrank` shows the start, and the
-other rows read as expected. The first thirty-one rows kept their positions.
+How the rows came, in order (rows are only ever appended):
 
-**The eighteen rows after them, frames 0x605 to 0x607** (22/11/2026): each
-cylinder's share of a standing idle, and a summary of this drive's and the
-previous drive's warm idles. **Uploaded and read in the car on 22/11/2026**,
-two drives with long warm stops: the four cylinders, `CylWeak` and `CylNamed`
-plausible block by block, this drive's rows filling from the warm idle, and the
-previous drive's reading 255 until a record was stored, then showing the drive
-before after the next power-up. `CylBlocks`, the two `WeakCyl` rows and
-`PrvStored` were on no page and are not seen yet. The first forty-one rows keep
-their positions.
-
-**0x601's new layout, 2/12/2026**: Torque signed in whole Nm (engine braking
-below zero), Power in whole kW in one byte (offset −64), and **`Pedal`
-appended as row 60**. Not uploaded yet: it goes in together with the
-converter firmware of the same day, never one without the other.
-
-**The knock control's retard through a pull, 18/12/2026**: four rows
-appended as 61–64 — `PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks` —
-for converter firmware 3.0. Not uploaded yet: it goes in together with that
-firmware.
+- **Rows 32–41, frame 0x604**: uploaded and read in the car against the
+  converter: `IdleHealth` settled on a plausible value after the idle had
+  been graded (30 s then; about 5 s since firmware 2.1), `StartCrank` showed
+  the start, and the other rows read as expected.
+- **Rows 42–59, frames 0x605 to 0x607** (22/11/2026, firmware 1.2): each
+  cylinder's share of the idle, and a summary of this drive's and the
+  previous drive's warm idles. Uploaded and read in the car on 22/11/2026,
+  two drives with long warm stops: this drive's rows filling from the warm
+  idle, and the previous drive's reading "not known" until a record was
+  stored, then the drive before after the next power-up. `CylBlocks`, the
+  two `WeakCyl` rows and `PrvStored` were on no page then.
+  **Since firmware 2.1 (18/12/2026) the cylinders are named by the
+  camshaft's mark** and a figure comes at every idling stroke, standing or
+  crawling; the rows are where they were, the figures before 18/12 are not
+  comparable.
+- **0x601's new layout and row 60, `Pedal`** (2/12/2026, firmware 2.0):
+  Torque signed in whole Nm (engine braking below zero), Power in whole kW
+  in one byte (offset −64). Uploaded with firmware 2.0.
+- **Rows 61–64, the knock control's retard through a pull** (18/12/2026,
+  firmware 3.0) — `PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks` — and
+  **one "not known" on every row of 0x604 to 0x607**: a figure under the
+  row's range, −1 on most (`docs/sensors.md`). Not uploaded yet: it goes in
+  together with firmware 3.0.
 
 **The whole build path, across all three repositories, is
 [`canfuel/docs/firmware/install.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/install.md).**
-The step this repository owns is step 2, and it is done.
+The step this repository owns is step 2; it is done again with every major
+version of the converter.
 
 ## What the file does
 
@@ -75,18 +83,20 @@ StartClt, IdleNow, StartSeen, HealthLive
 
 The last seven decode the cylinder frame 0x605, transmitted like 0x604
 whenever the converter is powered: each cylinder's deviation from the four's
-mean at a standing idle, in per cent of one stroke, the weakest cylinder, how
-many 19-second blocks of idle the values come from, and whether the naming
-of the cylinders was clear. "Not known" reads −64.5 on the four cylinder
-rows, −1 on the others:
+mean at idle, standing or crawling, in per cent of one stroke, named by the
+camshaft's mark (firmware 2.1 on); the weakest cylinder; how many figures
+were made this start; and whether the mark holds a name now. "Not known"
+reads −64.5 on the four cylinder rows, −1 on CylWeak and CylBlocks;
+CylNamed is a flag:
 
 Cyl1, Cyl2, Cyl3, Cyl4, CylWeak, CylBlocks, CylNamed
 
-The last eleven decode 0x606 and 0x607: a summary of the warm standing idle
-(oil at 85 °C and above) of this drive, and of the previous one as the
-converter's EEPROM kept it — minutes of warm idle, the mean IdleHealth, the
+The last eleven decode 0x606 and 0x607: a summary of the warm idle (oil at
+85 °C and above) of this drive, and of the previous one as the converter's
+EEPROM kept it — minutes of warm standing idle, the mean IdleHealth, the
 misfire estimate per minute, the weakest cylinder's mean deviation and which
-cylinder it was; PrvStored says a previous drive was found at all:
+cylinder it was (these two over every warm figure of 0x605, crawling ones
+included); PrvStored says a previous drive was found at all:
 
 DrvIdleMin, DrvHealth, DrvMisf, DrvWeak, DrvWeakCyl,
 PrvIdleMin, PrvHealth, PrvMisf, PrvWeak, PrvWeakCyl, PrvStored
@@ -104,7 +114,7 @@ PullRetard, DrvRetard, DrvKnocks, PrvKnocks
 and reset-cause bits are tabulated there.
 
 **Rows are appended, never inserted.** A TRI file is addressed by position and
-the display is already configured against the first sixteen; putting a new
+the display is already configured against the rows before it; putting a new
 sensor in the middle silently repoints every gauge after it.
 
 ## Prerequisites
@@ -165,10 +175,12 @@ rejoin until the display is asked for one.
 
 **6. Check it against the car.** The CAN icon must be **green** — that is the
 display saying it is seeing the bus — and the sensor list must match the
-thirty-one under *What the file does* above, showing live values for the nine
-that read the car directly. The ten fed by the converter read 0 until `canfuel`
-transmits, and the twelve fed by 0x603 read 0 unless the converter's `DBG_EN`
-jumper is fitted. Both are correct rather than a fault.
+sixty-four under *What the file does* above, showing live values for the nine
+that read the car directly. Until `canfuel` transmits, the eleven of 0x600 to
+0x602 read 0 and the rows of 0x604 to 0x607 their "not known" (−1, −64.5,
+−51 °C; on firmware 3.0); the twelve fed by 0x603 read 0 unless the
+converter's `DBG_EN` jumper is fitted. All of that is correct rather than a
+fault.
 
 **Confirming the upload alone, with no car:** `DisplayVolt` must show a
 realistic ~12–14 V. It is an internal sensor of the display, so it is live
@@ -310,10 +322,11 @@ where in the display configuration.
 
 ## Related repositories
 
-This repository is useful **on its own** — nine of the sixteen sensors read the
-car's bus directly, so a Beetle with an MFD15 and no converter still gets rpm,
-speed, coolant, oil, tank level, acceleration and the raw fuel counter. The
-other seven need the converter, which is the other two repositories. Clone them
+This repository is useful **on its own** — nine of the sixty-four sensors read
+the car's bus or the display itself, so a Beetle with an MFD15 and no converter
+still gets rpm, speed, coolant, oil, tank level, acceleration and the raw fuel
+counter. The other fifty-five need the converter, which is the other two
+repositories. Clone them
 side by side if you want the whole thing.
 
 **Building the whole thing?** [`canfuel/docs/firmware/install.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/install.md)
@@ -323,10 +336,11 @@ happen. Uploading the TRI file — the part that lives here — is step 2 of sev
 | Repository | What it holds | Go there for |
 |---|---|---|
 | **`mfd15`** (this one) | the display configuration | `tri/S-AQY.TRI`, `docs/sensors.md` — what every gauge reads and where it comes from |
-| [`canfuel`](https://github.com/PoJD/canfuel) | the converter firmware | how the seven converter channels are computed; `docs/firmware/frames.md` is the layout this repository consumes |
+| [`canfuel`](https://github.com/PoJD/canfuel) | the converter firmware | how the fifty-five converter channels are computed; `docs/firmware/frames.md` is the layout this repository consumes |
 | [`kicad`](https://github.com/PoJD/kicad) | the converter board | `canfuel/docs/harness.md` — **how to make the loom and wire it into the car**, including the plug C pins this display supplies the converter from |
+| [`aqyecu`](https://github.com/PoJD/aqyecu) | the development car's own engine | not needed for a device: the idle investigation the engine-health rows (0x604 to 0x607) were built for, the recorded drives, and `tools/displaylog.py`, which reads the display's photographed summaries |
 
-**The coupling that can bite** is the layout of frames 0x600 and 0x601:
+**The coupling that can bite** is the layout of frames 0x600 to 0x607:
 `canfuel/docs/firmware/frames.md` defines it and `tri/S-AQY.TRI` consumes it. If one
 changes without the other, nothing errors — the display just shows plausible
 wrong numbers, which is worse. `canfuel/test/test_txframes.c` pins every offset

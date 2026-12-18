@@ -12,7 +12,8 @@ What is checked:
   - a valid CAN ID (hex, or FFF for internal sensors)
   - Format, Length and sensor type within their allowed values
   - for S-AQY.TRI additionally the exact order of the sensors and the
-    verbatim text of the two Gen2 internal rows
+    text of the two Gen2 internal rows (verbatim but for DisplayVolt's
+    calibrated column 17)
 
 Usage:
     python tools/validate_tri.py tri/S-AQY.TRI

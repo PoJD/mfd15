@@ -7,31 +7,85 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 
 ## Overview
 
-| # | Name in TRI | What it is | Source | Works immediately? |
+| # | Name in TRI | What it is | Source | Works without the converter? |
 |---|---|---|---|---|
 | 1 | RPM | engine speed | 0x280 b2-3 | ✅ yes |
 | 2 | Speed | vehicle speed | 0x1A0 b2-3 | ✅ yes |
 | 3 | CLT | coolant temperature | 0x288 b1 | ✅ yes |
-| 4 | FuelNow | instantaneous consumption l/100 km | 0x600 b0-1 | ❌ needs converter |
-| 5 | FuelAvg | average consumption l/100 km | 0x600 b2-3 | ❌ needs converter |
+| 4 | FuelNow | instantaneous consumption, l/100 km moving, l/h standing | 0x600 b0-1 | ❌ needs converter |
+| 5 | FuelAvg | average consumption since the last fill | 0x600 b2-3 | ❌ needs converter |
 | 6 | FuelTank | fuel in tank, damped | 0x600 b4-5 | ❌ needs converter |
-| 7 | Range | range estimate in km | 0x600 b6-7 | ❌ needs converter |
-| 8 | Torque | torque in Nm, signed | 0x601 b2-3 | ❌ needs converter |
-| 9 | Power | instantaneous power in kW, offset | 0x601 b0 | ❌ needs converter |
+| 7 | Range | range estimate, km | 0x600 b6-7 | ❌ needs converter |
+| 8 | Torque | net torque, Nm, signed | 0x601 b2-3 | ❌ needs converter |
+| 9 | Power | power, kW, offset | 0x601 b0 | ❌ needs converter |
 | 10 | OilTemp | oil temperature | 0x420 b3 | ✅ yes |
-| 11 | TankL | fuel in tank, raw from the car | 0x320 b2 | ✅ yes |
+| 11 | TankL | fuel in tank, raw from the car | 0x320 b2 mask 7F | ✅ yes |
 | 12 | AccelG | lateral (cornering) acceleration | 0x5A0 b0 | ✅ yes |
-| 13 | FuelCntRaw | raw fuel counter from the ECU | 0x480 b2-3 | ✅ yes |
-| 14 | DisplayVolt | display supply voltage (= car's 12 V) | MFD internal sensor | ✅ yes, after calibration |
-| 15 | VddConv | the 5 V rail as the converter sees it | 0x601 b6-7 | ❌ needs converter |
+| 13 | FuelCntRaw | raw fuel counter from the ECU | 0x480 b2-3 mask 7FFF | ✅ yes |
+| 14 | VddConv | the 5 V rail as the converter sees it | 0x601 b6-7 | ❌ needs converter |
+| 15 | DisplayVolt | display supply voltage (= car's 12 V) | MFD internal sensor | ✅ yes |
+| 16 | DisplayTemp | the display's own temperature | MFD internal sensor | ✅ yes |
+| 17 | Flow | fuel flow, l/h | 0x601 b4-5 | ❌ needs converter |
+| 18 | TripFuel | fuel since the last fill | 0x602 b0-3 | ❌ needs converter |
+| 19 | TripDist | distance since the last fill | 0x602 b4-7 | ❌ needs converter |
+| 20 | CanRxErr | CAN receive error counter | 0x603 b0 | ❌ JP1 on the converter |
+| 21 | CanTxErr | CAN transmit error counter | 0x603 b1 | ❌ JP1 on the converter |
+| 22 | ComStat | CAN status bits | 0x603 b2 mask 3F | ❌ JP1 on the converter |
+| 23 | CanOK | flag | 0x603 b3 mask 01 | ❌ JP1 on the converter |
+| 24 | Silent | flag | 0x603 b3 mask 02 | ❌ JP1 on the converter |
+| 25 | Unhealthy | flag | 0x603 b3 mask 04 | ❌ JP1 on the converter |
+| 26 | DataLive | flag | 0x603 b3 mask 08 | ❌ JP1 on the converter |
+| 27 | PersistOK | flag | 0x603 b3 mask 10 | ❌ JP1 on the converter |
+| 28 | UnhealthyNow | flag | 0x603 b3 mask 20 | ❌ JP1 on the converter |
+| 29 | ResetCause | why the PIC last reset | 0x603 b4 mask 1F | ❌ JP1 on the converter |
+| 30 | TxRefused | frames the converter could not send | 0x603 b5 | ❌ JP1 on the converter |
+| 31 | Uptime | time since power-up | 0x603 b6-7 | ❌ JP1 on the converter |
+| 32 | IdleHealth | how evenly the engine idles | 0x604 b0 | ❌ needs converter |
+| 33 | Misfires | estimate of the ECU's misfire counter, last minute of idle | 0x604 b1 | ❌ needs converter |
+| 34 | IdleSec | idle graded this start | 0x604 b2 | ❌ needs converter |
+| 35 | MisfAvg | misfires a minute over the start | 0x604 b3 | ❌ needs converter |
+| 36 | StartCrank | crank time of the start | 0x604 b4 | ❌ needs converter |
+| 37 | StartDip | rpm lost after first firing | 0x604 b5 | ❌ needs converter |
+| 38 | StartClt | coolant at the start | 0x604 b6 | ❌ needs converter |
+| 39 | IdleNow | flag | 0x604 b7 mask 01 | ❌ needs converter |
+| 40 | StartSeen | flag | 0x604 b7 mask 02 | ❌ needs converter |
+| 41 | HealthLive | flag | 0x604 b7 mask 04 | ❌ needs converter |
+| 42 | Cyl1 | cylinder's deviation from the four's mean | 0x605 b0 | ❌ needs converter |
+| 43 | Cyl2 | the same | 0x605 b1 | ❌ needs converter |
+| 44 | Cyl3 | the same | 0x605 b2 | ❌ needs converter |
+| 45 | Cyl4 | the same | 0x605 b3 | ❌ needs converter |
+| 46 | CylWeak | the weakest cylinder | 0x605 b4 | ❌ needs converter |
+| 47 | CylBlocks | cylinder figures this start | 0x605 b5 | ❌ needs converter |
+| 48 | CylNamed | flag: the mark holds a name | 0x605 b7 mask 01 | ❌ needs converter |
+| 49 | DrvIdleMin | this drive's warm idle, min | 0x606 b0-1 | ❌ needs converter |
+| 50 | DrvHealth | its mean IdleHealth | 0x606 b2 | ❌ needs converter |
+| 51 | DrvMisf | its misfires a minute | 0x606 b3 | ❌ needs converter |
+| 52 | DrvWeak | the weakest cylinder's mean deviation | 0x606 b4 | ❌ needs converter |
+| 53 | DrvWeakCyl | which cylinder | 0x606 b5 | ❌ needs converter |
+| 54 | PrvIdleMin | the previous drive's warm idle, min | 0x607 b0-1 | ❌ needs converter |
+| 55 | PrvHealth | its mean IdleHealth | 0x607 b2 | ❌ needs converter |
+| 56 | PrvMisf | its misfires a minute | 0x607 b3 | ❌ needs converter |
+| 57 | PrvWeak | the weakest cylinder's mean deviation | 0x607 b4 | ❌ needs converter |
+| 58 | PrvWeakCyl | which cylinder | 0x607 b5 | ❌ needs converter |
+| 59 | PrvStored | flag: a previous drive was found | 0x607 b7 mask 01 | ❌ needs converter |
+| 60 | Pedal | accelerator pedal, % | 0x601 b1 | ❌ needs converter |
+| 61 | PullRetard | knock control's retard in the last full-throttle pull | 0x605 b6 mask 0F | ❌ needs converter |
+| 62 | DrvRetard | the largest of the drive | 0x605 b6 mask F0 | ❌ needs converter |
+| 63 | DrvKnocks | how often it stepped in this drive | 0x606 b6 | ❌ needs converter |
+| 64 | PrvKnocks | the same, previous drive | 0x607 b6 | ❌ needs converter |
 
-Yes, six values will read zero until the converter exists — those are #4–#9.
-The seventh, #15, is a new addition described below.
+Nine rows read the car's bus or the display itself and work with no
+converter at all. Without one, the eleven rows of 0x600–0x602 read 0 and the
+rows of 0x604–0x607 their "not known" (below; on converter firmware 3.0);
+the twelve of 0x603 need the converter's JP1 as well. The rows are numbered
+by their position in the file, which never changes (rows are only appended).
+This file describes the rows that need more than a line; the frames
+themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
 > **Verified on hardware.** The file has been uploaded through oDSS and checked
-> in the vehicle. Every channel marked ✅ shows correct values, and the
-> converter-fed channels read 0 as expected. The table above is not a
-> prediction.
+> in the vehicle with the converter fitted. Every channel marked ✅ shows
+> correct values, and so do the converter's (in the display: the TRI of
+> firmware 2.0/2.1; rows 61–64 and the one "not known" go in with 3.0).
 
 ---
 
@@ -95,7 +149,8 @@ The seventh, #15, is a new addition described below.
   > it the channel switches to l/h rather than clamping. See
   > `canfuel/docs/firmware/frames.md`.
 
-- **Smoothing:** a ~1 s rolling average, otherwise the number dances unreadably.
+- **Smoothing:** a window of four quarters, 0.75–1 s, otherwise the number
+  dances unreadably (`canfuel/src/config.h`).
 
 ## 5. FuelAvg — average consumption
 
@@ -105,8 +160,9 @@ The seventh, #15, is a new addition described below.
   microlitres consumed ÷ total metres driven. **Not** as an average of
   instantaneous values; that would be mathematically wrong (standing at a red
   light with infinite instantaneous consumption would destroy the average).
-- **Persistence:** the accumulators are written to EEPROM once every 60 s,
-  circular buffer, 64 slots.
+- **Persistence:** the accumulators are written to EEPROM at most every 20 s
+  and only on a change, circular buffer, 64 slots (`PERSIST_INTERVAL_MS`);
+  never in the middle of a full-throttle pull (firmware 3.0).
 - **Reset:** will hook into the cluster's trip reset if it turns out trip
   kilometres are broadcast on the bus. Otherwise a Can Switch from the MFD15.
 
@@ -117,7 +173,7 @@ The seventh, #15, is a new addition described below.
 
 - **Source:** 0x600 bytes 4–5, big endian
 - **Formula:** `raw × 0.1` = litres
-- **Difference from TankL (#11):** the same quantity, but run through a 60 s
+- **Difference from TankL (#11):** the same quantity, but run through a 128 s
   time constant in the converter. The float in the tank sloshes on every corner
   and every brake application; the raw value would jump around on the display.
   This is the channel that actually makes sense to show.
@@ -127,12 +183,14 @@ The seventh, #15, is a new addition described below.
 - **Source:** 0x600 bytes 6–7, big endian
 - **Formula:** `raw × 1` = km
 - **How the converter computes it:** `litres remaining ÷ (rolling consumption
-  over the last 30 km) × 100`. The rolling average runs over 1 km segments,
-  so 30 slots — which is why the estimate behaves like a modern car's: after
-  flooring it on the motorway it falls gradually rather than jumping.
-- **Corner case:** until at least 5 km have been driven since startup, a
-  conservative default of 9 l/100 km is used so the estimate is not nonsense
-  on a cold start.
+  over the last kilometres) × 100`, the rolling figure a first-order filter
+  over completed kilometres with a time constant of sixteen — which is why
+  the estimate behaves like a modern car's: after flooring it on the motorway
+  it falls gradually rather than jumping. (Thirty 1 km slots were the first
+  design and were not built: `canfuel/docs/firmware/frames.md`, *Range*.)
+- **Corner case:** a device that has never driven opens at a conservative
+  9 l/100 km; after that the filter is seeded from the stored trip average at
+  every ignition-on and survives a refuelling.
 
 ## 8. Torque
 
@@ -148,10 +206,14 @@ The seventh, #15, is a new addition described below.
   sends **indicated** torque, i.e. what the combustion produces, not what
   reaches the wheels. Drag torque (friction, pumps, alternator) has to be
   subtracted, and it is not constant — it rises with engine speed. The
-  converter models it linearly against rpm, calibrated at two points: idle and
-  3000 rpm in neutral. Both are already in the logs.
-- **Source scaling:** bytes 1, 4 and 7 of 0x280 carry three torque variants
-  (driver request / indicated / internal) at ~0.39 % per bit — a percentage of
+  converter models it linearly against rpm, fitted on the warm free-revving
+  holds in neutral, idle asserted: `drag [Nm] = 9.66 + 0.00690 × rpm`
+  (`canfuel/docs/firmware/frames.md`, *The drag line*).
+- **Source scaling:** bytes 1, 4 and 7 of 0x280 carry three torque figures
+  at ~0.39 % per bit — b7 the indicated torque the converter uses, b4 the
+  map's torque at the four cylinders' mean spark, b1 the same at the spark of
+  the cylinder just computed (`canfuel/docs/firmware/can-decoding.md`; b4 − b1
+  is what the knock rows 61–64 read) — a percentage of
   a reference torque held in the ECU's calibration, not Nm. **1.06 Nm per bit**
   in the converter, measured: held full-throttle pulls put b7 on a plateau of
   185 at 2400 rpm and 191 at 5200, and with the drag subtracted in bytes the
@@ -161,7 +223,7 @@ The seventh, #15, is a new addition described below.
   they displayed about 30 % low. The signal is *indicated* torque either way:
   at 2940 rpm in neutral the crank makes nothing and the byte still reads 37.
   The numbers live in `canfuel/docs/firmware/frames.md`.
-- **Realism:** the ME7 does not measure torque, it models it from air mass per
+- **Realism:** the ECU (a Bosch Motronic M5.9.2) does not measure torque, it models it from air mass per
   stroke with corrections for ignition advance and lambda. The 100 % figure is
   a calibration constant in the ECU that an ordinary chip tune does not change.
   The numbers are therefore indicative, not dyno-grade.
@@ -193,7 +255,7 @@ The seventh, #15, is a new addition described below.
 - **Source:** 0x420 (`Kombi_2`, the instrument cluster's) byte 3
 - **Formula:** `raw − 60` = °C — the published layout of `Kombi_2` in
   commaai's opendbc `vw_pq.dbc`, `Oeltemperatur_4_1 : 24|8@1+ (1,-60)`, whose
-  other fields match this car (`canfuel/docs/firmware/open.md` question 10)
+  other fields match this car (`canfuel/docs/firmware/can-decoding.md`, *Resolved questions*, 10)
 - **Display limit 115 °C** (*owner's decision*, 15/10/2026): warm oil sits
   at 98–104 °C and the hottest recorded is 107 (`canfuel` fixtures `16`, `17`);
   above about 115 °C oil is generally held to start to suffer (*general*), so
@@ -314,7 +376,7 @@ again, so a reading shows as itself and raw 0 lands on the row's lowest
 figure. A quiet bus is zero on the wire and reads "not known" on every row
 here. The flags and IdleMin carry no bias. **This file and firmware 3.0 go
 in together**: on firmware 2.1 every row of these frames reads one low and
-"not known" as 254 (25.4 on the tenths, 7.13 s on StartCrank, 63.0 % on the
+"not known" as 254 (24.5 on the tenths, 7.16 s on StartCrank, 63.0 % on the
 deviations, 204 °C on StartClt). Until 3.0 the rule was 255 on most rows,
 +63.5 on the deviations and 15 on the nibbles; `tools/test_validate_tri.py`
 pins every offset.
@@ -336,7 +398,7 @@ The formulas below are written on the reading, as the display computes it:
 
 | Row | Byte | Formula | Meaning |
 |---|---|---|---|
-| IdleHealth | 0 | `raw − 1` | 0–200, 100 = the engine before the repair; −1 until 30 s of settled idle have been graded this start |
+| IdleHealth | 0 | `raw − 1` | 0–200, 100 = the engine before the repair; −1 until 128 steps (about 5 s) of settled idle have been graded this start (30 s before firmware 2.1) |
 | Misfires | 1 | `raw − 1` | dips of 20 rpm and more in the last 60 s of settled idle — an estimate of the ECU's misfire counter (VCDS 014) at a standing idle; **0 = 014 most likely did not count in that minute**. Holds while driving; −1 = no idle yet this start. *Layout 2*, was IdleRough |
 | IdleSec | 2 | `raw − 1` = s | settled idle graded this start, up to 254 |
 | MisfAvg | 3 | `raw × 0.1 − 1` = per minute | the start's dips per minute of settled idle, up to 24.5; −1.0 is "not known". *Layout 2*, was StartHealth (never published) |
@@ -353,8 +415,8 @@ The formulas below are written on the reading, as the display computes it:
   index has not yet been validated against a healthy engine.
 - **Misfires display limit 40** (*owner's decision*, 4/11/2026; it was 255):
   at 255 a reading of 5–11 barely moved the bar. Over every timestamped
-  `canfuel` fixture the minute never went above 36 except while an
-  injector was deliberately unplugged (`31`, `41`, `43`: 107–126). The
+  capture of the car (aqyecu's corpus) the minute never went above 36 except
+  while an injector was deliberately unplugged (`31`, `41`, `43`: 107–126). The
   limit only scales the bar: a reading above it still shows its own number
   (the converter sends up to 254, and the limits are not a range the display
   rejects values outside of, `tri-format.md`), and "not known" reads −1
@@ -363,26 +425,32 @@ The formulas below are written on the reading, as the display computes it:
 ## 0x605 — each cylinder's share: Cyl1–Cyl4, CylWeak, CylBlocks, CylNamed
 
 - **Source:** 0x605, one byte per field, from converter firmware of
-  22/11/2026 on. **Transmitted always**, like 0x604. Appended, **not yet
-  uploaded or read on the display**.
-- **What it is:** at a standing idle, how much each cylinder gives against
-  the four's mean, in per cent of one power stroke — the reading
-  `canfuel/tools/cylscan.py` makes from a capture (cylinder 3's deficit and
-  its swell, `canfuel/docs/engine-health/open.md` S1), made live. Each value
-  is one block of 512 strokes of settled idle, about 19 s at 800 rpm, and is
-  held until the next block or the next start. A stop shorter than about
-  25 s finishes no block.
-- **The names are this car's convention**: the strongest cylinder is taken
-  to be cylinder 2, which held at every injector cut recorded; nothing on the
-  bus identifies a cylinder. CylNamed says whether this block's strongest
-  stood clear of the next.
+  22/11/2026 on. **Transmitted always**, like 0x604. Uploaded and read in
+  the car on 22/11/2026 (firmware 1.2).
+- **What it is:** at idle, how much each cylinder gives against the four's
+  mean, in per cent of one power stroke — the reading aqyecu's
+  [`tools/cylscan.py`](https://github.com/PoJD/aqyecu/blob/main/tools/cylscan.py)
+  makes from a capture (cylinder 3's deficit and its swell, aqyecu's
+  [`docs/engine-health/open.md`](https://github.com/PoJD/aqyecu/blob/main/docs/engine-health/open.md)
+  S1), made live.
+- **Since firmware 2.1 (18/12/2026)**: the cylinders are **named by the
+  camshaft's mark** — the ECU sends 0x280's two frames after cylinder 4's
+  stroke late, and the converter finds that slot — and a figure comes at
+  **every idling stroke**, the pedal at rest and engine speed at or under
+  1150 rpm, standing or crawling in a queue: the first about 2.5 s into an
+  idle, then one about every 2.5 s, a running mean that settles over about
+  20 s and is held until the next figure or the next start. Without a name
+  from the mark no figure is made, so a figure is never under a guessed
+  name. **Figures before 18/12/2026 are not comparable**: they were one
+  block of 512 strokes of a standing idle each, named on the assumption that
+  the strongest cylinder was cylinder 2.
 
 | Row | Byte | Formula | Meaning |
 |---|---|---|---|
 | Cyl1–Cyl4 | 0–3 | `raw × 0.5 − 64.5` = % | the cylinder's deviation from the four's mean; minus is weaker. −64.5 is "not known" |
 | CylWeak | 4 | `raw − 1` | the weakest cylinder, 1–4; −1 = no figure yet |
-| CylBlocks | 5 | `raw − 1` | figures made this start; 0 = nothing yet this start |
-| CylNamed | 7 bit 0 | `(raw & 1) >> 0` | the naming was clear in the last block |
+| CylBlocks | 5 | `raw − 1` | figures made this start (blocks before 2.1), up to 254, which a drive reaches; 0 = nothing yet this start |
+| CylNamed | 7 bit 0 | `(raw & 1) >> 0` | the camshaft's mark holds a name now (before 2.1: the naming was clear in the last block) |
 
 - **Limits −40 to +40** on the four cylinder rows: a decision so a bar shows
   the −10 to −25 % of cylinder 3 visibly. Pop and blink off.
@@ -391,10 +459,12 @@ The formulas below are written on the reading, as the display computes it:
 
 - **Source:** 0x606 (this drive, live) and 0x607 (the previous drive, from
   the converter's EEPROM), one layout, converter firmware of 22/11/2026 on.
-  **Transmitted always.** Appended, **not yet uploaded**.
+  **Transmitted always.** Uploaded and read in the car on 22/11/2026.
 - **What it is:** a handful of numbers per drive, to report and to compare
-  drives by, over the drive's settled standing idle with the oil at 85 °C or
-  more. A drive is one ignition cycle. The EEPROM is written at most every
+  drives by, over the drive's warm idle with the oil at 85 °C or more:
+  IdleMin, Health and Misf over the settled standing idle, Weak and WeakCyl
+  over every warm figure of 0x605, the crawling ones included (firmware 2.1
+  on). A drive is one ignition cycle. The EEPROM is written at most every
   five minutes, so the last minutes of a drive may be missing from 0x607.
 
 | Row | Byte | Formula | Meaning |
@@ -524,8 +594,12 @@ voltage reference (FVR) of 1.024 V that the ADC can read as an input channel.**
 So you measure the FVR against VDD and work backwards:
 
 ```
-VDD = 1.024 × 1023 / ADC_result
+VDD = 1.024 × 4096 / ADC_result
 ```
+
+> **Correction.** This said `1.024 × 1023 / ADC_result` while it was an idea;
+> the K80's A/D is twelve bits, so the firmware divides into 4096
+> (`canfuel/src/config.h`, `VDD_NUMERATOR_C`, calibrated per unit).
 
 Zero external components, zero pins. (Worth confirming in the datasheet when we
 write the firmware — the principle is solid, but the register names for the K80
@@ -538,15 +612,15 @@ there as `raw × 0.01` = V. Range 4.50–5.50 V, two decimal places on the displ
 4 million instructions per second. The whole computation — two divisions for
 consumption, one multiplication for power, a few rolling averages — is on the
 order of thousands of instructions per 100 ms frame. Utilisation will be a few
-percent. The only genuinely tight resource is RAM (3.6 kB) because of the 30
-rolling-average slots for range, and even that fits comfortably.
+percent. *(As built, RAM turned out roomy and program memory the tight
+resource: canfuel's `README.md` carries the generated figures.)*
 
 ---
 
-## Still to verify
+## What was once still to verify — all closed
 
-None of these block the TRI file, which is finished. They are open questions
-about the signals themselves and belong to the `canfuel` work.
+None of these blocked the TRI file. They were questions about the signals
+themselves and belonged to the `canfuel` work; all are closed.
 
 1. ~~**Trip reset on the cluster**~~ — **retired.**
    `06_trip_reset.txt` has been analysed since: all eight bytes of the 0x5D8
@@ -563,16 +637,15 @@ about the signals themselves and belong to the `canfuel` work.
 3. ~~**AccelG: longitudinal or lateral?**~~ — **closed: lateral.**
    Measured by circling at full lock; see #12 above and
    `canfuel/docs/firmware/can-decoding.md` question 5.
-4. **0x288 b5 and b6** — load-dependent, undecoded. Candidates are MAF,
-   ignition advance and injection time. Fastest route is comparing against
-   VCDS measuring blocks.
-5. ~~**Drag torque calibration**~~ — **closed in canfuel phase 1.**
-   `drag [Nm] = 19.52 + 0.00028 × rpm`, reproducing both logged points exactly.
-   It is a straight line through two *idling* measurements and so says nothing
-   about drag under load; that part is still open and belongs to canfuel
-   phase 6.
+4. ~~**0x288 b5 and b6**~~ — **closed 10/11/2026: b6 is injection time, b5
+   the idle speed target** (`canfuel/docs/firmware/can-decoding.md`
+   question 3).
+5. ~~**Drag torque calibration**~~ — **closed.** First a line through two
+   idling points (`19.52 + 0.00028 × rpm`); now fitted on four warm
+   free-revving holds, `drag [Nm] = 9.66 + 0.00690 × rpm`, on oil at
+   101–106 °C (question 7; see *8. Torque*).
 
 **`canfuel/docs/firmware/can-decoding.md` is the authority for this list** — it carries
-the full version with the procedure that would close each one. What is still
-open there: the 0x480 frame period, 0x288 b5/b6, the torque byte's scale, and
-the fixture timestamps.
+the full version with how each one closed. **No question is open there**
+since 21/11/2026; the 0x480 period, 0x288 b5/b6, the torque byte's scale
+(1.06 Nm/bit) and the fixture timestamps are all resolved.
