@@ -62,8 +62,44 @@ class TestRealFiles(unittest.TestCase):
         for name, cols in want.items():
             r = rows[name]
             self.assertEqual((r[1], r[3], r[4], r[6], r[7]), cols, name)
-            self.assertEqual((r[5], r[10], r[11]), ("1", "1.00000000", "0.00000000"), name)
+            self.assertEqual((r[5], r[10], r[11]), ("1", "1.00000000", "-1.00000000"), name)
         self.assertEqual(_names()[60:], list(want))
+
+    def test_every_figure_of_0x604_to_0x607_takes_the_wire_bias_off(self):
+        """From converter firmware 3.0 every figure byte of 0x604-0x607 is
+        sent one up and "not known" is 0 (canfuel's src/config.h, WIRE_BIAS):
+        the rows in tenths ten up, StartCrank 31 units up. So each row's
+        offset puts raw 0 on the row's lowest figure -- -1 where a reading
+        cannot go below zero, -64.5 % on the deviations, -51 C on StartClt --
+        and a reading back on itself. canfuel's test/test_txframes.c pins the
+        same bias from its side. The flags and IdleMin carry none."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        rows = {c[9]: c for c in (l[:-1].split(";") for l in lines[1:] if l.strip())}
+        want = {            # name: (initCalc, initOffset)
+            "IdleHealth": (1.0, -1.0), "Misfires": (1.0, -1.0),
+            "IdleSec": (1.0, -1.0), "MisfAvg": (0.1, -1.0),
+            "StartCrank": (0.032, -1.0), "StartDip": (1.0, -1.0),
+            "StartClt": (1.0, -51.0),
+            "CylWeak": (1.0, -1.0), "CylBlocks": (1.0, -1.0),
+            "PullRetard": (1.0, -1.0), "DrvRetard": (1.0, -1.0),
+            "DrvKnocks": (1.0, -1.0), "PrvKnocks": (1.0, -1.0),
+        }
+        for n in ("Cyl1", "Cyl2", "Cyl3", "Cyl4", "DrvWeak", "PrvWeak"):
+            want[n] = (0.5, -64.5)
+        for p in ("Drv", "Prv"):
+            want[p + "Health"] = (1.0, -1.0)
+            want[p + "Misf"] = (0.1, -1.0)
+            want[p + "WeakCyl"] = (1.0, -1.0)
+        for name, (calc, offset) in want.items():
+            r = rows[name]
+            self.assertAlmostEqual(float(r[10]), calc, places=6, msg=name)
+            self.assertAlmostEqual(float(r[11]), offset, places=6, msg=name)
+        # "Not known", raw 0, below any reading: StartCrank's 31 units are
+        # 0.992 s, so a crank of nought reads -0.008 s, a quarter of a step.
+        self.assertAlmostEqual(31 * 0.032 - 1.0, -0.008, places=6)
+        for name in ("IdleNow", "StartSeen", "HealthLive", "CylNamed",
+                     "PrvStored", "DrvIdleMin", "PrvIdleMin"):
+            self.assertEqual(float(rows[name][11]), 0.0, name)
 
     def test_internal_gen2_lines_are_verbatim(self):
         """DisplayTemp verbatim; DisplayVolt verbatim but for its calibration."""

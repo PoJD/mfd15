@@ -302,6 +302,26 @@ The seventh, #15, is a new addition described below.
 
 ---
 
+## "Not known" on 0x604 to 0x607 — one rule since converter firmware 3.0
+
+**A figure under the row's possible range is "not known"**: −1 on every row
+that cannot go below zero (−1.0 on the rows in tenths, −1.00 s on
+StartCrank), −64.5 % on the deviations (Cyl1–Cyl4, DrvWeak, PrvWeak), −51 °C
+on StartClt. The converter sends every figure byte of these frames one up and
+"not known" as 0 (canfuel's `src/config.h`, `WIRE_BIAS`; the rows in tenths
+ten up, StartCrank 31 units up), and each row's initOffset takes the bias off
+again, so a reading shows as itself and raw 0 lands on the row's lowest
+figure. A quiet bus is zero on the wire and reads "not known" on every row
+here. The flags and IdleMin carry no bias. **This file and firmware 3.0 go
+in together**: on firmware 2.1 every row of these frames reads one low and
+"not known" as 254 (25.4 on the tenths, 7.13 s on StartCrank, 63.0 % on the
+deviations, 204 °C on StartClt). Until 3.0 the rule was 255 on most rows,
++63.5 on the deviations and 15 on the nibbles; `tools/test_validate_tri.py`
+pins every offset.
+
+The formulas below are written on the reading, as the display computes it:
+`raw − 1`, `raw × 0.1 − 1`, `raw × 0.5 − 64.5` and so on.
+
 ## 0x604 — engine health: IdleHealth, Misfires, IdleSec, MisfAvg, StartCrank, StartDip, StartClt, and three flags
 
 - **Source:** 0x604, one byte per field, big endian like every converter
@@ -310,18 +330,19 @@ The seventh, #15, is a new addition described below.
   clock alone. It grades how steadily the engine idles and records how it
   started, so that plugs or an injector going off can be seen over months. It
   is not a fault detector and never says what is wrong.
-- **255 means "not known" in every field**, never zero; the whole frame reads
-  255 while the bus is quiet. A zero grade would be a perfectly smooth engine.
+- **−1 means "not known"** (the rule above), never zero; the whole frame reads
+  "not known" while the bus is quiet. A zero grade would be a perfectly smooth
+  engine.
 
 | Row | Byte | Formula | Meaning |
 |---|---|---|---|
-| IdleHealth | 0 | `raw` | 0–200, 100 = the engine before the repair; 255 until 30 s of settled idle have been graded this start |
-| Misfires | 1 | `raw` | dips of 20 rpm and more in the last 60 s of settled idle — an estimate of the ECU's misfire counter (VCDS 014) at a standing idle; **0 = 014 most likely did not count in that minute**. Holds while driving; 255 = no idle yet this start. *Layout 2*, was IdleRough |
-| IdleSec | 2 | `raw` = s | settled idle graded this start |
-| MisfAvg | 3 | `raw × 0.1` = per minute | the start's dips per minute of settled idle; 25.5 on the display is "not known". *Layout 2*, was StartHealth (never published) |
-| StartCrank | 4 | `raw × 0.032` = s | crank to first firing (400 rpm); 8.16 on the display is "not known" |
-| StartDip | 5 | `raw` = rpm | speed lost straight after first firing |
-| StartClt | 6 | `raw − 50` = °C | coolant at first firing; 205 on the display is "not known" |
+| IdleHealth | 0 | `raw − 1` | 0–200, 100 = the engine before the repair; −1 until 30 s of settled idle have been graded this start |
+| Misfires | 1 | `raw − 1` | dips of 20 rpm and more in the last 60 s of settled idle — an estimate of the ECU's misfire counter (VCDS 014) at a standing idle; **0 = 014 most likely did not count in that minute**. Holds while driving; −1 = no idle yet this start. *Layout 2*, was IdleRough |
+| IdleSec | 2 | `raw − 1` = s | settled idle graded this start, up to 254 |
+| MisfAvg | 3 | `raw × 0.1 − 1` = per minute | the start's dips per minute of settled idle, up to 24.5; −1.0 is "not known". *Layout 2*, was StartHealth (never published) |
+| StartCrank | 4 | `raw × 0.032 − 1` = s | crank to first firing (400 rpm), 8 ms low, up to 7.16; −1.00 is "not known" |
+| StartDip | 5 | `raw − 1` = rpm | speed lost straight after first firing |
+| StartClt | 6 | `raw − 51` = °C | coolant at first firing; −51 is "not known" |
 | IdleNow | 7 bit 0 | `(raw & 1) >> 0` | settled idle right now |
 | StartSeen | 7 bit 1 | `(raw & 2) >> 1` | this start was watched from a standstill |
 | HealthLive | 7 bit 2 | `(raw & 4) >> 2` | the converter is receiving the bus |
@@ -336,8 +357,8 @@ The seventh, #15, is a new addition described below.
   injector was deliberately unplugged (`31`, `41`, `43`: 107–126). The
   limit only scales the bar: a reading above it still shows its own number
   (the converter sends up to 254, and the limits are not a range the display
-  rejects values outside of, `tri-format.md`), and 255, "not known", reads
-  255 as before. Pop and blink stay off.
+  rejects values outside of, `tri-format.md`), and "not known" reads −1
+  (255 before firmware 3.0). Pop and blink stay off.
 
 ## 0x605 — each cylinder's share: Cyl1–Cyl4, CylWeak, CylBlocks, CylNamed
 
@@ -358,9 +379,9 @@ The seventh, #15, is a new addition described below.
 
 | Row | Byte | Formula | Meaning |
 |---|---|---|---|
-| Cyl1–Cyl4 | 0–3 | `raw × 0.5 − 64` = % | the cylinder's deviation from the four's mean; minus is weaker. +63.5 is "not known" (255) |
-| CylWeak | 4 | `raw` | the weakest cylinder, 1–4; 255 = no block yet |
-| CylBlocks | 5 | `raw` | blocks finished this start; 0 = nothing yet this start |
+| Cyl1–Cyl4 | 0–3 | `raw × 0.5 − 64.5` = % | the cylinder's deviation from the four's mean; minus is weaker. −64.5 is "not known" |
+| CylWeak | 4 | `raw − 1` | the weakest cylinder, 1–4; −1 = no figure yet |
+| CylBlocks | 5 | `raw − 1` | figures made this start; 0 = nothing yet this start |
 | CylNamed | 7 bit 0 | `(raw & 1) >> 0` | the naming was clear in the last block |
 
 - **Limits −40 to +40** on the four cylinder rows: a decision so a bar shows
@@ -378,11 +399,11 @@ The seventh, #15, is a new addition described below.
 
 | Row | Byte | Formula | Meaning |
 |---|---|---|---|
-| DrvIdleMin / PrvIdleMin | 0–1 | `raw ÷ 60` = min | warm idle of the drive |
-| DrvHealth / PrvHealth | 2 | `raw` | mean IdleHealth over the warm idle; 255 = not known |
-| DrvMisf / PrvMisf | 3 | `raw × 0.1` = per minute | the misfire estimate per minute of warm idle; 25.5 = not known |
-| DrvWeak / PrvWeak | 4 | `raw × 0.5 − 64` = % | the weakest cylinder's mean deviation (0x605); +63.5 = not known |
-| DrvWeakCyl / PrvWeakCyl | 5 | `raw` | the cylinder that was weakest most often |
+| DrvIdleMin / PrvIdleMin | 0–1 | `raw ÷ 60` = min | warm idle of the drive (no bias: always known) |
+| DrvHealth / PrvHealth | 2 | `raw − 1` | mean IdleHealth over the warm idle; −1 = not known |
+| DrvMisf / PrvMisf | 3 | `raw × 0.1 − 1` = per minute | the misfire estimate per minute of warm idle, up to 24.5; −1.0 = not known |
+| DrvWeak / PrvWeak | 4 | `raw × 0.5 − 64.5` = % | the weakest cylinder's mean deviation (0x605); −64.5 = not known |
+| DrvWeakCyl / PrvWeakCyl | 5 | `raw − 1` | the cylinder that was weakest most often; −1 = not known |
 | PrvStored | 0x607 byte 7 bit 0 | `(raw & 1) >> 0` | a previous drive was found in the EEPROM |
 
 ## The knock control's retard through a pull: PullRetard, DrvRetard, DrvKnocks, PrvKnocks (rows 61–64, appended 18/12/2026)
@@ -401,17 +422,17 @@ The seventh, #15, is a new addition described below.
 
 | Row | Byte | Formula | Meaning |
 |---|---|---|---|
-| PullRetard | 0x605 byte 6, low nibble | `(raw & 0x0F) >> 0` | the largest retard of the pull now running or the last one, in bits of the ECU's torque byte (about a degree each at 4,700–5,900 rpm on the ECU images of 17/12/2026); 14 = 14 or more; **15 = not known** (no pull read yet this drive) |
-| DrvRetard | 0x605 byte 6, high nibble | `(raw & 0xF0) >> 4` | the largest of the drive; 15 = not known |
-| DrvKnocks | 0x606 byte 6 | `raw` | how many times in this drive a retard appeared or grew; a floor; 255 = not known |
-| PrvKnocks | 0x607 byte 6 | `raw` | the previous drive's, from the converter's EEPROM; 255 = not known |
+| PullRetard | 0x605 byte 6, low nibble | `((raw & 0x0F) >> 0) − 1` | the largest retard of the pull now running or the last one, in bits of the ECU's torque byte (about a degree each at 4,700–5,900 rpm on the ECU images of 17/12/2026); 14 = 14 or more; **−1 = not known** (no pull read yet this drive) |
+| DrvRetard | 0x605 byte 6, high nibble | `((raw & 0xF0) >> 4) − 1` | the largest of the drive; −1 = not known |
+| DrvKnocks | 0x606 byte 6 | `raw − 1` | how many times in this drive a retard appeared or grew; a floor, up to 254; −1 = not known |
+| PrvKnocks | 0x607 byte 6 | `raw − 1` | the previous drive's, from the converter's EEPROM; −1 = not known |
 
-- **Limits 15 and 255**, the fields' whole range; pop and blink off. The
+- **Limits 14 and 254**, the fields' whole range; pop and blink off. The
   mask is applied before the shift (`docs/tri-format.md`), the same way as
   the flag rows; `S-LINKG4X.TRI`'s `CruiseStatus` is the official precedent
   for a high nibble (shift 4, mask F0).
 - **On firmware 2.1 and earlier** byte 6 of all three frames is 255, so the
-  rows read 15, 15, 255 and 255.
+  rows read 14, 14, 254 and 254 — this file goes in with firmware 3.0.
 
 ## Voltage — what was found and what to do about it
 

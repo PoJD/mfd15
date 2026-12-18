@@ -66,8 +66,9 @@ UnhealthyNow, ResetCause, TxRefused, Uptime
 
 The last ten decode the converter's engine-health frame 0x604, which is
 transmitted **whenever the converter is powered** — it is for a closed
-dashboard. Its "not known" is **255 in every field**, never zero, and the whole
-frame reads 255 while the bus is quiet:
+dashboard. Its "not known" is **−1**, never zero (firmware 3.0 on; the rule
+for every row of 0x604 to 0x607 is *a figure under the row's possible range*,
+`docs/sensors.md`), and the whole frame reads it while the bus is quiet:
 
 IdleHealth, Misfires, IdleSec, MisfAvg, StartCrank, StartDip,
 StartClt, IdleNow, StartSeen, HealthLive
@@ -76,8 +77,8 @@ The last seven decode the cylinder frame 0x605, transmitted like 0x604
 whenever the converter is powered: each cylinder's deviation from the four's
 mean at a standing idle, in per cent of one stroke, the weakest cylinder, how
 many 19-second blocks of idle the values come from, and whether the naming
-of the cylinders was clear. 255 is "not known" here too; on the display it
-reads +63.5 on the four cylinder rows:
+of the cylinders was clear. "Not known" reads −64.5 on the four cylinder
+rows, −1 on the others:
 
 Cyl1, Cyl2, Cyl3, Cyl4, CylWeak, CylBlocks, CylNamed
 
@@ -94,8 +95,8 @@ The last four are the knock control's retard through a full-throttle pull,
 from converter firmware 3.0 on — VCDS block 020's question without VCDS: the
 largest retard found in the last pull and in the drive (0 is a clean pull; in
 bits of the ECU's torque byte, about a degree each at 4,700–5,900 rpm on this
-car's present ECU image; 15 is "not known"), and how many times a retard
-appeared or grew in this drive and in the previous one (255 "not known"):
+car's present ECU image; −1 is "not known"), and how many times a retard
+appeared or grew in this drive and in the previous one (−1 "not known"):
 
 PullRetard, DrvRetard, DrvKnocks, PrvKnocks
 

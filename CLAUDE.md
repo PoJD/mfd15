@@ -167,8 +167,14 @@ it, not an error — `S-LINKG4X.TRI` has its internal rows in the middle too.
 `test_the_first_sixteen_positions_never_move` holds this.
 
 **The ten rows after `Uptime` read frame 0x604, the engine-health frame**,
-which is NOT behind the jumper: it is for a closed dashboard. 255 is "not
-known" in every one of its fields and never zero; `canfuel/docs/firmware/frames.md` has
+which is NOT behind the jumper: it is for a closed dashboard. "Not known" is
+never zero: **from converter firmware 3.0 every figure row of 0x604 to 0x607
+reads a figure under its possible range** — −1, −1.0, −1.00 s, −64.5 % on
+the deviations, −51 °C on StartClt — because the converter sends every
+figure one up and "not known" as 0, and each row's initOffset takes the one
+off (`docs/sensors.md`; `test_every_figure_of_0x604_to_0x607_takes_the_wire_bias_off`
+pins it). This file and firmware 3.0 go in together. 255 was "not known"
+before 3.0; `canfuel/docs/firmware/frames.md` has
 the layout. **Since layout 2 (4/11/2026) positions 33 and 35 are `Misfires`
 and `MisfAvg`** — the converter's estimate of the ECU's misfire counter at a
 standing idle, over the last minute and averaged over the start. They took
@@ -177,15 +183,15 @@ positions, and every page built on them, stay where they were; a page that
 showed one of the old two shows the new one in its place.
 
 **The seven rows after `HealthLive` read frame 0x605, the cylinder frame**
-(22/11/2026), also not behind the jumper: Cyl1–Cyl4 as `raw × 0.5 − 64`, per
-cent of a stroke from the four's mean, so 255, "not known", shows +63.5;
-CylWeak 1–4; CylBlocks; CylNamed, bit 0 of byte 7. **Uploaded and read in the
+(22/11/2026), also not behind the jumper: Cyl1–Cyl4 as `raw × 0.5 − 64.5`
+(− 64 before firmware 3.0), per cent of a stroke from the four's mean, "not
+known" −64.5; CylWeak 1–4; CylBlocks; CylNamed, bit 0 of byte 7. **Uploaded and read in the
 car 22/11/2026** (`README.md`, *Status*; `CylBlocks` on no page yet);
 `canfuel/docs/firmware/frames.md` has the layout and what the values mean.
 
 **The eleven rows after `CylNamed` read 0x606 and 0x607**, this drive's and
 the previous drive's warm idles, one layout for both: IdleMin (two bytes,
-seconds shown as minutes), Health, Misf (× 0.1), Weak (`× 0.5 − 64`),
+seconds shown as minutes), Health, Misf (× 0.1), Weak (`× 0.5 − 64.5`),
 WeakCyl, and on 0x607 PrvStored (bit 0 of byte 7). **Uploaded and read in the
 car 22/11/2026**: 0x607 showed the previous drive after a power-up. The two
 `WeakCyl` rows and `PrvStored` were on no page and are not seen yet.
@@ -208,15 +214,13 @@ together.
 retard through a full-throttle pull** (18/12/2026, converter firmware 3.0):
 `PullRetard` and `DrvRetard` are the two nibbles of 0x605 byte 6 (mask 000F;
 shift 4, mask 00F0) — the largest retard of the last pull and of the drive,
-in bits of the ECU's torque byte, **0 a clean pull and 15 "not known"**;
+in bits of the ECU's torque byte, **0 a clean pull and −1 "not known"**;
 `DrvKnocks` and `PrvKnocks` are byte 6 of 0x606 and of 0x607, how many times
-a retard appeared or grew in this drive and in the previous one, 255 "not
+a retard appeared or grew in this drive and in the previous one, −1 "not
 known". `canfuel/docs/firmware/frames.md`, *The knock control's retard
 through a pull*, has what they mean. **Not uploaded yet**: this file and
-firmware 3.0 go in together. Until then the display reads byte 6 of all
-three frames as 255 from firmware 2.1 — the new rows would show 15, 15, 255
-and 255 — and nothing else differs, so uploading this file before the flash
-breaks no page.
+firmware 3.0 go in together — on firmware 2.1 every row of 0x604 to 0x607
+would read one low.
 
 **The twelve rows before the 0x604 rows read frame 0x603, which the converter transmits
 only while its `DBG_EN` jumper is fitted.** They read zero without it, and that is
