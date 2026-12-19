@@ -13,9 +13,9 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 2 | Speed | vehicle speed | 0x1A0 b2-3 | ✅ yes |
 | 3 | CLT | coolant temperature | 0x288 b1 | ✅ yes |
 | 4 | OilTemp | oil temperature | 0x420 b3 | ✅ yes |
-| 5 | TankL | fuel in tank, raw from the car | 0x320 b2 mask 7F | ✅ yes |
+| 5 | Adapt2 | adaptation 032.2, % | 0x608 b5 | ❌ converter and a `-tel2` ECU image |
 | 6 | AccelG | lateral (cornering) acceleration | 0x5A0 b0 | ✅ yes |
-| 7 | FuelCntRaw | raw fuel counter from the ECU | 0x480 b2-3 mask 7FFF | ✅ yes |
+| 7 | Altitude | altitude factor (006.4) | 0x608 b6 | ❌ converter and a `-tel2` ECU image |
 | 8 | DisplayVolt | display supply voltage (= car's 12 V) | MFD internal sensor | ✅ yes |
 | 9 | DisplayTemp | the display's own temperature | MFD internal sensor | ✅ yes |
 | 10 | FuelNow | instantaneous consumption, l/100 km moving, l/h standing | 0x600 b0-1 | ❌ needs converter |
@@ -33,7 +33,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 22 | CanTxErr | CAN transmit error counter | 0x603 b1 | ❌ JP1 on the converter |
 | 23 | RxLost | passes the receive FIFO overflowed (firmware 3.0) | 0x603 b2 | ❌ JP1 on the converter |
 | 24 | CanOK | flag | 0x603 b3 mask 01 | ❌ JP1 on the converter |
-| 25 | Silent | flag | 0x603 b3 mask 02 | ❌ JP1 on the converter |
+| 25 | DrvIdleMin | this drive: warm idle, min | 0x609 b0 | ❌ needs converter |
 | 26 | Unhealthy | flag | 0x603 b3 mask 04 | ❌ JP1 on the converter |
 | 27 | DataLive | flag | 0x603 b3 mask 08 | ❌ JP1 on the converter |
 | 28 | PersistOK | flag | 0x603 b3 mask 10 | ❌ JP1 on the converter |
@@ -59,10 +59,10 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 48 | Misf2 | cylinder 2's misfires, last 60 s of idle | 0x606 b1 | ❌ converter and a `-tel2` ECU image |
 | 49 | Misf3 | cylinder 3's misfires, last 60 s of idle | 0x606 b2 | ❌ converter and a `-tel2` ECU image |
 | 50 | Misf4 | cylinder 4's misfires, last 60 s of idle | 0x606 b3 | ❌ converter and a `-tel2` ECU image |
-| 51 | DrvMisf1 | cylinder 1's misfires, this drive | 0x606 b4 | ❌ converter and a `-tel2` ECU image |
-| 52 | DrvMisf2 | cylinder 2's misfires, this drive | 0x606 b5 | ❌ converter and a `-tel2` ECU image |
-| 53 | DrvMisf3 | cylinder 3's misfires, this drive | 0x606 b6 | ❌ converter and a `-tel2` ECU image |
-| 54 | DrvMisf4 | cylinder 4's misfires, this drive | 0x606 b7 | ❌ converter and a `-tel2` ECU image |
+| 51 | DrvHealth | its mean IdleHealth | 0x609 b1 | ❌ needs converter |
+| 52 | DrvMisf | its misfires a minute of warm idle | 0x609 b2 | ❌ converter and a `-tel2` ECU image |
+| 53 | DrvWeakCyl | its roughest cylinder | 0x609 b7 mask 1C | ❌ converter and a `-tel2` ECU image |
+| 54 | DrvWeakBy | its roughest cylinder's excess | 0x609 b4 | ❌ converter and a `-tel2` ECU image |
 | 55 | PullRetard | knock control's largest retard, last pull, °CA | 0x607 b0 | ❌ converter and a `-tel2` ECU image |
 | 56 | PullCyl | on which cylinder | 0x607 b1 | ❌ converter and a `-tel2` ECU image |
 | 57 | DrvRetard | the largest of the drive's pulls, °CA | 0x607 b2 | ❌ converter and a `-tel2` ECU image |
@@ -72,33 +72,27 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 61 | Front | front probe, V (033.2) | 0x608 b2 | ❌ converter and a `-tel2` ECU image |
 | 62 | Rear | rear probe, V (036.1) | 0x608 b3 | ❌ converter and a `-tel2` ECU image |
 | 63 | Adapt1 | adaptation 032.1, % | 0x608 b4 | ❌ converter and a `-tel2` ECU image |
-| 64 | Adapt2 | adaptation 032.2, % | 0x608 b5 | ❌ converter and a `-tel2` ECU image |
-| 65 | Altitude | altitude factor (006.4) | 0x608 b6 | ❌ converter and a `-tel2` ECU image |
-| 66 | DrvIdleMin | this drive: warm idle, min | 0x609 b0 | ❌ needs converter |
-| 67 | DrvHealth | its mean IdleHealth | 0x609 b1 | ❌ needs converter |
-| 68 | DrvMisf | its misfires a minute of warm idle | 0x609 b2 | ❌ converter and a `-tel2` ECU image |
-| 69 | DrvKnocks | its knocks | 0x609 b3 | ❌ converter and a `-tel2` ECU image |
-| 70 | DrvWeakBy | its roughest cylinder's excess | 0x609 b4 | ❌ converter and a `-tel2` ECU image |
-| 71 | DrvAdapt1 | 032.1 at its end | 0x609 b5 | ❌ converter and a `-tel2` ECU image |
-| 72 | DrvAdapt2 | 032.2 at its end | 0x609 b6 | ❌ converter and a `-tel2` ECU image |
-| 73 | DrvWeakCyl | its roughest cylinder | 0x609 b7 mask 1C | ❌ converter and a `-tel2` ECU image |
-| 74 | PrvIdleMin | the previous drive: warm idle, min | 0x60A b0 | ❌ needs converter |
-| 75 | PrvHealth | its mean IdleHealth | 0x60A b1 | ❌ needs converter |
-| 76 | PrvMisf | its misfires a minute of warm idle | 0x60A b2 | ❌ converter and a `-tel2` ECU image |
-| 77 | PrvKnocks | its knocks | 0x60A b3 | ❌ converter and a `-tel2` ECU image |
-| 78 | PrvWeakBy | its roughest cylinder's excess | 0x60A b4 | ❌ converter and a `-tel2` ECU image |
-| 79 | PrvAdapt1 | 032.1 at its end | 0x60A b5 | ❌ converter and a `-tel2` ECU image |
-| 80 | PrvAdapt2 | 032.2 at its end | 0x60A b6 | ❌ converter and a `-tel2` ECU image |
-| 81 | PrvWeakCyl | its roughest cylinder | 0x60A b7 mask 1C | ❌ converter and a `-tel2` ECU image |
 
-Nine rows read the car's bus or the display itself and work with no
+Seven rows read the car's bus or the display itself and work with no
 converter at all. Without one, the eleven rows of 0x600–0x602 read 0 and the
-rows of 0x604–0x60A their "not known" (below); the twelve of 0x603 need the
+rows of 0x604–0x60A their "not known" (below); the eleven of 0x603 need the
 converter's JP1 as well, and every row fed from the ECU's own frame 0x6B0
 needs an ECU image that sends it (`-tel2`, aqyecu's `ecu/README.md`). **The
 rows were laid out anew with converter firmware 3.0** (19/12/2026): the
 car's, the display's, then 0x600 to 0x60A in order. The numbers above are
 the positions.
+
+**63 rows, because the display offers no more** (the owner, 19/12/2026,
+firmware 4.112): the file then had 81 and the page editor's list of sensors
+ended at the 63rd, so the eighteen behind it could not be put on a page.
+Seven of those were wanted there and **took the places of seven rows
+dropped**, so every other row kept its position and the pages with it:
+Adapt2 for TankL, Altitude for FuelCntRaw, DrvIdleMin for Silent (a silent
+build transmits nothing, so it could never read 1), and DrvHealth, DrvMisf,
+DrvWeakCyl and DrvWeakBy for DrvMisf1-4. The converter still sends what has
+no row: 0x606 b4-7, 0x609 b3, b5, b6 (Knocks, Adapt1 and Adapt2 show the
+same at the drive's end) and the whole of 0x60A. `git show f8ef7de:tri/S-AQY.TRI`
+has their rows; a new one costs an old one.
 This file describes the rows that need more than a line; the frames
 themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
@@ -106,8 +100,10 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 > uploaded through oDSS and checked in the vehicle with the converter fitted.
 > Every channel marked ✅ shows correct values, and so did the converter's.
 > **This file is the TRI of firmware 3.0, uploaded 19/12/2026**: the
-> file loads; its rows of 0x604 to 0x608 have been read with the engine
-> stopped only, those of 0x609 and 0x60A not yet. Front, Rear and Altitude show two decimals: three do not fit a tile.
+> file loads; its rows of 0x604 to 0x609 have been read with the engine
+> stopped only. Front, Rear and Altitude show two
+> decimals: three do not fit a tile. The cut to 63 rows is on the
+> display, and Adapt2, Altitude and the Drv rows can be put on a page.
 
 ---
 
@@ -307,7 +303,7 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 - **Bytes 1 and 2 of 0x420** are, according to the source, ambient temperature
   `(raw−100)/2`; both read 0x00 here, so there is no ambient temperature sensor.
 
-## TankL — fuel in tank (raw)
+## TankL — fuel in tank (raw) — no row since 19/12/2026
 
 - **Source:** 0x320 byte 2, mask 0x7F
 - **Formula:** `raw & 0x7F` = litres directly, no conversion
@@ -349,7 +345,7 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 - **Historical note:** this byte was previously mislabelled as tank level.
   That was wrong and has been corrected.
 
-## FuelCntRaw — raw fuel counter
+## FuelCntRaw — raw fuel counter — no row since 19/12/2026
 
 - **Source:** 0x480 bytes 2–3, little endian, mask 0x7FFF
 - **Yes, this is exactly what the ECU sends**, with no conversion.

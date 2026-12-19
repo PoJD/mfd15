@@ -36,6 +36,12 @@ class TestRealFiles(unittest.TestCase):
     def test_production_file_sensors_are_in_order(self):
         self.assertEqual(_names(), AQY_ORDER)
 
+    def test_no_more_rows_than_the_page_editor_offers(self):
+        """Its list of sensors ended at the 63rd of 81 rows (the owner,
+        19/12/2026, display firmware 4.112): a row behind it cannot be put
+        on a page."""
+        self.assertLessEqual(len(_names()), 63)
+
     def test_the_converter_rows_read_the_converter_s_bytes(self):
         """Every row of 0x603 to 0x60A against canfuel's frames
         (docs/firmware/frames.md; test/test_txframes.c pins the same table
@@ -52,17 +58,14 @@ class TestRealFiles(unittest.TestCase):
         for i in range(4):
             want["Rough%d" % (i + 1)] = ("0605", 2 * i, 2, 0, 0, "0000")
             want["Misf%d" % (i + 1)] = ("0606", i, 1, 1, 0, "0000")
-            want["DrvMisf%d" % (i + 1)] = ("0606", 4 + i, 1, 1, 0, "0000")
         for i, n in enumerate(("PullRetard", "PullCyl", "DrvRetard", "DrvRetCyl", "Knocks")):
             want[n] = ("0607", i, 1, 1, 0, "0000")
         want["Lambda"] = ("0608", 0, 2, 0, 0, "0000")
         for i, n in enumerate(("Front", "Rear", "Adapt1", "Adapt2", "Altitude")):
             want[n] = ("0608", 2 + i, 1, 1, 0, "0000")
-        for cid, p in (("0609", "Drv"), ("060A", "Prv")):
-            for i, n in enumerate(("IdleMin", "Health", "Misf", "Knocks", "WeakBy",
-                                   "Adapt1", "Adapt2")):
-                want[p + n] = (cid, i, 1, 1, 0, "0000")
-            want[p + "WeakCyl"] = (cid, 7, 1, 1, 2, "001C")
+        for i, n in ((0, "DrvIdleMin"), (1, "DrvHealth"), (2, "DrvMisf"), (4, "DrvWeakBy")):
+            want[n] = ("0609", i, 1, 1, 0, "0000")
+        want["DrvWeakCyl"] = ("0609", 7, 1, 1, 2, "001C")
         for name, (cid, start, length, uns, shift, mask) in want.items():
             r = rows[name]
             self.assertEqual((r[1], int(r[3]), int(r[4]), int(r[5]), int(r[6]), r[7]),
@@ -87,16 +90,15 @@ class TestRealFiles(unittest.TestCase):
             return raw * float(r[10]) + float(r[11])
 
         ones = ["IdleHealth", "IdleSec", "MisfIdle", "CylWeak", "Load",
-                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth", "PrvHealth",
-                "DrvKnocks", "PrvKnocks"] + \
-               ["Misf%d" % i for i in range(1, 5)] + ["DrvMisf%d" % i for i in range(1, 5)]
+                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth"] + \
+               ["Misf%d" % i for i in range(1, 5)]
         for n in ones:
             self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 0), -1.0, places=6, msg=n)
-        for n in ("DrvMisf", "PrvMisf"):                    # tenths, ten up
+        for n in ("DrvMisf",):                              # tenths, ten up
             self.assertAlmostEqual(shown(n, 10), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 25), 1.5, places=6, msg=n)
-        for n in ("WeakBy", "DrvWeakBy", "PrvWeakBy"):       # 0.02 a step
+        for n in ("WeakBy", "DrvWeakBy"):                    # 0.02 a step
             self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 51), 1.0, places=6, msg=n)
         for n in ("PullRetard", "DrvRetard"):                # 0.75 degCA a step
@@ -105,7 +107,7 @@ class TestRealFiles(unittest.TestCase):
         for n in ("Front", "Rear"):              # 0.005 x (v - 38) V, v one up
             self.assertAlmostEqual(shown(n, 1 + 38), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 1 + 138), 0.5, places=6, msg=n)
-        for n in ("Adapt1", "Adapt2", "DrvAdapt1", "DrvAdapt2", "PrvAdapt1", "PrvAdapt2"):
+        for n in ("Adapt1", "Adapt2"):
             # The ECU's signed byte plus 128, one up: 100 x v / 128 %.
             self.assertAlmostEqual(shown(n, 1 + 128), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 1 + 128 - 6), -4.6875, places=6, msg=n)
@@ -114,7 +116,7 @@ class TestRealFiles(unittest.TestCase):
         self.assertAlmostEqual(shown("Lambda", 3277), 10.0, places=2)
         self.assertAlmostEqual(shown("Rough1", 391), 3.91, places=6)
         for name in ("IdleNow", "Band1", "Counting", "MisfValid", "DrvIdleMin",
-                     "PrvIdleMin", "DrvWeakCyl", "PrvWeakCyl", "Rough1", "Lambda"):
+                     "DrvWeakCyl", "Rough1", "Lambda"):
             self.assertEqual(float(rows[name][11]), 0.0, name)
 
     def test_not_known_is_not_a_warning(self):
@@ -130,7 +132,7 @@ class TestRealFiles(unittest.TestCase):
                     and r[5] == "1" and float(r[11]) != 0 and "Adapt" not in r[9]):
                 self.assertLess(float(r[18]), float(r[11]), r[9])
                 seen += 1
-        self.assertEqual(seen, 30)
+        self.assertEqual(seen, 21)
 
     def test_internal_gen2_lines_are_verbatim(self):
         """DisplayTemp verbatim; DisplayVolt verbatim but for its calibration."""
@@ -156,7 +158,7 @@ class TestRealFiles(unittest.TestCase):
 
         MULTI-BYTE FIELDS ONLY. For a one-byte field there is no byte order to
         get wrong and the column says nothing, which is why every single-byte
-        car channel in this file carries Format 0 -- CLT, OilTemp, TankL and
+        car channel in this file carries Format 0 -- CLT, OilTemp and
         AccelG. Asserting a value there would be asserting a
         convention the file does not follow.
         """

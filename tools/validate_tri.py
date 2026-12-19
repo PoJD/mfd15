@@ -48,25 +48,23 @@ PLACEHOLDER_NAMES = {"empty", "-", ""}
 # so reordering rows changes which sensor sits where in the display's pages.
 # Laid out anew with converter firmware 3.0 (19/12/2026, the owner redraws
 # the pages): the car's rows, the display's own, then the converter's frames
-# 0x600 to 0x60A in order, each frame's fields in byte order. Within a
-# version, rows are APPENDED, never inserted. 81 rows: as many as the
-# largest official file (S-MAXX720.TRI), since the display's limit is not
-# documented.
+# 0x600 to 0x609 in order, each frame's fields in byte order -- but for
+# seven that took the places of rows dropped when the file was cut to 63 the
+# same day, so the rest kept their positions (docs/sensors.md, Overview). The
+# display's page editor offers no sensor behind the 63rd, so a new row
+# REPLACES one given up, in its place; never insert.
 AQY_ORDER = [
-    "RPM", "Speed", "CLT", "OilTemp", "TankL", "AccelG",
-    "FuelCntRaw", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
+    "RPM", "Speed", "CLT", "OilTemp", "Adapt2", "AccelG",
+    "Altitude", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
     "Range", "Power", "Pedal", "Torque", "Flow", "VddConv",
     "TripFuel", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "CanOK",
-    "Silent", "Unhealthy", "DataLive", "PersistOK", "UnhealthyNow", "ResetCause",
+    "DrvIdleMin", "Unhealthy", "DataLive", "PersistOK", "UnhealthyNow", "ResetCause",
     "TxRefused", "Uptime", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
     "WeakBy", "Load", "IdleNow", "Band1", "Counting", "MisfValid",
     "Rough1", "Rough2", "Rough3", "Rough4", "Misf1", "Misf2",
-    "Misf3", "Misf4", "DrvMisf1", "DrvMisf2", "DrvMisf3", "DrvMisf4",
+    "Misf3", "Misf4", "DrvHealth", "DrvMisf", "DrvWeakCyl", "DrvWeakBy",
     "PullRetard", "PullCyl", "DrvRetard", "DrvRetCyl", "Knocks", "Lambda",
-    "Front", "Rear", "Adapt1", "Adapt2", "Altitude", "DrvIdleMin",
-    "DrvHealth", "DrvMisf", "DrvKnocks", "DrvWeakBy", "DrvAdapt1", "DrvAdapt2",
-    "DrvWeakCyl", "PrvIdleMin", "PrvHealth", "PrvMisf", "PrvKnocks", "PrvWeakBy",
-    "PrvAdapt1", "PrvAdapt2", "PrvWeakCyl",
+    "Front", "Rear", "Adapt1",
 ]
 
 # Verified against the official Gen2 files. They write numbers in a shorter

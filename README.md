@@ -28,7 +28,7 @@ the engine-health rows of 0x604 (22/10/2026) and 0x605 to 0x607 (22/11/2026,
 firmware 1.2) were uploaded and read in the car; 0x601's signed layout and
 `Pedal` came with firmware 2.0 (2/12/2026); firmware 2.1 (18/12/2026) named
 the cylinders by the camshaft's mark. **Firmware 3.0 (19/12/2026) lays the
-file out anew in 81 rows** — every row of 0x604 to 0x60A reads the ECU's own
+file out anew**, cut to 63 rows the same day — every row of 0x604 to 0x60A reads the ECU's own
 frame now, and a figure under the row's range is "not known". `git log
 tri/S-AQY.TRI` has the layouts before.
 
@@ -39,12 +39,12 @@ version of the converter.
 
 ## What the file does
 
-81 sensors, laid out with converter firmware 3.0 in the order of their
-sources (`docs/sensors.md` lists every one with its byte). Nine read the
+63 sensors — as many as the display's page editor offers — laid out with converter firmware 3.0 in the order of their
+sources (`docs/sensors.md` lists every one with its byte). Seven read the
 car's powertrain CAN or the display itself and work on their own, with no
 converter present at all:
 
-RPM, Speed, CLT, OilTemp, TankL, AccelG, FuelCntRaw, DisplayVolt, DisplayTemp
+RPM, Speed, CLT, OilTemp, AccelG, DisplayVolt, DisplayTemp
 
 Eleven are filled by the `canfuel` converter from frames 0x600, 0x601 and
 0x602, which it transmits whenever it is powered:
@@ -52,13 +52,13 @@ Eleven are filled by the `canfuel` converter from frames 0x600, 0x601 and
 FuelNow, FuelAvg, FuelTank, Range, Power, Pedal, Torque, Flow, VddConv,
 TripFuel, TripDist
 
-Twelve decode the converter's diagnostic frame 0x603, which is **only
+Eleven decode the converter's diagnostic frame 0x603, which is **only
 transmitted while JP1 is fitted**:
 
-CanRxErr, CanTxErr, RxLost, CanOK, Silent, Unhealthy, DataLive, PersistOK,
+CanRxErr, CanTxErr, RxLost, CanOK, Unhealthy, DataLive, PersistOK,
 UnhealthyNow, ResetCause, TxRefused, Uptime
 
-The rest decode 0x604 to 0x60A, transmitted **whenever the converter is
+The rest decode 0x604 to 0x609, transmitted **whenever the converter is
 powered** — they are for a closed dashboard — and since firmware 3.0 read
 mostly **the engine ECU's own frame 0x6B0**, which an ECU image ending in
 `-tel2` sends (on any other image those rows read "not known"). "Not known"
@@ -68,19 +68,18 @@ zero (`docs/sensors.md`):
 - 0x604, the idle: IdleHealth, IdleSec, MisfIdle, CylWeak, WeakBy, Load,
   IdleNow, Band1, Counting, MisfValid
 - 0x605, each cylinder's roughness (VCDS 202): Rough1–Rough4
-- 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute of idle),
-  DrvMisf1–DrvMisf4 (the drive)
+- 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute of idle)
 - 0x607, the knock control: PullRetard, PullCyl, DrvRetard, DrvRetCyl,
   Knocks
 - 0x608, ten a second: Lambda, Front, Rear, Adapt1, Adapt2, Altitude
-- 0x609 and 0x60A, this drive's and the previous drive's warm idles:
-  DrvIdleMin, DrvHealth, DrvMisf, DrvKnocks, DrvWeakBy, DrvAdapt1,
-  DrvAdapt2, DrvWeakCyl, and the same as Prv*, with PrvStored
+- 0x609, this drive's warm idles: DrvIdleMin, DrvHealth, DrvMisf,
+  DrvWeakBy, DrvWeakCyl
 
 `canfuel/docs/firmware/frames.md` is the authority on every layout above, and the flag
 and reset-cause bits are tabulated there.
 
-**Within a version, rows are appended, never inserted.** A TRI file is
+**Within a version, rows are never inserted**; at 63 a new one replaces one
+given up, in its place. A TRI file is
 addressed by position and the display's pages are configured against the
 rows; putting a new sensor in the middle silently repoints every gauge
 after it. Firmware 3.0 laid the file out anew at the owner's word, and he
@@ -144,10 +143,10 @@ rejoin until the display is asked for one.
 
 **6. Check it against the car.** The CAN icon must be **green** — that is the
 display saying it is seeing the bus — and the sensor list must match the
-eighty-one under *What the file does* above, showing live values for the nine
+sixty-three under *What the file does* above, showing live values for the seven
 that read the car directly. Until `canfuel` transmits, the eleven of 0x600 to
-0x602 read 0 and the rows of 0x604 to 0x60A their "not known" (−1 on most;
-on firmware 3.0); the twelve fed by 0x603 read 0 unless the
+0x602 read 0 and the rows of 0x604 to 0x609 their "not known" (−1 on most;
+on firmware 3.0); the eleven fed by 0x603 read 0 unless the
 converter's `DBG_EN` jumper is fitted. All of that is correct rather than a
 fault.
 
@@ -252,9 +251,9 @@ owner, 22/11/2026, display firmware 4.112):
 
 With both cleared the gauge shows the current value and nothing else.
 **Clear both for values that are a state, not a measurement** —
-`CylNamed`, `CylWeak`, the `Prv…` rows, `Uptime`, the flags — where a
+`CylWeak`, `DrvWeakCyl`, `Uptime`, the flags — where a
 maximum means nothing and a value sitting on its Max is normal:
-`CylNamed` at 1 and `CylWeak` at 4 showed yellow until they were cleared.
+`CylWeak` at 4 showed yellow until they were cleared.
 Keep them for real measurements (oil temperature, `FuelTank`, `Range`).
 **This is the display's setting, not the file's**: the limits in the TRI
 file need no change for it.
@@ -272,12 +271,13 @@ python -m unittest discover -s tools -p "test_*.py"
 
 ```
 tri/
-  S-AQY.TRI              production file, 81 sensors
+  S-AQY.TRI              production file, 63 sensors
   reference/             official Gen2 files used as examples
 logo/
   logo.bmp               start image: the car photo, 128 x 128, 24-bit BMP
 docs/
   sensors.md             description of every sensor and where it comes from
+  pages.md               a suggested layout of the eight pages
   tri-format.md          26 columns, meaning of each
   manual-mfd15-gen2.pdf  original manual (in German/English as shipped)
 tools/
@@ -287,15 +287,15 @@ tools/
 ## Do not reorder the rows
 
 A TRI file is addressed by position. Reordering rows changes which sensor sits
-where in the display configuration: within a firmware version, rows are only
-appended. Firmware 3.0's layout is new, and the pages are drawn anew with it.
+where in the display configuration: within a firmware version, a new row
+only replaces one given up. Firmware 3.0's layout is new, and the pages are drawn anew with it.
 
 ## Related repositories
 
-This repository is useful **on its own** — nine of the eighty-one sensors read
+This repository is useful **on its own** — seven of the sixty-three sensors read
 the car's bus or the display itself, so a Beetle with an MFD15 and no converter
-still gets rpm, speed, coolant, oil, tank level, acceleration and the raw fuel
-counter. The other seventy-two need the converter, which is the other two
+still gets rpm, speed, coolant, oil and
+acceleration. The other fifty-six need the converter, which is the other two
 repositories. Clone them
 side by side if you want the whole thing.
 

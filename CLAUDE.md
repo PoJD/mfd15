@@ -16,8 +16,8 @@ circulation; it is not this, and it is not needed for anything here.
 
 A separate repo because the TRI file changes at a different rate than the
 firmware, and because it is the one part of the project somebody else with a
-Beetle and an MFD15 might want — it is usable even without the converter (nine
-rows read the car or the display; the other fifty-five then read zero or
+Beetle and an MFD15 might want — it is usable even without the converter (seven
+rows read the car or the display; the other fifty-six then read zero or
 "not known").
 
 ---
@@ -26,16 +26,16 @@ rows read the car or the display; the other fifty-five then read zero or
 
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
-display carries the TRI of firmware 3.0** (81 rows, laid out anew), uploaded
-19/12/2026 together with that firmware — canfuel's
+display carries the TRI of firmware 3.0**, uploaded
+19/12/2026 together with that firmware (with 81 rows; the cut to 63 the same day) — canfuel's
 `docs/firmware/changelog.md`, *Versions*, says which is in the car. Read
 then with the ignition on and the engine stopped only; its rows of 0x604 to
 0x60A are not yet checked against a running engine.
 
-- All nine channels that read the car's bus directly show correct values.
+- All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
   2/12/2026) show correct values against the converter.
-- The twelve channels fed from 0x603 read 0 unless the converter's `DBG_EN`
+- The eleven channels fed from 0x603 read 0 unless the converter's `DBG_EN`
   jumper (JP1) is fitted, because that frame is not transmitted without it.
   Zero there is a missing jumper, not a fault.
 - The ten channels fed from 0x604 were uploaded and read in the car:
@@ -60,18 +60,17 @@ before being asked for one. **This file is verified against display firmware
   the battery; `docs/sensors.md`, *Voltage*). 56 is the display's special
   default; any other value there is a plain multiplier.
 
-Offline validation also passes: 81 sensors in the right order, both Gen2
+Offline validation also passes: 63 sensors in the right order, both Gen2
 internal rows verbatim, `tools/validate_tri.py` clean on this file and on both
 reference files, all tests green.
 
-### No work is outstanding here beyond the next upload
+### No work is outstanding here
 
-The TRI file is done for firmware 3.0; the two-decimal Front, Rear and
-Altitude and the Min limits under "not known" (19/12/2026) wait for the next
-upload. Do not change it speculatively — but it is no longer
-frozen against the converter: every value `canfuel` transmits now has a row
-here, and a new field in `canfuel/docs/firmware/frames.md` needs one adding in the same
-breath.
+The TRI file is done for firmware 3.0 and on the display, 63 rows
+(19/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+frozen against the converter: a new field in
+`canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
+same breath, in the place of one given up (63 is the limit, below).
 
 **The project's plan lives in `canfuel/docs/firmware/install.md`** and step 2 — the one
 this repository owns — is done once, and repeated with every major firmware
@@ -82,13 +81,13 @@ The one standing obligation is the coupling to the converter: the layout in
 `canfuel/docs/firmware/frames.md` and the rows here have to move together. It runs in
 both directions — a change on either side without a matching change on the
 other breaks the display silently, with plausible but wrong numbers rather than
-an error. All eleven frames, 0x600 to 0x60A, now have rows here, so the coupling
-covers every field the converter transmits.
+an error. Every frame but 0x60A has rows here; `docs/sensors.md` (*Overview*)
+names the fields that have none.
 
-The useful check on the display is comparing FuelNow against FuelCntRaw:
-FuelCntRaw is the raw ECU counter with no conversion, so if it rises while
-FuelNow shows nonsense, the fault is in the converter's arithmetic rather than
-in its input.
+When FuelNow shows nonsense, the raw ECU counter says where the fault is: if
+0x480 b2-3 rises in a USBtin capture, it is in the converter's arithmetic
+rather than in its input. (FuelCntRaw showed it on the display until
+19/12/2026.)
 
 ---
 
@@ -151,32 +150,27 @@ DisplayVolt's column 17 is `27.30000000`, not 56, the calibration of
 
 ---
 
-## S-AQY.TRI — 81 sensors, do not reorder the rows
+## S-AQY.TRI — 63 sensors, do not reorder the rows
 
 ```
-RPM, Speed, CLT, OilTemp, TankL, AccelG, FuelCntRaw, DisplayVolt, DisplayTemp,
-FuelNow, FuelAvg, FuelTank, Range, Power, Pedal, Torque, Flow, VddConv,
-TripFuel, TripDist,
-CanRxErr, CanTxErr, RxLost, CanOK, Silent, Unhealthy, DataLive, PersistOK,
-UnhealthyNow, ResetCause, TxRefused, Uptime,
-IdleHealth, IdleSec, MisfIdle, CylWeak, WeakBy, Load,
-IdleNow, Band1, Counting, MisfValid,
-Rough1, Rough2, Rough3, Rough4,
-Misf1, Misf2, Misf3, Misf4, DrvMisf1, DrvMisf2, DrvMisf3, DrvMisf4,
-PullRetard, PullCyl, DrvRetard, DrvRetCyl, Knocks,
-Lambda, Front, Rear, Adapt1, Adapt2, Altitude,
-DrvIdleMin, DrvHealth, DrvMisf, DrvKnocks, DrvWeakBy, DrvAdapt1, DrvAdapt2,
-DrvWeakCyl,
-PrvIdleMin, PrvHealth, PrvMisf, PrvKnocks, PrvWeakBy, PrvAdapt1, PrvAdapt2,
-PrvWeakCyl, PrvStored
+RPM, Speed, CLT, OilTemp, Adapt2, AccelG, Altitude,
+DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
+Pedal, Torque, Flow, VddConv, TripFuel, TripDist, CanRxErr,
+CanTxErr, RxLost, CanOK, DrvIdleMin, Unhealthy, DataLive, PersistOK,
+UnhealthyNow, ResetCause, TxRefused, Uptime, IdleHealth, IdleSec, MisfIdle,
+CylWeak, WeakBy, Load, IdleNow, Band1, Counting, MisfValid,
+Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
+Misf4, DrvHealth, DrvMisf, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
+DrvRetard, DrvRetCyl, Knocks, Lambda, Front, Rear, Adapt1
 ```
 
-**Within a firmware version, append, never insert.** A TRI file is
+**Within a firmware version, never insert; replace in place.** A TRI file is
 addressed by position and the display is configured against the rows it
 has. **Firmware 3.0 (19/12/2026) laid the file out anew**, in the order of
 the sources, at the owner's word: the pages are redrawn after its upload.
-81 rows is what CANchecked's own `S-MAXX720.TRI` carries, so the display
-takes that many; a longer file is not known to load. The two Gen2 internal
+**63 rows is the limit**: a file of 81 loads, but the page editor's list of
+sensors ended at the 63rd (the owner, 19/12/2026), so a new row replaces one
+given up, in its place (`docs/sensors.md`, *Overview*). The two Gen2 internal
 rows stay verbatim wherever they sit. `tools/validate_tri.py`'s `AQY_ORDER`
 holds the order.
 
@@ -191,8 +185,8 @@ it (`docs/sensors.md`, *Not known*;
 `test_every_figure_takes_the_wire_bias_off` pins it). 0x604 is the idle,
 0x605 each cylinder's roughness (VCDS 202), 0x606 the misfires by
 cylinder, 0x607 the knock control through a pull, 0x608 lambda, the probes
-and 032 ten times a second, 0x609 and 0x60A this drive's and the previous
-drive's warm idles (`PrvStored`, bit 0 of 0x60A's byte 7).
+and 032 ten times a second, 0x609 this drive's warm idles; 0x60A, the
+previous drive's, has no rows.
 `canfuel/docs/firmware/frames.md` has every layout and what the values mean.
 
 **Which TRI goes with which firmware version** is in
@@ -205,7 +199,7 @@ flashed together.
 **signed**, column 6 = 0 — below zero is engine braking; Power is one byte,
 whole kW with initOffset −64; `Pedal` is byte 1, 0–100 %.
 
-**The twelve rows of 0x603, which the converter transmits
+**The eleven rows of 0x603, which the converter transmits
 only while its `DBG_EN` jumper is fitted.** They read zero without it, and that is
 the design rather than a fault. The point of having them is that "is the CAN
 side healthy" can be answered on the display instead of with a laptop and a
@@ -294,7 +288,7 @@ CANchecked; it is the second such finding, alongside the CAN error burst above,
 and both are correlations rather than mechanisms.
 
 It is at least *consistent* with the display addressing sensors by position,
-which is why rows here are appended and never inserted — but that is a reason
+which is why rows here are never inserted — but that is a reason
 to stay careful, not evidence about the cause.
 
 ---
@@ -310,13 +304,8 @@ firmware versions; it did not occur on 4.112.
 ## Checking after upload
 
 The main evidence that the file loaded correctly is **DisplayVolt showing a
-realistic ~12–14 V**. Beyond that, RPM, Speed, CLT, OilTemp, TankL, AccelG and
-FuelCntRaw should all be live.
-
-`FuelCntRaw` is the raw counter from the ECU with no conversion. It is the one
-channel that reveals the converter miscalculating — when FuelNow shows
-nonsense, a glance at whether this one is rising says immediately whether the
-problem is in the input or in the computation.
+realistic ~12–14 V**. Beyond that, RPM, Speed, CLT, OilTemp and AccelG should
+all be live.
 
 ---
 
