@@ -75,7 +75,7 @@ zero (`docs/sensors.md`):
 - 0x609, this drive's warm idles: DrvIdleMin, DrvHealth, DrvMisf,
   DrvWeakBy, DrvWeakCyl
 - 0x60B (firmware 4.0), the ECU's second frame 0x6B1, which an image ending
-  in `-tel3` sends: Air, Plate, Spark, IAT, Faults, EcuVolt (the supply
+  in `-tel3` sends: Air, Plate, Spark, IAT, Fault (a fault's code), EcuVolt (the supply
   voltage the ECU measures)
 
 `canfuel/docs/firmware/frames.md` is the authority on every layout above, and the flag

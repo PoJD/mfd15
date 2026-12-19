@@ -42,7 +42,7 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
 |---|---|---|---|
 | 1 | CLT, OilTemp, **IAT**, **EcuVolt**, Unhealthy, RxLost | CLT, OilTemp, IAT | the car's and the converter's state; EcuVolt, the voltage the ECU measures, in DisplayVolt's place; VddConv and DisplayVolt leave the page, their rows stay |
 | 6 | Lambda, Front, Rear, Adapt1, Adapt2, **Air** | Front, Rear, Air | the mixture; Air in Altitude's place |
-| 7 | DrvHealth, DrvMisf, DrvIdleMin, DrvWeakCyl, DrvWeakBy, **Faults** | none | this drive's summary; Faults in the place of DrvRetard, which page 5 has |
+| 7 | DrvHealth, DrvMisf, DrvIdleMin, DrvWeakCyl, DrvWeakBy, **Fault** | none | this drive's summary; Fault, the code each in turn, in the place of DrvRetard, which page 5 has |
 | 8 | **Air**, **Plate**, **Spark**, Torque, Power, **GearCalc** | Air, Spark, Torque, Power | driving and the pulls, in the gear; the Pedal bar given up for the six-tile view |
 
 - **GearCalc needs each gear's ratio typed into oDSS** (*Configuration* →
@@ -51,7 +51,7 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
   them as the sixth tile is not known; if it stays at 0, page 8 becomes
   GearCalc, RPM, Speed and three of the rest. `docs/sensors.md`,
   *GearCalc*, has every click. It works with no converter.
-- **Faults pops up** at one record or more; the rest read "not known" until
+- **Fault pops up** at any code, with the code in it (300 is P0300); the rest read "not known" until
   the converter's 4.0 and the `-tel3` image are both in.
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.

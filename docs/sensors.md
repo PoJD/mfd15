@@ -37,9 +37,9 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 26 | Unhealthy | flag | 0x603 b3 mask 04 | ❌ JP1 on the converter |
 | 27 | Spark | ignition advance, °BTDC (003.4) | 0x60B b3 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 28 | IAT | intake air temperature, °C (004.4) | 0x60B b4 | ❌ converter 4.0 and a `-tel3` ECU image |
-| 29 | Faults | records in the engine's fault memory | 0x60B b5 | ❌ converter 4.0 and a `-tel3` ECU image |
+| 29 | Fault | a fault's P-code without its P (P0300 is 300), each in turn; 0 the memory empty | 0x60B b5-6 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 30 | GearCalc | the gear, from RPM, Speed and the ratios in oDSS | MFD internal sensor | ✅ yes |
-| 31 | EcuVolt | the supply voltage the ECU measures, V (004.2) | 0x60B b6 | ❌ converter 4.0 and a `-tel3` ECU image |
+| 31 | EcuVolt | the supply voltage the ECU measures, V (004.2) | 0x60B b7 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 32 | Uptime | time since power-up | 0x603 b6-7 | ❌ JP1 on the converter |
 | 33 | IdleHealth | how evenly the engine idles, 0x280 | 0x604 b0 | ❌ needs converter |
 | 34 | IdleSec | idle graded this start, s | 0x604 b1 | ❌ needs converter |
@@ -100,7 +100,7 @@ has their rows; a new one costs an old one.
 **Converter firmware 4.0's file** (built 19/12/2026, not yet in the car)
 gives up seven rows no page showed for the ECU's second frame and the gear,
 in their places: **Air** for TripFuel (19), **Plate** for CanOK (24),
-**Spark** for DataLive (27), **IAT** for PersistOK (28), **Faults** for
+**Spark** for DataLive (27), **IAT** for PersistOK (28), **Fault** for
 UnhealthyNow (29), **GearCalc** for ResetCause (30) and **EcuVolt** for
 TxRefused (31).
 `docs/tri-proposal.md` has the reasoning and the pages that go with it;
@@ -116,7 +116,7 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 > stopped only. Front, Rear and Altitude show two
 > decimals: three do not fit a tile. The cut to 63 rows is on the
 > display, and Adapt2, Altitude and the Drv rows can be put on a page.
-> **The file of firmware 4.0** (Air, Plate, Spark, IAT, Faults, GearCalc, EcuVolt;
+> **The file of firmware 4.0** (Air, Plate, Spark, IAT, Fault, GearCalc, EcuVolt;
 > Lambda and Front at one decimal) is offline-validated only: it goes up
 > with the converter's 4.0, once the `-tel3` image is verified in the
 > car.
@@ -467,7 +467,7 @@ What left with 3.0: Misfires, MisfAvg (the estimate from 0x280's dips),
 StartCrank, StartDip, StartClt, StartSeen, HealthLive, Cyl1–Cyl4 (the stroke
 share), CylBlocks, CylNamed, DrvWeak/PrvWeak, ComStat (now RxLost).
 
-## The ECU's second frame — Air, Plate, Spark, IAT, Faults, EcuVolt (0x60B, firmware 4.0)
+## The ECU's second frame — Air, Plate, Spark, IAT, Fault, EcuVolt (0x60B, firmware 4.0)
 
 An ECU image whose recipe ends in `-tel3` sends a second frame, **0x6B1**,
 right behind each 0x6B0 (aqyecu's `ecu/README.md`, *A second frame,
@@ -483,8 +483,8 @@ it**: converter firmware 4.0 takes six cells by page and sends them in
 | **Plate** | b2 | the throttle plate, ° (003.3) | × 0.434, − 0.434 | −0.4 |
 | **Spark** | b3 | the last cylinder's ignition advance, °BTDC (003.4) | × 0.75, − 119.25 (sent inverted) | −119 |
 | **IAT** | b4 | the intake air, °C (004.4) | × 1.5, − 49.5 (sent halved) | −49.5 |
-| **Faults** | b5 | the records in the engine's fault memory, 0–30 | − 1 | −1 |
-| **EcuVolt** | b6 | the supply voltage the ECU measures, V (004.2) | × 0.07, − 0.07 | −0.07 |
+| **Fault** | b5-6 | a fault's P-code without its P, each record's in turn; 0 the memory empty | − 1 | −1 |
+| **EcuVolt** | b7 | the supply voltage the ECU measures, V (004.2) | × 0.07, − 0.07 | −0.07 |
 
 - **The spark goes out inverted** (255 − the ECU's byte) because the ECU's
   0.75 × (96 − v) falls as its byte rises and the display wants a positive
@@ -494,9 +494,17 @@ it**: converter firmware 4.0 takes six cells by page and sends them in
   19/12/2026: on page 1 in DisplayVolt's place), behind its fuse and its
   wiring, where DisplayVolt is the display's plug B; one decimal, a Max of
   15.5 V. The two side by side say where a voltage drop is.
-- **Faults warns** (Max 0.5, Pop on): one record or more, and the display
-  says so without the laptop. Which fault it is stays VCDS's (or aqyecu's
-  `ecuframe.py --faults` on a capture).
+- **Fault says which fault, without VCDS** (the owner, 19/12/2026): every
+  code this ECU can file is P0 or P1 and four digits, so the number is the
+  code without its P — **300 is P0300, 1240 is P1240**, 0 the memory empty.
+  With several records the converter shows each for about 3 s, then the
+  next, and round (canfuel's `docs/firmware/frames.md`, *0x60B*); how many
+  there are is read by watching them go round. aqyecu's
+  `tools/faultwords.py 1240` puts a code into words.
+- **Fault warns** (Max 0.5, Pop on): at any code the display's pop-up
+  comes up and shows it, wherever the row sits on the pages, or on none.
+  Firmware 4.0 as first cut sent the count of records here, one byte; the
+  code replaced it before anything went into the car.
 - **One decimal on what changes ten times a second**: Lambda and Front
   went to one (the owner, 19/12/2026: the second place is noise there).
   **Air keeps two** (the owner: at idle, about 3 g/s, the hundredths are

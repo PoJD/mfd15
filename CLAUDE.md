@@ -34,7 +34,7 @@ then with the ignition on and the engine stopped only; its rows of 0x604 to
 
 **The file on `main` is firmware 4.0's** (built 19/12/2026, offline-
 validated only, not on the display): seven rows no page showed give way to
-the ECU's second frame through 0x60B (Air, Plate, Spark, IAT, Faults, EcuVolt) and
+the ECU's second frame through 0x60B (Air, Plate, Spark, IAT, Fault, EcuVolt) and
 the display's own GearCalc, and Lambda and Front go to one decimal. It goes
 up with the converter's 4.0 (the ECU's `-tel3` image is in the car since
 19/12/2026 evening); until then the display keeps 3.0's file (`git show 6019491:tri/S-AQY.TRI`).
@@ -176,7 +176,7 @@ RPM, Speed, CLT, OilTemp, Adapt2, AccelG, Altitude,
 DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
 Pedal, Torque, Flow, VddConv, Air, TripDist, CanRxErr,
 CanTxErr, RxLost, Plate, DrvIdleMin, Unhealthy, Spark, IAT,
-Faults, GearCalc, EcuVolt, Uptime, IdleHealth, IdleSec, MisfIdle,
+Fault, GearCalc, EcuVolt, Uptime, IdleHealth, IdleSec, MisfIdle,
 CylWeak, WeakBy, Load, IdleNow, Band1, Counting, MisfValid,
 Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
 Misf4, DrvHealth, DrvMisf, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
@@ -209,7 +209,8 @@ and 032 ten times a second, 0x609 this drive's warm idles; 0x60A, the
 previous drive's, has no rows (and is gone with 4.0). **0x60B** (4.0) is the
 ECU's second frame 0x6B1, which an image ending in `-tel3` sends and which
 the display cannot read itself (it is paged): Air, Plate, Spark, IAT,
-Faults and EcuVolt (the supply the ECU measures), ten times a second.
+Fault (a fault's P-code without its P, each in turn) and EcuVolt (the
+supply the ECU measures), ten times a second.
 `canfuel/docs/firmware/frames.md` has every layout and what the values mean.
 
 **Which TRI goes with which firmware version** is in
