@@ -150,7 +150,10 @@ place and pages 2–5 and 7 are not touched):
 | 30 | ResetCause | **Gear** (internal `GearCalc`, verbatim) |
 
 Rows 31, 32, 34, 37, 39 and 42 (TxRefused, Uptime, IdleSec, WeakBy, IdleNow,
-MisfValid) stay as the **reserve**: on no page, and the next wanted figure
+MisfValid) stay as the **reserve** — and the first was taken the same day:
+**EcuVolt**, the ECU's own supply voltage from 0x6B1's page 1 (004.2), in
+TxRefused's place (31), for page 1 in DisplayVolt's (the owner, 19/12/2026).
+The reserve is then five rows, on no page, and the next wanted figure
 takes a slot of them instead of an old one. (Deleting them would shift every
 row behind and scramble the pages.) 63 rows stay 63.
 
@@ -160,7 +163,7 @@ Six-tile views unless said. **Bold** is new on the page.
 
 | Page | Tiles | Max | For |
 |---|---|---|---|
-| 1 | CLT, OilTemp, **IAT**, DisplayVolt, Unhealthy, RxLost | CLT, OilTemp, IAT | the car's and the converter's state (VddConv leaves the page; the row stays) |
+| 1 | CLT, OilTemp, **IAT**, **EcuVolt** (added later the same day, in DisplayVolt's place), Unhealthy, RxLost | CLT, OilTemp, IAT | the car's and the converter's state (VddConv leaves the page; the row stays) |
 | 2 | FuelNow, FuelAvg, Flow, FuelTank, Range, TripDist | all | fuel — as now |
 | 3 | Rough1–4, IdleHealth, CylWeak | as now | the idle: roughness — as now |
 | 4 | Misf1–4, MisfIdle, Band1 | as now | the idle: misfires — as now |

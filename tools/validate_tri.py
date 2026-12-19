@@ -59,7 +59,7 @@ AQY_ORDER = [
     "Range", "Power", "Pedal", "Torque", "Flow", "VddConv",
     "Air", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "Plate",
     "DrvIdleMin", "Unhealthy", "Spark", "IAT", "Faults", "GearCalc",
-    "TxRefused", "Uptime", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
+    "EcuVolt", "Uptime", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
     "WeakBy", "Load", "IdleNow", "Band1", "Counting", "MisfValid",
     "Rough1", "Rough2", "Rough3", "Rough4", "Misf1", "Misf2",
     "Misf3", "Misf4", "DrvHealth", "DrvMisf", "DrvWeakCyl", "DrvWeakBy",

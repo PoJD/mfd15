@@ -40,25 +40,25 @@ version of the converter.
 ## What the file does
 
 63 sensors — as many as the display's page editor offers — laid out with converter firmware 3.0 in the order of their
-sources (`docs/sensors.md` lists every one with its byte). Seven read the
-car's powertrain CAN or the display itself and work on their own, with no
-converter present at all:
+sources (`docs/sensors.md` lists every one with its byte); the file of
+converter firmware 4.0 (this branch) put seven rows of its own in the places
+of seven. Eight read the car's powertrain CAN or the display itself and work
+on their own, with no converter present at all:
 
-RPM, Speed, CLT, OilTemp, AccelG, DisplayVolt, DisplayTemp
+RPM, Speed, CLT, OilTemp, AccelG, DisplayVolt, DisplayTemp, GearCalc
 
-Eleven are filled by the `canfuel` converter from frames 0x600, 0x601 and
+Ten are filled by the `canfuel` converter from frames 0x600, 0x601 and
 0x602, which it transmits whenever it is powered:
 
 FuelNow, FuelAvg, FuelTank, Range, Power, Pedal, Torque, Flow, VddConv,
-TripFuel, TripDist
+TripDist
 
-Eleven decode the converter's diagnostic frame 0x603, which is **only
+Five decode the converter's diagnostic frame 0x603, which is **only
 transmitted while JP1 is fitted**:
 
-CanRxErr, CanTxErr, RxLost, CanOK, Unhealthy, DataLive, PersistOK,
-UnhealthyNow, ResetCause, TxRefused, Uptime
+CanRxErr, CanTxErr, RxLost, Unhealthy, Uptime
 
-The rest decode 0x604 to 0x609, transmitted **whenever the converter is
+The rest decode 0x604 to 0x609 and 0x60B, transmitted **whenever the converter is
 powered** — they are for a closed dashboard — and since firmware 3.0 read
 mostly **the engine ECU's own frame 0x6B0**, which an ECU image ending in
 `-tel2` sends (on any other image those rows read "not known"). "Not known"
@@ -74,6 +74,9 @@ zero (`docs/sensors.md`):
 - 0x608, ten a second: Lambda, Front, Rear, Adapt1, Adapt2, Altitude
 - 0x609, this drive's warm idles: DrvIdleMin, DrvHealth, DrvMisf,
   DrvWeakBy, DrvWeakCyl
+- 0x60B (firmware 4.0), the ECU's second frame 0x6B1, which an image ending
+  in `-tel3` sends: Air, Plate, Spark, IAT, Faults, EcuVolt (the supply
+  voltage the ECU measures)
 
 `canfuel/docs/firmware/frames.md` is the authority on every layout above, and the flag
 and reset-cause bits are tabulated there.

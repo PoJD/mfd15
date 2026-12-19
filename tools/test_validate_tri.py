@@ -137,14 +137,14 @@ class TestRealFiles(unittest.TestCase):
     def test_the_air_frame_rows(self):
         """0x60B (converter firmware 4.0) against canfuel's frames.md: the
         air a word at b0, the plate, the spark (inverted), the intake air
-        (halved) and the faults a byte each, every cell one up and "not
+        (halved), the faults and the ECU's supply a byte each, every cell one up and "not
         known" 0. Each row reads the ECU's scale back (aqyecu's
         ecu/m59tel.py, SCALE2), and its Min sits under "not known"; Faults
         alone warns, from one record up."""
         lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
         rows = {c[9]: c for c in (l[:-1].split(";") for l in lines[1:] if l.strip())}
         want = {"Air": (0, 2), "Plate": (2, 1), "Spark": (3, 1), "IAT": (4, 1),
-                "Faults": (5, 1)}
+                "Faults": (5, 1), "EcuVolt": (6, 1)}
         self.assertEqual(sorted(n for n, r in rows.items() if r[1] == "060B"),
                          sorted(want))
         for name, (start, length) in want.items():
@@ -165,6 +165,7 @@ class TestRealFiles(unittest.TestCase):
             self.assertAlmostEqual(shown("IAT", (v >> 1) + 1),
                                    1.5 * ((v >> 1) - 32), places=4)
         self.assertAlmostEqual(shown("Faults", 1 + 3), 3.0, places=6)
+        self.assertAlmostEqual(shown("EcuVolt", 1 + 200), 14.0, places=4)   # 0.07 V a count
         for name in want:
             self.assertLess(float(rows[name][18]), shown(name, 0), name)
         self.assertEqual([n for n in want if rows[n][23] != "0"], ["Faults"])

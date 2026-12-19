@@ -33,8 +33,8 @@ then with the ignition on and the engine stopped only; its rows of 0x604 to
 0x60A are not yet checked against a running engine.
 
 **The file in this branch is firmware 4.0's** (built 19/12/2026, offline-
-validated only, not on the display): six rows no page showed give way to
-the ECU's second frame through 0x60B (Air, Plate, Spark, IAT, Faults) and
+validated only, not on the display): seven rows no page showed give way to
+the ECU's second frame through 0x60B (Air, Plate, Spark, IAT, Faults, EcuVolt) and
 the display's own GearCalc, and Lambda and Front go to one decimal. It goes
 up with the converter's 4.0 once the ECU's `-tel3` image is verified in the
 car; until then the display keeps 3.0's file (`git show 6019491:tri/S-AQY.TRI`).
@@ -42,7 +42,7 @@ car; until then the display keeps 3.0's file (`git show 6019491:tri/S-AQY.TRI`).
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
   2/12/2026) show correct values against the converter.
-- The channels fed from 0x603 (eleven in 3.0's file, six in 4.0's) read 0 unless the converter's `DBG_EN`
+- The channels fed from 0x603 (eleven in 3.0's file, five in 4.0's) read 0 unless the converter's `DBG_EN`
   jumper (JP1) is fitted, because that frame is not transmitted without it.
   Zero there is a missing jumper, not a fault.
 - The ten channels fed from 0x604 were uploaded and read in the car:
@@ -176,7 +176,7 @@ RPM, Speed, CLT, OilTemp, Adapt2, AccelG, Altitude,
 DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
 Pedal, Torque, Flow, VddConv, Air, TripDist, CanRxErr,
 CanTxErr, RxLost, Plate, DrvIdleMin, Unhealthy, Spark, IAT,
-Faults, GearCalc, TxRefused, Uptime, IdleHealth, IdleSec, MisfIdle,
+Faults, GearCalc, EcuVolt, Uptime, IdleHealth, IdleSec, MisfIdle,
 CylWeak, WeakBy, Load, IdleNow, Band1, Counting, MisfValid,
 Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
 Misf4, DrvHealth, DrvMisf, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
@@ -190,7 +190,7 @@ the sources, at the owner's word: the pages are redrawn after its upload.
 **63 rows is the limit**: a file of 81 loads, but the page editor's list of
 sensors ended at the 63rd (the owner, 19/12/2026), so a new row replaces one
 given up, in its place (`docs/sensors.md`, *Overview*); firmware 4.0 did so
-with six. The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
+with seven. The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
 verbatim wherever they sit, DisplayVolt but for its calibration. `tools/validate_tri.py`'s `AQY_ORDER`
 holds the order.
 
@@ -208,8 +208,8 @@ cylinder, 0x607 the knock control through a pull, 0x608 lambda, the probes
 and 032 ten times a second, 0x609 this drive's warm idles; 0x60A, the
 previous drive's, has no rows (and is gone with 4.0). **0x60B** (4.0) is the
 ECU's second frame 0x6B1, which an image ending in `-tel3` sends and which
-the display cannot read itself (it is paged): Air, Plate, Spark, IAT and
-Faults, ten times a second.
+the display cannot read itself (it is paged): Air, Plate, Spark, IAT,
+Faults and EcuVolt (the supply the ECU measures), ten times a second.
 `canfuel/docs/firmware/frames.md` has every layout and what the values mean.
 
 **Which TRI goes with which firmware version** is in
