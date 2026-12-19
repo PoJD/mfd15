@@ -36,13 +36,15 @@ but the converter's diagnostic rows are not used that way.
 **Gear.** The display has its own gear indicator: the internal row
 `GearCalc` (channel 10, the official row verbatim in `tri/reference/`:
 `0;FFF;0;10;0;0;0;0;0;GearCalc;1;0;0;0;0;0;0;1;0;7;255;0;0;0;0;0;`) from RPM
-and Speed and the ratios typed into oDSS *Gears* (the display shows the
+and Speed and the ratios typed into oDSS *Gears* (`docs/sensors.md`,
+*GearCalc*, has the values and the clicks: each gear's own ratio, as the
+manual's example shows, not the boundaries below; the display shows the
 current ratio, rpm per km/h, while Wi-Fi is on). aqyecu already reads the gear
 that way for the knock (`tipinscan.GEAR_EDGES`: 1→2 at 10.0, 2→3 16.3, 3→4
 23.15, 4→5 29.45 km/h per 1,000 rpm, i.e. about **100, 61, 43, 34 rpm per
-km/h**); whether oDSS wants the thresholds or the centres of each gear is for
-the display's own *ratio* readout to settle on the first try. **It costs one
-row and no firmware.**
+km/h** between the gears); oDSS wants each gear's own ratio, which the
+manual's Figure 18 settles (139, 78, 50, 38, 31 here). **It costs one row
+and no firmware.**
 
 ## 2. Every row today (63)
 

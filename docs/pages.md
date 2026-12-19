@@ -45,9 +45,12 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
 | 7 | DrvHealth, DrvMisf, DrvIdleMin, DrvWeakCyl, DrvWeakBy, **Faults** | none | this drive's summary; Faults in the place of DrvRetard, which page 5 has |
 | 8 | **Air**, **Plate**, **Spark**, Torque, Power, **GearCalc** | Air, Spark, Torque, Power | driving and the pulls, in the gear; the Pedal bar given up for the six-tile view |
 
-- **GearCalc needs the gear ratios typed into oDSS** (*Gears*): about 100,
-  61, 43 and 34 rpm per km/h between the gears (`docs/sensors.md`,
-  *GearCalc*). It works with no converter.
+- **GearCalc needs each gear's ratio typed into oDSS** (*Configuration* →
+  *Gears*: 139, 78, 50, 38, 31, then 1 and 1) **and RPM and Speed on the
+  same page** as its sensors B and C (manual Figure 16). Whether it finds
+  them as the sixth tile is not known; if it stays at 0, page 8 becomes
+  GearCalc, RPM, Speed and three of the rest. `docs/sensors.md`,
+  *GearCalc*, has every click. It works with no converter.
 - **Faults pops up** at one record or more; the rest read "not known" until
   the converter's 4.0 and the `-tel3` image are both in.
 - Upload the TRI file, set the pages, then **upload the TRI file once more**

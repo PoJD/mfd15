@@ -490,21 +490,63 @@ it**: converter firmware 4.0 takes five cells by page and sends them in
   says so without the laptop. Which fault it is stays VCDS's (or aqyecu's
   `ecuframe.py --faults` on a capture).
 - **One decimal on what changes ten times a second**: Lambda and Front
-  went to one (the owner, 19/12/2026: the second place is noise there),
-  and Air has one; Rear and the adaptations keep two, since they hardly
-  move through a drive or are read for a fine difference.
+  went to one (the owner, 19/12/2026: the second place is noise there).
+  **Air keeps two** (the owner: at idle, about 3 g/s, the hundredths are
+  what is read), and so do Rear and the adaptations, which hardly move
+  through a drive or are read for a fine difference.
 - **On an image without 0x6B1** (`-tel2`, or the converter's 3.0) all five
   read "not known"; without the converter they read 0 (no frame at all).
 
 ## GearCalc — the gear, the display's own (firmware 4.0's file)
 
 The display's internal channel 10, the official row verbatim from
-`tri/reference/`: it works the gear out of RPM and Speed against the ratios
-typed into oDSS (*Gears*), with no converter and no ECU image. The ratios of
-this car (aqyecu's `tipinscan.GEAR_EDGES`, the boundaries in km/h a
-thousand rpm: 1→2 at 10.0, 2→3 16.3, 3→4 23.15, 4→5 29.45) put the
-boundaries at about **100, 61, 43 and 34 rpm per km/h**;
-`docs/tri-proposal.md` says how they go into oDSS.
+`tri/reference/`: it works the gear out of RPM and Speed against a ratio for
+each gear typed into oDSS, with no converter and no ECU image (manual
+§6.1.6, Figures 16–18; §9.3 when it does not work). **Not yet tried on this
+display.**
+
+**What the display compares is rpm per km/h** — the manual's Figure 17
+shows RPM 1517, Speed 12, *ratio* 126 — and **each gear is entered as its
+own ratio**, not as a boundary between two: Figure 18's example falls gear
+by gear (120, 67, 47, 34, 27, 22) with the unused seventh at 1.
+
+### What to click in oDSS
+
+1. **The hotspot on, `http://192.168.4.1`, *Configuration* → *Gears***
+   (*Gear calculation from RPM/speed*). Enter, then *save*:
+
+   | Gear | rpm per km/h | from km/h per 1,000 rpm |
+   |---|---|---|
+   | Gear1 | **139** | 7.2 (not measured: from the 1→2 boundary, 10.0, halfway to 2nd) |
+   | Gear2 | **78** | 12.8 |
+   | Gear3 | **50** | 19.9 |
+   | Gear4 | **38** | 26.4 |
+   | Gear5 | **31** | 32.5 |
+   | Gear6 | **1** | unused (a five-speed box), as the manual's unused gear |
+   | Gear7 | **1** | unused |
+
+   The measured figures are aqyecu's `tools/tipinscan.py` (2nd to 5th, two
+   seconds into a full-throttle reopening, on this car); 1st follows from
+   its `GEAR_EDGES`.
+
+2. **On the page, the gear takes three sensors** (Figure 16): **Sensor A
+   GearCalc, Sensor B RPM, Sensor C Speed** — B and C are what the
+   calculation reads. The manual shows it on the single-value view; on a
+   page of six tiles that means GearCalc, RPM and Speed in the first three.
+   Whether GearCalc in another place of a six-tile page finds RPM and
+   Speed on its own is not known: try it as `docs/pages.md` has it first,
+   and if the tile stays at 0 while driving, put A, B and C as above.
+
+3. **Check while driving, the hotspot on**: the gear page then shows the
+   *ratio* small beside the gear (Figure 17). In each gear, a steady
+   cruise, read it; a figure that differs from the table by more than two
+   or three goes into *Gears* instead. 1st is the one most likely to need
+   it.
+
+The TRI editor lists GearCalc among the internal sensors it can add for the
+MFD28/32 only (manual §8.2, *TRI editor*); this file carries the row itself, so the editor
+is not needed. If the display ignores it, that is the reason to suspect
+first.
 
 ## Voltage — what was found and what to do about it
 
