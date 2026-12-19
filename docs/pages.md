@@ -51,7 +51,8 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
   them as the sixth tile is not known; if it stays at 0, page 8 becomes
   GearCalc, RPM, Speed and three of the rest. `docs/sensors.md`,
   *GearCalc*, has every click. It works with no converter.
-- **Fault pops up** at any code, with the code in it (300 is P0300); the rest read "not known" until
+- **Fault pops up** at any code (whether the pop-up shows the code is not
+  yet seen; the tile does: 300 is P0300); the rest read "not known" until
   the converter's 4.0 and the `-tel3` image are both in.
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.
