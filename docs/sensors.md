@@ -46,7 +46,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 35 | MisfIdle | the ECU's misfires, last 60 s of idle | 0x604 b2 | ❌ converter and a `-tel2` ECU image |
 | 36 | CylWeak | the roughest cylinder over them | 0x604 b3 | ❌ converter and a `-tel2` ECU image |
 | 37 | WeakBy | its roughness over the four's mean | 0x604 b4 | ❌ converter and a `-tel2` ECU image |
-| 38 | Load | the ECU's load axis A6, raw | 0x604 b5 | ❌ converter and a `-tel2` ECU image |
+| 38 | Load | the ECU's load, % as VCDS shows it (4.0; the raw A6 before) | 0x604 b5 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 39 | IdleNow | flag: settled idle now | 0x604 b7 mask 01 | ❌ needs converter |
 | 40 | Band1 | flag: crank wheel band 1 learnt | 0x604 b7 mask 04 | ❌ converter and a `-tel2` ECU image |
 | 41 | Counting | flag: misfire detection on | 0x604 b7 mask 08 | ❌ converter and a `-tel2` ECU image |
@@ -437,7 +437,9 @@ the short version:
   cylinders' misfires in the last 60 idling seconds in which the ECU was
   counting; **CylWeak**, the roughest cylinder over the last 60 idling
   seconds (a second late), and **WeakBy**, by how much over the four's mean,
-  in the units of Rough; **Load**, the ECU's `A6`, raw. Flags: IdleNow,
+  in the units of Rough; **Load**, the ECU's load in VCDS's per cent (from the converter's 4.0,
+  with a `-tel3` image: the cap it divides by is on the second frame; the
+  raw `A6` before). Flags: IdleNow,
   Band1 (the crank wheel learnt), Counting (misfire detection on),
   MisfValid (both: MisfIdle and Misf1–4 are being read).
 - **0x605, Rough1–Rough4**: each cylinder's roughness, the last second's
