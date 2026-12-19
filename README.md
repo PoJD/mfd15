@@ -12,9 +12,10 @@ documentation for the format.
 2/12/2026 with firmware 2.0; 2.1 of 18/12/2026 kept it). It has been
 verified in the vehicle with the converter fitted and transmitting: every
 channel that reads the vehicle's bus shows correct values, and so do the
-converter's. **This tree is ahead of the display**: the four knock rows and
-the one "not known" of firmware 3.0 (below) are uploaded together with that
-firmware, never one without the other. canfuel's
+converter's. **This tree is the TRI of firmware 3.0, laid out anew**
+(19/12/2026): 0x603 b2 is RxLost, and 0x604 to 0x60A read the ECU's own
+frame 0x6B0 — it is uploaded together with that firmware, never one without
+the other, and the pages are redrawn after it. canfuel's
 [`docs/firmware/changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)
 maps every converter version to the TRI commit that goes with it.
 
@@ -22,31 +23,14 @@ The twelve channels fed from frame 0x603 read 0 unless the converter's `DBG_EN`
 jumper (JP1) is fitted — that frame is not transmitted at all without it. Zero
 there is a missing jumper, not a fault.
 
-How the rows came, in order (rows are only ever appended):
-
-- **Rows 32–41, frame 0x604**: uploaded and read in the car against the
-  converter: `IdleHealth` settled on a plausible value after the idle had
-  been graded (30 s then; about 5 s since firmware 2.1), `StartCrank` showed
-  the start, and the other rows read as expected.
-- **Rows 42–59, frames 0x605 to 0x607** (22/11/2026, firmware 1.2): each
-  cylinder's share of the idle, and a summary of this drive's and the
-  previous drive's warm idles. Uploaded and read in the car on 22/11/2026,
-  two drives with long warm stops: this drive's rows filling from the warm
-  idle, and the previous drive's reading "not known" until a record was
-  stored, then the drive before after the next power-up. `CylBlocks`, the
-  two `WeakCyl` rows and `PrvStored` were on no page then.
-  **Since firmware 2.1 (18/12/2026) the cylinders are named by the
-  camshaft's mark** and a figure comes at every idling stroke, standing or
-  crawling; the rows are where they were, the figures before 18/12 are not
-  comparable.
-- **0x601's new layout and row 60, `Pedal`** (2/12/2026, firmware 2.0):
-  Torque signed in whole Nm (engine braking below zero), Power in whole kW
-  in one byte (offset −64). Uploaded with firmware 2.0.
-- **Rows 61–64, the knock control's retard through a pull** (18/12/2026,
-  firmware 3.0) — `PullRetard`, `DrvRetard`, `DrvKnocks`, `PrvKnocks` — and
-  **one "not known" on every row of 0x604 to 0x607**: a figure under the
-  row's range, −1 on most (`docs/sensors.md`). Not uploaded yet: it goes in
-  together with firmware 3.0.
+How the rows came, before firmware 3.0 (rows were only ever appended then):
+the engine-health rows of 0x604 (22/10/2026) and 0x605 to 0x607 (22/11/2026,
+firmware 1.2) were uploaded and read in the car; 0x601's signed layout and
+`Pedal` came with firmware 2.0 (2/12/2026); firmware 2.1 (18/12/2026) named
+the cylinders by the camshaft's mark. **Firmware 3.0 (19/12/2026) lays the
+file out anew in 81 rows** — every row of 0x604 to 0x60A reads the ECU's own
+frame now, and a figure under the row's range is "not known". `git log
+tri/S-AQY.TRI` has the layouts before.
 
 **The whole build path, across all three repositories, is
 [`canfuel/docs/firmware/install.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/install.md).**
@@ -55,67 +39,52 @@ version of the converter.
 
 ## What the file does
 
-64 sensors. Nine of them read the car's powertrain CAN directly and work on
-their own, with no converter present at all:
+81 sensors, laid out with converter firmware 3.0 in the order of their
+sources (`docs/sensors.md` lists every one with its byte). Nine read the
+car's powertrain CAN or the display itself and work on their own, with no
+converter present at all:
 
 RPM, Speed, CLT, OilTemp, TankL, AccelG, FuelCntRaw, DisplayVolt, DisplayTemp
 
-Eleven are filled by the `canfuel` converter from frames 0x600, 0x601 and 0x602,
-which it transmits whenever it is powered:
+Eleven are filled by the `canfuel` converter from frames 0x600, 0x601 and
+0x602, which it transmits whenever it is powered:
 
-FuelNow, FuelAvg, FuelTank, Range, Torque, Power, Flow, VddConv, TripFuel,
-TripDist, and since 2/12/2026 Pedal
+FuelNow, FuelAvg, FuelTank, Range, Power, Pedal, Torque, Flow, VddConv,
+TripFuel, TripDist
 
-The remaining twelve decode the converter's diagnostic frame 0x603, which is
-**only transmitted while JP1 is fitted**:
+Twelve decode the converter's diagnostic frame 0x603, which is **only
+transmitted while JP1 is fitted**:
 
-CanRxErr, CanTxErr, ComStat, CanOK, Silent, Unhealthy, DataLive, PersistOK,
+CanRxErr, CanTxErr, RxLost, CanOK, Silent, Unhealthy, DataLive, PersistOK,
 UnhealthyNow, ResetCause, TxRefused, Uptime
 
-The last ten decode the converter's engine-health frame 0x604, which is
-transmitted **whenever the converter is powered** — it is for a closed
-dashboard. Its "not known" is **−1**, never zero (firmware 3.0 on; the rule
-for every row of 0x604 to 0x607 is *a figure under the row's possible range*,
-`docs/sensors.md`), and the whole frame reads it while the bus is quiet:
+The rest decode 0x604 to 0x60A, transmitted **whenever the converter is
+powered** — they are for a closed dashboard — and since firmware 3.0 read
+mostly **the engine ECU's own frame 0x6B0**, which an ECU image ending in
+`-tel2` sends (on any other image those rows read "not known"). "Not known"
+is **a figure under the row's possible range** — −1 on most rows — never
+zero (`docs/sensors.md`):
 
-IdleHealth, Misfires, IdleSec, MisfAvg, StartCrank, StartDip,
-StartClt, IdleNow, StartSeen, HealthLive
-
-The last seven decode the cylinder frame 0x605, transmitted like 0x604
-whenever the converter is powered: each cylinder's deviation from the four's
-mean at idle, standing or crawling, in per cent of one stroke, named by the
-camshaft's mark (firmware 2.1 on); the weakest cylinder; how many figures
-were made this start; and whether the mark holds a name now. "Not known"
-reads −64.5 on the four cylinder rows, −1 on CylWeak and CylBlocks;
-CylNamed is a flag:
-
-Cyl1, Cyl2, Cyl3, Cyl4, CylWeak, CylBlocks, CylNamed
-
-The last eleven decode 0x606 and 0x607: a summary of the warm idle (oil at
-85 °C and above) of this drive, and of the previous one as the converter's
-EEPROM kept it — minutes of warm standing idle, the mean IdleHealth, the
-misfire estimate per minute, the weakest cylinder's mean deviation and which
-cylinder it was (these two over every warm figure of 0x605, crawling ones
-included); PrvStored says a previous drive was found at all:
-
-DrvIdleMin, DrvHealth, DrvMisf, DrvWeak, DrvWeakCyl,
-PrvIdleMin, PrvHealth, PrvMisf, PrvWeak, PrvWeakCyl, PrvStored
-
-The last four are the knock control's retard through a full-throttle pull,
-from converter firmware 3.0 on — VCDS block 020's question without VCDS: the
-largest retard found in the last pull and in the drive (0 is a clean pull; in
-bits of the ECU's torque byte, about a degree each at 4,700–5,900 rpm on this
-car's present ECU image; −1 is "not known"), and how many times a retard
-appeared or grew in this drive and in the previous one (−1 "not known"):
-
-PullRetard, DrvRetard, DrvKnocks, PrvKnocks
+- 0x604, the idle: IdleHealth, IdleSec, MisfIdle, CylWeak, WeakBy, Load,
+  IdleNow, Band1, Counting, MisfValid
+- 0x605, each cylinder's roughness (VCDS 202): Rough1–Rough4
+- 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute of idle),
+  DrvMisf1–DrvMisf4 (the drive)
+- 0x607, the knock control: PullRetard, PullCyl, DrvRetard, DrvRetCyl,
+  Knocks
+- 0x608, ten a second: Lambda, Front, Rear, Adapt1, Adapt2, Altitude
+- 0x609 and 0x60A, this drive's and the previous drive's warm idles:
+  DrvIdleMin, DrvHealth, DrvMisf, DrvKnocks, DrvWeakBy, DrvAdapt1,
+  DrvAdapt2, DrvWeakCyl, and the same as Prv*, with PrvStored
 
 `canfuel/docs/firmware/frames.md` is the authority on every layout above, and the flag
 and reset-cause bits are tabulated there.
 
-**Rows are appended, never inserted.** A TRI file is addressed by position and
-the display is already configured against the rows before it; putting a new
-sensor in the middle silently repoints every gauge after it.
+**Within a version, rows are appended, never inserted.** A TRI file is
+addressed by position and the display's pages are configured against the
+rows; putting a new sensor in the middle silently repoints every gauge
+after it. Firmware 3.0 laid the file out anew at the owner's word, and he
+redraws the pages with it.
 
 ## Prerequisites
 
@@ -175,10 +144,10 @@ rejoin until the display is asked for one.
 
 **6. Check it against the car.** The CAN icon must be **green** — that is the
 display saying it is seeing the bus — and the sensor list must match the
-sixty-four under *What the file does* above, showing live values for the nine
+eighty-one under *What the file does* above, showing live values for the nine
 that read the car directly. Until `canfuel` transmits, the eleven of 0x600 to
-0x602 read 0 and the rows of 0x604 to 0x607 their "not known" (−1, −64.5,
-−51 °C; on firmware 3.0); the twelve fed by 0x603 read 0 unless the
+0x602 read 0 and the rows of 0x604 to 0x60A their "not known" (−1 on most;
+on firmware 3.0); the twelve fed by 0x603 read 0 unless the
 converter's `DBG_EN` jumper is fitted. All of that is correct rather than a
 fault.
 
@@ -303,7 +272,7 @@ python -m unittest discover -s tools -p "test_*.py"
 
 ```
 tri/
-  S-AQY.TRI              production file, 64 sensors
+  S-AQY.TRI              production file, 81 sensors
   reference/             official Gen2 files used as examples
 logo/
   logo.bmp               start image: the car photo, 128 x 128, 24-bit BMP
@@ -318,14 +287,15 @@ tools/
 ## Do not reorder the rows
 
 A TRI file is addressed by position. Reordering rows changes which sensor sits
-where in the display configuration.
+where in the display configuration: within a firmware version, rows are only
+appended. Firmware 3.0's layout is new, and the pages are drawn anew with it.
 
 ## Related repositories
 
-This repository is useful **on its own** — nine of the sixty-four sensors read
+This repository is useful **on its own** — nine of the eighty-one sensors read
 the car's bus or the display itself, so a Beetle with an MFD15 and no converter
 still gets rpm, speed, coolant, oil, tank level, acceleration and the raw fuel
-counter. The other fifty-five need the converter, which is the other two
+counter. The other seventy-two need the converter, which is the other two
 repositories. Clone them
 side by side if you want the whole thing.
 
@@ -336,11 +306,11 @@ happen. Uploading the TRI file — the part that lives here — is step 2 of sev
 | Repository | What it holds | Go there for |
 |---|---|---|
 | **`mfd15`** (this one) | the display configuration | `tri/S-AQY.TRI`, `docs/sensors.md` — what every gauge reads and where it comes from |
-| [`canfuel`](https://github.com/PoJD/canfuel) | the converter firmware | how the fifty-five converter channels are computed; `docs/firmware/frames.md` is the layout this repository consumes |
+| [`canfuel`](https://github.com/PoJD/canfuel) | the converter firmware | how the seventy-two converter channels are computed; `docs/firmware/frames.md` is the layout this repository consumes |
 | [`kicad`](https://github.com/PoJD/kicad) | the converter board | `canfuel/docs/harness.md` — **how to make the loom and wire it into the car**, including the plug C pins this display supplies the converter from |
-| [`aqyecu`](https://github.com/PoJD/aqyecu) | the development car's own engine | not needed for a device: the idle investigation the engine-health rows (0x604 to 0x607) were built for, the recorded drives, and `tools/displaylog.py`, which reads the display's photographed summaries |
+| [`aqyecu`](https://github.com/PoJD/aqyecu) | the development car's own engine | not needed for a device: the idle investigation the engine-health rows (0x604 to 0x60A) were built for, the recorded drives, and `tools/displaylog.py`, which reads the display's photographed summaries |
 
-**The coupling that can bite** is the layout of frames 0x600 to 0x607:
+**The coupling that can bite** is the layout of frames 0x600 to 0x60A:
 `canfuel/docs/firmware/frames.md` defines it and `tri/S-AQY.TRI` consumes it. If one
 changes without the other, nothing errors — the display just shows plausible
 wrong numbers, which is worse. `canfuel/test/test_txframes.c` pins every offset

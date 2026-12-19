@@ -44,26 +44,29 @@ VALID_TYPE = {"0", "1", "2", "3", "4"}
 # legitimately and must not be reported as a duplicate.
 PLACEHOLDER_NAMES = {"empty", "-", ""}
 
-# Sensor order in the production file. A TRI file is addressed by position, so
-# reordering rows changes which sensor sits where in the display configuration.
-# Rows 17 onwards were appended rather than inserted, deliberately: the first
-# sixteen keep the positions the display was already configured against.
+# Sensor order in the production file. A TRI file is addressed by position,
+# so reordering rows changes which sensor sits where in the display's pages.
+# Laid out anew with converter firmware 3.0 (19/12/2026, the owner redraws
+# the pages): the car's rows, the display's own, then the converter's frames
+# 0x600 to 0x60A in order, each frame's fields in byte order. Within a
+# version, rows are APPENDED, never inserted. 81 rows: as many as the
+# largest official file (S-MAXX720.TRI), since the display's limit is not
+# documented.
 AQY_ORDER = [
-    "RPM", "Speed", "CLT", "FuelNow", "FuelAvg", "FuelTank", "Range",
-    "Torque", "Power", "OilTemp", "TankL", "AccelG", "FuelCntRaw",
-    "VddConv", "DisplayVolt", "DisplayTemp",
-    "Flow", "TripFuel", "TripDist",
-    "CanRxErr", "CanTxErr", "ComStat",
-    "CanOK", "Silent", "Unhealthy", "DataLive", "PersistOK", "UnhealthyNow",
-    "ResetCause", "TxRefused", "Uptime",
-    "IdleHealth", "Misfires", "IdleSec", "MisfAvg",
-    "StartCrank", "StartDip", "StartClt",
-    "IdleNow", "StartSeen", "HealthLive",
-    "Cyl1", "Cyl2", "Cyl3", "Cyl4", "CylWeak", "CylBlocks", "CylNamed",
-    "DrvIdleMin", "DrvHealth", "DrvMisf", "DrvWeak", "DrvWeakCyl",
-    "PrvIdleMin", "PrvHealth", "PrvMisf", "PrvWeak", "PrvWeakCyl", "PrvStored",
-    "Pedal",
-    "PullRetard", "DrvRetard", "DrvKnocks", "PrvKnocks",
+    "RPM", "Speed", "CLT", "OilTemp", "TankL", "AccelG",
+    "FuelCntRaw", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
+    "Range", "Power", "Pedal", "Torque", "Flow", "VddConv",
+    "TripFuel", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "CanOK",
+    "Silent", "Unhealthy", "DataLive", "PersistOK", "UnhealthyNow", "ResetCause",
+    "TxRefused", "Uptime", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
+    "WeakBy", "Load", "IdleNow", "Band1", "Counting", "MisfValid",
+    "Rough1", "Rough2", "Rough3", "Rough4", "Misf1", "Misf2",
+    "Misf3", "Misf4", "DrvMisf1", "DrvMisf2", "DrvMisf3", "DrvMisf4",
+    "PullRetard", "PullCyl", "DrvRetard", "DrvRetCyl", "Knocks", "Lambda",
+    "Front", "Rear", "Adapt1", "Adapt2", "Altitude", "DrvIdleMin",
+    "DrvHealth", "DrvMisf", "DrvKnocks", "DrvWeakBy", "DrvAdapt1", "DrvAdapt2",
+    "DrvWeakCyl", "PrvIdleMin", "PrvHealth", "PrvMisf", "PrvKnocks", "PrvWeakBy",
+    "PrvAdapt1", "PrvAdapt2", "PrvWeakCyl",
 ]
 
 # Verified against the official Gen2 files. They write numbers in a shorter

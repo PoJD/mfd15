@@ -27,7 +27,7 @@ rows read the car or the display; the other fifty-five then read zero or
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
 display carries the TRI of firmware 2.0/2.1 (`06bbba3`); this tree is the
-TRI of firmware 3.0** (rows 61–64 and the one "not known"), uploaded only
+TRI of firmware 3.0** (81 rows, laid out anew), uploaded only
 together with that firmware — canfuel's `docs/firmware/changelog.md`,
 *Versions*, says which is in the car.
 
@@ -59,7 +59,7 @@ before being asked for one. **This file is verified against display firmware
   the battery; `docs/sensors.md`, *Voltage*). 56 is the display's special
   default; any other value there is a plain multiplier.
 
-Offline validation also passes: 64 sensors in the right order, both Gen2
+Offline validation also passes: 81 sensors in the right order, both Gen2
 internal rows verbatim, `tools/validate_tri.py` clean on this file and on both
 reference files, all tests green.
 
@@ -79,7 +79,7 @@ The one standing obligation is the coupling to the converter: the layout in
 `canfuel/docs/firmware/frames.md` and the rows here have to move together. It runs in
 both directions — a change on either side without a matching change on the
 other breaks the display silently, with plausible but wrong numbers rather than
-an error. All eight frames, 0x600 to 0x607, now have rows here, so the coupling
+an error. All eleven frames, 0x600 to 0x60A, now have rows here, so the coupling
 covers every field the converter transmits.
 
 The useful check on the display is comparing FuelNow against FuelCntRaw:
@@ -148,92 +148,61 @@ DisplayVolt's column 17 is `27.30000000`, not 56, the calibration of
 
 ---
 
-## S-AQY.TRI — 64 sensors, do not reorder the rows
+## S-AQY.TRI — 81 sensors, do not reorder the rows
 
 ```
-RPM, Speed, CLT, FuelNow, FuelAvg, FuelTank, Range, Torque, Power,
-OilTemp, TankL, AccelG, FuelCntRaw, VddConv, DisplayVolt, DisplayTemp,
-Flow, TripFuel, TripDist,
-CanRxErr, CanTxErr, ComStat,
-CanOK, Silent, Unhealthy, DataLive, PersistOK, UnhealthyNow,
-ResetCause, TxRefused, Uptime,
-IdleHealth, Misfires, IdleSec, MisfAvg, StartCrank, StartDip,
-StartClt, IdleNow, StartSeen, HealthLive,
-Cyl1, Cyl2, Cyl3, Cyl4, CylWeak, CylBlocks, CylNamed,
-DrvIdleMin, DrvHealth, DrvMisf, DrvWeak, DrvWeakCyl,
-PrvIdleMin, PrvHealth, PrvMisf, PrvWeak, PrvWeakCyl, PrvStored,
-Pedal,
-PullRetard, DrvRetard, DrvKnocks, PrvKnocks
+RPM, Speed, CLT, OilTemp, TankL, AccelG, FuelCntRaw, DisplayVolt, DisplayTemp,
+FuelNow, FuelAvg, FuelTank, Range, Power, Pedal, Torque, Flow, VddConv,
+TripFuel, TripDist,
+CanRxErr, CanTxErr, RxLost, CanOK, Silent, Unhealthy, DataLive, PersistOK,
+UnhealthyNow, ResetCause, TxRefused, Uptime,
+IdleHealth, IdleSec, MisfIdle, CylWeak, WeakBy, Load,
+IdleNow, Band1, Counting, MisfValid,
+Rough1, Rough2, Rough3, Rough4,
+Misf1, Misf2, Misf3, Misf4, DrvMisf1, DrvMisf2, DrvMisf3, DrvMisf4,
+PullRetard, PullCyl, DrvRetard, DrvRetCyl, Knocks,
+Lambda, Front, Rear, Adapt1, Adapt2, Altitude,
+DrvIdleMin, DrvHealth, DrvMisf, DrvKnocks, DrvWeakBy, DrvAdapt1, DrvAdapt2,
+DrvWeakCyl,
+PrvIdleMin, PrvHealth, PrvMisf, PrvKnocks, PrvWeakBy, PrvAdapt1, PrvAdapt2,
+PrvWeakCyl, PrvStored
 ```
 
-**APPEND, NEVER INSERT.** A TRI file is addressed by position and the display
-is already configured against the rows it has. Everything after
-`DisplayTemp` was appended for exactly that reason, and the two Gen2 internal
-rows being in the middle of the file rather than at the end is a consequence of
-it, not an error — `S-LINKG4X.TRI` has its internal rows in the middle too.
-`test_the_first_sixteen_positions_never_move` holds this.
+**Within a firmware version, append, never insert.** A TRI file is
+addressed by position and the display is configured against the rows it
+has. **Firmware 3.0 (19/12/2026) laid the file out anew**, in the order of
+the sources, at the owner's word: the pages are redrawn after its upload.
+81 rows is what CANchecked's own `S-MAXX720.TRI` carries, so the display
+takes that many; a longer file is not known to load. The two Gen2 internal
+rows stay verbatim wherever they sit. `tools/validate_tri.py`'s `AQY_ORDER`
+holds the order.
 
-**The ten rows after `Uptime` read frame 0x604, the engine-health frame**,
-which is NOT behind the jumper: it is for a closed dashboard. "Not known" is
-never zero: **from converter firmware 3.0 every figure row of 0x604 to 0x607
-reads a figure under its possible range** — −1, −1.0, −1.00 s, −64.5 % on
-the deviations, −51 °C on StartClt — because the converter sends every
-figure one up and "not known" as 0, and each row's initOffset takes the one
-off (`docs/sensors.md`; `test_every_figure_of_0x604_to_0x607_takes_the_wire_bias_off`
-pins it). This file and firmware 3.0 go in together. 255 was "not known"
-before 3.0; `canfuel/docs/firmware/frames.md` has
-the layout. **Since layout 2 (4/11/2026) positions 33 and 35 are `Misfires`
-and `MisfAvg`** — the converter's estimate of the ECU's misfire counter at a
-standing idle, over the last minute and averaged over the start. They took
-the places of `IdleRough` and the never-published `StartHealth`, so the
-positions, and every page built on them, stay where they were; a page that
-showed one of the old two shows the new one in its place.
-
-**The seven rows after `HealthLive` read frame 0x605, the cylinder frame**
-(22/11/2026), also not behind the jumper: Cyl1–Cyl4 as `raw × 0.5 − 64.5`
-(− 64 before firmware 3.0), per cent of a stroke from the four's mean, "not
-known" −64.5; CylWeak 1–4; CylBlocks; CylNamed, bit 0 of byte 7. **Uploaded and read in the
-car 22/11/2026** (`README.md`, *Status*; `CylBlocks` was on no page then).
-**Since firmware 2.1 (18/12/2026)** the cylinders are named by the
-camshaft's mark, a figure comes at every idling stroke standing or
-crawling, CylBlocks counts figures and CylNamed says the mark holds a name
-now — the rows did not move;
-`canfuel/docs/firmware/frames.md` has the layout and what the values mean.
-
-**The eleven rows after `CylNamed` read 0x606 and 0x607**, this drive's and
-the previous drive's warm idles, one layout for both: IdleMin (two bytes,
-seconds shown as minutes), Health, Misf (× 0.1), Weak (`× 0.5 − 64.5`),
-WeakCyl, and on 0x607 PrvStored (bit 0 of byte 7). **Uploaded and read in the
-car 22/11/2026**: 0x607 showed the previous drive after a power-up. The two
-`WeakCyl` rows and `PrvStored` were on no page then.
+**0x604 to 0x60A are not behind the jumper**: they are for a closed
+dashboard, and since firmware 3.0 they read mostly **the engine ECU's own
+frame 0x6B0**, which an ECU image ending in `-tel2` sends; on any other
+image those rows read "not known". **"Not known" is never zero**: the
+converter sends every unsigned figure one up and "not known" as 0, each
+row's initOffset takes the one off, so "not known" reads a figure under the
+row's range (−1 on most); the signed words (Rough, Lambda) send 0x8000 for
+it (`docs/sensors.md`, *Not known*;
+`test_every_figure_takes_the_wire_bias_off` pins it). 0x604 is the idle,
+0x605 each cylinder's roughness (VCDS 202), 0x606 the misfires by
+cylinder, 0x607 the knock control through a pull, 0x608 lambda, the probes
+and 032 ten times a second, 0x609 and 0x60A this drive's and the previous
+drive's warm idles (`PrvStored`, bit 0 of 0x60A's byte 7).
+`canfuel/docs/firmware/frames.md` has every layout and what the values mean.
 
 **Which TRI goes with which firmware version** is in
 `canfuel/docs/firmware/changelog.md`, *Versions*: a table of versions and
 commits, no git tags. A new firmware MAJOR is a TRI change, and its commit
-here goes into that table.
+here goes into that table; the file and the firmware are uploaded and
+flashed together.
 
-**0x601 changed layout on 2/12/2026** (the converter's torque rule): Torque
-(position 8) is whole Nm and **signed**, column 6 = 0 — below zero is engine
-braking; Power (position 9) is one byte, whole kW with initOffset −64; byte 1
-is the new **`Pedal`, appended as position 60**, 0–100 %. The positions of
-Torque and Power did not move, so every page showing them still does.
-**The old rows read the new frame as nonsense, and the other way round**: the
-file and the converter's firmware of 2/12/2026 (2.0) were uploaded and
-flashed together, as every major version since is.
+**0x601** (2/12/2026, the converter's torque rule): Torque is whole Nm and
+**signed**, column 6 = 0 — below zero is engine braking; Power is one byte,
+whole kW with initOffset −64; `Pedal` is byte 1, 0–100 %.
 
-**The four rows after `Pedal`, positions 61–64, are the knock control's
-retard through a full-throttle pull** (18/12/2026, converter firmware 3.0):
-`PullRetard` and `DrvRetard` are the two nibbles of 0x605 byte 6 (mask 000F;
-shift 4, mask 00F0) — the largest retard of the last pull and of the drive,
-in bits of the ECU's torque byte, **0 a clean pull and −1 "not known"**;
-`DrvKnocks` and `PrvKnocks` are byte 6 of 0x606 and of 0x607, how many times
-a retard appeared or grew in this drive and in the previous one, −1 "not
-known". `canfuel/docs/firmware/frames.md`, *The knock control's retard
-through a pull*, has what they mean. **Not uploaded yet**: this file and
-firmware 3.0 go in together — on firmware 2.1 every row of 0x604 to 0x607
-would read one low.
-
-**The twelve rows before the 0x604 rows read frame 0x603, which the converter transmits
+**The twelve rows of 0x603, which the converter transmits
 only while its `DBG_EN` jumper is fitted.** They read zero without it, and that is
 the design rather than a fault. The point of having them is that "is the CAN
 side healthy" can be answered on the display instead of with a laptop and a
@@ -243,7 +212,7 @@ USBtin.
 and the shift second. That is not the obvious reading and it is settled by the
 official reference files; the evidence is in `docs/tri-format.md`.
 
-**Big endian for our own frames.** Channels from the converter (0x600–0x607)
+**Big endian for our own frames.** Channels from the converter (0x600–0x60A)
 use Format 0; channels from the car (0x280, 0x1A0, 0x480) use Format 1. The car
 sends little endian, we send big endian — deliberately, so the two cannot be
 confused.
@@ -369,10 +338,10 @@ Three siblings sit next to this one, with separate toolchains and separate GitHu
 remotes under `PoJD/`. The directory above them is deliberately not a git repo,
 so always run git inside one of the three.
 
-- `canfuel` — the firmware that fills frames 0x600–0x607
+- `canfuel` — the firmware that fills frames 0x600–0x60A
 - `kicad` — the converter board
 - `aqyecu` — the development car's own engine (since 17/12/2026): the idle
-  investigation the rows of 0x604 to 0x607 serve, the recorded drives,
+  investigation the rows of 0x604 to 0x60A serve, the recorded drives,
   `tools/cylscan.py`, and `tools/displaylog.py`, which reads the display's
   photographed summaries. Not needed for a device.
 

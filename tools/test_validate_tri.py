@@ -36,69 +36,85 @@ class TestRealFiles(unittest.TestCase):
     def test_production_file_sensors_are_in_order(self):
         self.assertEqual(_names(), AQY_ORDER)
 
-    def test_the_first_sixteen_positions_never_move(self):
-        """A TRI file is addressed by position and the display is already
-        configured against these sixteen. New sensors are APPENDED; inserting
-        one silently repoints every gauge after it."""
-        self.assertEqual(_names()[:16], [
-            "RPM", "Speed", "CLT", "FuelNow", "FuelAvg", "FuelTank", "Range",
-            "Torque", "Power", "OilTemp", "TankL", "AccelG", "FuelCntRaw",
-            "VddConv", "DisplayVolt", "DisplayTemp",
-        ])
-
-    def test_the_knock_rows_are_two_nibbles_and_two_bytes(self):
-        """Positions 61-64, appended with converter firmware 3.0: byte 6 of
-        0x605 as two nibbles -- `(raw & mask) >> shift`, the mask first
-        (docs/tri-format.md) -- and byte 6 of 0x606 and of 0x607 whole.
-        canfuel's test/test_txframes.c pins the same offsets from its side."""
+    def test_the_converter_rows_read_the_converter_s_bytes(self):
+        """Every row of 0x603 to 0x60A against canfuel's frames
+        (docs/firmware/frames.md; test/test_txframes.c pins the same table
+        from its side): CanID, start byte, length, signed, shift, mask --
+        `(raw & mask) >> shift`, the mask first (docs/tri-format.md)."""
         lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
         rows = {c[9]: c for c in (l[:-1].split(";") for l in lines[1:] if l.strip())}
-        want = {            # CanID, start byte, length, shift, mask
-            "PullRetard": ("0605", "6", "1", "0", "000F"),
-            "DrvRetard":  ("0605", "6", "1", "4", "00F0"),
-            "DrvKnocks":  ("0606", "6", "1", "0", "0000"),
-            "PrvKnocks":  ("0607", "6", "1", "0", "0000"),
-        }
-        for name, cols in want.items():
+        want = {"RxLost": ("0603", 2, 1, 1, 0, "0000")}
+        for i, n in enumerate(("IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
+                               "WeakBy", "Load")):
+            want[n] = ("0604", i, 1, 1, 0, "0000")
+        for n, bit in (("IdleNow", 0), ("Band1", 2), ("Counting", 3), ("MisfValid", 4)):
+            want[n] = ("0604", 7, 1, 1, bit, "%04X" % (1 << bit))
+        for i in range(4):
+            want["Rough%d" % (i + 1)] = ("0605", 2 * i, 2, 0, 0, "0000")
+            want["Misf%d" % (i + 1)] = ("0606", i, 1, 1, 0, "0000")
+            want["DrvMisf%d" % (i + 1)] = ("0606", 4 + i, 1, 1, 0, "0000")
+        for i, n in enumerate(("PullRetard", "PullCyl", "DrvRetard", "DrvRetCyl", "Knocks")):
+            want[n] = ("0607", i, 1, 1, 0, "0000")
+        want["Lambda"] = ("0608", 0, 2, 0, 0, "0000")
+        for i, n in enumerate(("Front", "Rear", "Adapt1", "Adapt2", "Altitude")):
+            want[n] = ("0608", 2 + i, 1, 1, 0, "0000")
+        for cid, p in (("0609", "Drv"), ("060A", "Prv")):
+            for i, n in enumerate(("IdleMin", "Health", "Misf", "Knocks", "WeakBy",
+                                   "Adapt1", "Adapt2")):
+                want[p + n] = (cid, i, 1, 1, 0, "0000")
+            want[p + "WeakCyl"] = (cid, 7, 1, 1, 2, "001C")
+        for name, (cid, start, length, uns, shift, mask) in want.items():
             r = rows[name]
-            self.assertEqual((r[1], r[3], r[4], r[6], r[7]), cols, name)
-            self.assertEqual((r[5], r[10], r[11]), ("1", "1.00000000", "-1.00000000"), name)
-        self.assertEqual(_names()[60:], list(want))
+            self.assertEqual((r[1], int(r[3]), int(r[4]), int(r[5]), int(r[6]), r[7]),
+                             (cid, start, length, uns, shift, mask), name)
+        conv = [n for n, r in rows.items() if r[1] in ("0604", "0605", "0606", "0607",
+                                                       "0608", "0609", "060A")]
+        self.assertEqual(sorted(conv), sorted(n for n in want if n != "RxLost"))
 
-    def test_every_figure_of_0x604_to_0x607_takes_the_wire_bias_off(self):
-        """From converter firmware 3.0 every figure byte of 0x604-0x607 is
-        sent one up and "not known" is 0 (canfuel's src/config.h, WIRE_BIAS):
-        the rows in tenths ten up, StartCrank 31 units up. So each row's
-        offset puts raw 0 on the row's lowest figure -- -1 where a reading
-        cannot go below zero, -64.5 % on the deviations, -51 C on StartClt --
-        and a reading back on itself. canfuel's test/test_txframes.c pins the
-        same bias from its side. The flags and IdleMin carry none."""
+    def test_every_figure_takes_the_wire_bias_off(self):
+        """From converter firmware 3.0 every unsigned figure byte of 0x604 to
+        0x60A is sent one up and "not known" is 0 (canfuel's src/config.h,
+        WIRE_BIAS): the rows in tenths ten up. So each row's offset puts raw 0
+        one step under the row's lowest reading, and a reading back on
+        itself: raw x calc + offset, the display's own arithmetic. The signed
+        16-bit rows carry no bias ("not known" is 0x8000, the lowest figure);
+        IdleMin, the WeakCyl bits and the flags carry none either."""
         lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
         rows = {c[9]: c for c in (l[:-1].split(";") for l in lines[1:] if l.strip())}
-        want = {            # name: (initCalc, initOffset)
-            "IdleHealth": (1.0, -1.0), "Misfires": (1.0, -1.0),
-            "IdleSec": (1.0, -1.0), "MisfAvg": (0.1, -1.0),
-            "StartCrank": (0.032, -1.0), "StartDip": (1.0, -1.0),
-            "StartClt": (1.0, -51.0),
-            "CylWeak": (1.0, -1.0), "CylBlocks": (1.0, -1.0),
-            "PullRetard": (1.0, -1.0), "DrvRetard": (1.0, -1.0),
-            "DrvKnocks": (1.0, -1.0), "PrvKnocks": (1.0, -1.0),
-        }
-        for n in ("Cyl1", "Cyl2", "Cyl3", "Cyl4", "DrvWeak", "PrvWeak"):
-            want[n] = (0.5, -64.5)
-        for p in ("Drv", "Prv"):
-            want[p + "Health"] = (1.0, -1.0)
-            want[p + "Misf"] = (0.1, -1.0)
-            want[p + "WeakCyl"] = (1.0, -1.0)
-        for name, (calc, offset) in want.items():
+
+        def shown(name, raw):
             r = rows[name]
-            self.assertAlmostEqual(float(r[10]), calc, places=6, msg=name)
-            self.assertAlmostEqual(float(r[11]), offset, places=6, msg=name)
-        # "Not known", raw 0, below any reading: StartCrank's 31 units are
-        # 0.992 s, so a crank of nought reads -0.008 s, a quarter of a step.
-        self.assertAlmostEqual(31 * 0.032 - 1.0, -0.008, places=6)
-        for name in ("IdleNow", "StartSeen", "HealthLive", "CylNamed",
-                     "PrvStored", "DrvIdleMin", "PrvIdleMin"):
+            return raw * float(r[10]) + float(r[11])
+
+        ones = ["IdleHealth", "IdleSec", "MisfIdle", "CylWeak", "Load",
+                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth", "PrvHealth",
+                "DrvKnocks", "PrvKnocks"] + \
+               ["Misf%d" % i for i in range(1, 5)] + ["DrvMisf%d" % i for i in range(1, 5)]
+        for n in ones:
+            self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
+            self.assertAlmostEqual(shown(n, 0), -1.0, places=6, msg=n)
+        for n in ("DrvMisf", "PrvMisf"):                    # tenths, ten up
+            self.assertAlmostEqual(shown(n, 10), 0.0, places=6, msg=n)
+            self.assertAlmostEqual(shown(n, 25), 1.5, places=6, msg=n)
+        for n in ("WeakBy", "DrvWeakBy", "PrvWeakBy"):       # 0.02 a step
+            self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
+            self.assertAlmostEqual(shown(n, 51), 1.0, places=6, msg=n)
+        for n in ("PullRetard", "DrvRetard"):                # 0.75 degCA a step
+            self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
+            self.assertAlmostEqual(shown(n, 7), 4.5, places=6, msg=n)
+        for n in ("Front", "Rear"):              # 0.005 x (v - 38) V, v one up
+            self.assertAlmostEqual(shown(n, 1 + 38), 0.0, places=6, msg=n)
+            self.assertAlmostEqual(shown(n, 1 + 138), 0.5, places=6, msg=n)
+        for n in ("Adapt1", "Adapt2", "DrvAdapt1", "DrvAdapt2", "PrvAdapt1", "PrvAdapt2"):
+            # The ECU's signed byte plus 128, one up: 100 x v / 128 %.
+            self.assertAlmostEqual(shown(n, 1 + 128), 0.0, places=6, msg=n)
+            self.assertAlmostEqual(shown(n, 1 + 128 - 6), -4.6875, places=6, msg=n)
+        self.assertAlmostEqual(shown("Altitude", 1 + 128), 1.0, places=6)
+        self.assertAlmostEqual(shown("Lambda", 0x8000 - 0x10000), -100.0, places=3)
+        self.assertAlmostEqual(shown("Lambda", 3277), 10.0, places=2)
+        self.assertAlmostEqual(shown("Rough1", 391), 3.91, places=6)
+        for name in ("IdleNow", "Band1", "Counting", "MisfValid", "DrvIdleMin",
+                     "PrvIdleMin", "DrvWeakCyl", "PrvWeakCyl", "Rough1", "Lambda"):
             self.assertEqual(float(rows[name][11]), 0.0, name)
 
     def test_internal_gen2_lines_are_verbatim(self):
@@ -121,7 +137,7 @@ class TestRealFiles(unittest.TestCase):
             self.assertIn(GEN2_INTERNAL["DisplayVolt"], text, name)
 
     def test_converter_channels_are_big_endian(self):
-        """Our own frames 0x600-0x607 use Format 0, the car's frames Format 1.
+        """Our own frames 0x600-0x60A use Format 0, the car's frames Format 1.
 
         MULTI-BYTE FIELDS ONLY. For a one-byte field there is no byte order to
         get wrong and the column says nothing, which is why every single-byte
@@ -137,7 +153,8 @@ class TestRealFiles(unittest.TestCase):
             can_id, fmt, length, name = cols[1].upper(), cols[2], cols[4], cols[9]
             if length == "1":
                 continue
-            if can_id in ("0600", "0601", "0602", "0603", "0604", "0605", "0606", "0607"):
+            if can_id in ("0600", "0601", "0602", "0603", "0604", "0605", "0606", "0607",
+                          "0608", "0609", "060A"):
                 self.assertEqual(fmt, "0", f"{name} should be big endian")
             elif can_id in ("0280", "01A0", "0480"):
                 self.assertEqual(fmt, "1", f"{name} should be little endian")
