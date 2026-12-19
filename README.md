@@ -279,6 +279,7 @@ docs/
   sensors.md             description of every sensor and where it comes from
   pages.md               a suggested layout of the eight pages
   tri-format.md          26 columns, meaning of each
+  odss-script.md         oDSS by script from the laptop: the next step, not done yet
   manual-mfd15-gen2.pdf  original manual (in German/English as shipped)
 tools/
   validate_tri.py        format checker used by CI

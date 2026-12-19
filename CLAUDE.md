@@ -79,6 +79,12 @@ frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).
 
+**One step is planned here** (the owner, 19/12/2026): after converter
+firmware 4.0 is flashed and driven, a script in `tools/` that does oDSS's
+clicking, written by a session on the Windows laptop — `docs/odss-script.md`
+says how the laptop is set up for it (the display's hotspot and the internet
+at once) and what never goes into git.
+
 **The project's plan lives in `canfuel/docs/firmware/install.md`** and step 2 — the one
 this repository owns — is done once, and repeated with every major firmware
 version. Nothing here tracks "what next"; that document
