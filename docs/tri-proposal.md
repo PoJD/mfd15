@@ -1,8 +1,8 @@
 # Proposal: the next TRI and pages (after firmware 3.0)
 
-**Agreed by the owner on 19/12/2026 and built** on the branch of this
-repository and of canfuel (converter firmware 4.0), neither in the car until
-the `-tel3` image is verified there: the rows below are in `tri/S-AQY.TRI`,
+**Agreed by the owner on 19/12/2026 and built** in this repository and in
+canfuel (converter firmware 4.0), on `main` since the `-tel3` image went into
+the car the same evening, neither flashed nor uploaded yet: the rows below are in `tri/S-AQY.TRI`,
 the pages in `docs/pages.md`, *With converter firmware 4.0*. "Today" below
 is the file of firmware 3.0, as it stood when this was written.
 Written 19/12/2026 at the owner's request: the file is at the display's limit

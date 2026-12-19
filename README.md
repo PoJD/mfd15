@@ -41,7 +41,7 @@ version of the converter.
 
 63 sensors — as many as the display's page editor offers — laid out with converter firmware 3.0 in the order of their
 sources (`docs/sensors.md` lists every one with its byte); the file of
-converter firmware 4.0 (this branch) put seven rows of its own in the places
+converter firmware 4.0 (not yet on the display) put seven rows of its own in the places
 of seven. Eight read the car's powertrain CAN or the display itself and work
 on their own, with no converter present at all:
 

@@ -32,12 +32,12 @@ display carries the TRI of firmware 3.0**, uploaded
 then with the ignition on and the engine stopped only; its rows of 0x604 to
 0x60A are not yet checked against a running engine.
 
-**The file in this branch is firmware 4.0's** (built 19/12/2026, offline-
+**The file on `main` is firmware 4.0's** (built 19/12/2026, offline-
 validated only, not on the display): seven rows no page showed give way to
 the ECU's second frame through 0x60B (Air, Plate, Spark, IAT, Faults, EcuVolt) and
 the display's own GearCalc, and Lambda and Front go to one decimal. It goes
-up with the converter's 4.0 once the ECU's `-tel3` image is verified in the
-car; until then the display keeps 3.0's file (`git show 6019491:tri/S-AQY.TRI`).
+up with the converter's 4.0 (the ECU's `-tel3` image is in the car since
+19/12/2026 evening); until then the display keeps 3.0's file (`git show 6019491:tri/S-AQY.TRI`).
 
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
