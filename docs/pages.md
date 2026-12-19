@@ -31,3 +31,24 @@ show their maximum in the corner.
   page's larger digits run into the neighbouring tile (`-4.69`).
 - After changing a page, upload the TRI file again if RPM or other rows go
   missing (`CLAUDE.md`, *The display loses its sensor definitions*).
+
+## With converter firmware 4.0 (not yet in the car)
+
+The pages that go with firmware 4.0's file (`docs/tri-proposal.md`, agreed
+by the owner on 19/12/2026), once the converter's 4.0 and an ECU image
+ending in `-tel3` are in the car. Pages 2 to 5 do not change.
+
+| Page | Tiles | Max | What it is for |
+|---|---|---|---|
+| 1 | CLT, OilTemp, **IAT**, DisplayVolt, Unhealthy, RxLost | CLT, OilTemp, IAT | the car's and the converter's state; VddConv leaves the page, its row stays |
+| 6 | Lambda, Front, Rear, Adapt1, Adapt2, **Air** | Front, Rear, Air | the mixture; Air in Altitude's place |
+| 7 | DrvHealth, DrvMisf, DrvIdleMin, DrvWeakCyl, DrvWeakBy, **Faults** | none | this drive's summary; Faults in the place of DrvRetard, which page 5 has |
+| 8 | **Air**, **Plate**, **Spark**, Torque, Power, **GearCalc** | Air, Spark, Torque, Power | driving and the pulls, in the gear; the Pedal bar given up for the six-tile view |
+
+- **GearCalc needs the gear ratios typed into oDSS** (*Gears*): about 100,
+  61, 43 and 34 rpm per km/h between the gears (`docs/sensors.md`,
+  *GearCalc*). It works with no converter.
+- **Faults pops up** at one record or more; the rest read "not known" until
+  the converter's 4.0 and the `-tel3` image are both in.
+- Upload the TRI file, set the pages, then **upload the TRI file once more**
+  if RPM or others go missing.

@@ -27,18 +27,18 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 16 | Torque | net torque, Nm, signed | 0x601 b2-3 | ❌ needs converter |
 | 17 | Flow | fuel flow, l/h | 0x601 b4-5 | ❌ needs converter |
 | 18 | VddConv | the 5 V rail as the converter sees it | 0x601 b6-7 | ❌ needs converter |
-| 19 | TripFuel | fuel since the last fill | 0x602 b0-3 | ❌ needs converter |
+| 19 | Air | the air mass, g/s (003.2, the MAF) | 0x60B b0-1 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 20 | TripDist | distance since the last fill | 0x602 b4-7 | ❌ needs converter |
 | 21 | CanRxErr | CAN receive error counter | 0x603 b0 | ❌ JP1 on the converter |
 | 22 | CanTxErr | CAN transmit error counter | 0x603 b1 | ❌ JP1 on the converter |
 | 23 | RxLost | passes the receive FIFO overflowed (firmware 3.0) | 0x603 b2 | ❌ JP1 on the converter |
-| 24 | CanOK | flag | 0x603 b3 mask 01 | ❌ JP1 on the converter |
+| 24 | Plate | throttle plate, ° (003.3) | 0x60B b2 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 25 | DrvIdleMin | this drive: warm idle, min | 0x609 b0 | ❌ needs converter |
 | 26 | Unhealthy | flag | 0x603 b3 mask 04 | ❌ JP1 on the converter |
-| 27 | DataLive | flag | 0x603 b3 mask 08 | ❌ JP1 on the converter |
-| 28 | PersistOK | flag | 0x603 b3 mask 10 | ❌ JP1 on the converter |
-| 29 | UnhealthyNow | flag | 0x603 b3 mask 20 | ❌ JP1 on the converter |
-| 30 | ResetCause | why the PIC last reset | 0x603 b4 mask 1F | ❌ JP1 on the converter |
+| 27 | Spark | ignition advance, °BTDC (003.4) | 0x60B b3 | ❌ converter 4.0 and a `-tel3` ECU image |
+| 28 | IAT | intake air temperature, °C (004.4) | 0x60B b4 | ❌ converter 4.0 and a `-tel3` ECU image |
+| 29 | Faults | records in the engine's fault memory | 0x60B b5 | ❌ converter 4.0 and a `-tel3` ECU image |
+| 30 | GearCalc | the gear, from RPM, Speed and the ratios in oDSS | MFD internal sensor | ✅ yes |
 | 31 | TxRefused | frames the converter could not send | 0x603 b5 | ❌ JP1 on the converter |
 | 32 | Uptime | time since power-up | 0x603 b6-7 | ❌ JP1 on the converter |
 | 33 | IdleHealth | how evenly the engine idles, 0x280 | 0x604 b0 | ❌ needs converter |
@@ -73,13 +73,16 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 62 | Rear | rear probe, V (036.1) | 0x608 b3 | ❌ converter and a `-tel2` ECU image |
 | 63 | Adapt1 | adaptation 032.1, % | 0x608 b4 | ❌ converter and a `-tel2` ECU image |
 
-Seven rows read the car's bus or the display itself and work with no
-converter at all. Without one, the eleven rows of 0x600–0x602 read 0 and the
-rows of 0x604–0x60A their "not known" (below); the eleven of 0x603 need the
-converter's JP1 as well, and every row fed from the ECU's own frame 0x6B0
-needs an ECU image that sends it (`-tel2`, aqyecu's `ecu/README.md`). **The
+Eight rows read the car's bus or the display itself and work with no
+converter at all. Without one, the ten rows of 0x600–0x602 read 0 and the
+rows of 0x604–0x60B their "not known" (below); the six of 0x603 need the
+converter's JP1 as well, every row fed from the ECU's own frame 0x6B0
+needs an ECU image that sends it (`-tel2`, aqyecu's `ecu/README.md`), and
+the five of 0x60B converter firmware 4.0 and an image that sends the second
+frame 0x6B1 as well (`-tel3`). **The
 rows were laid out anew with converter firmware 3.0** (19/12/2026): the
-car's, the display's, then 0x600 to 0x60A in order. The numbers above are
+car's, the display's, then 0x600 to 0x60A in order (4.0 put six rows of
+its own in the places of six, below). The numbers above are
 the positions.
 
 **63 rows, because the display offers no more** (the owner, 19/12/2026,
@@ -93,6 +96,14 @@ DrvWeakCyl and DrvWeakBy for DrvMisf1-4. The converter still sends what has
 no row: 0x606 b4-7, 0x609 b3, b5, b6 (Knocks, Adapt1 and Adapt2 show the
 same at the drive's end) and the whole of 0x60A. `git show f8ef7de:tri/S-AQY.TRI`
 has their rows; a new one costs an old one.
+
+**Converter firmware 4.0's file** (built 19/12/2026, not yet in the car)
+gives up six rows no page showed for the ECU's second frame and the gear,
+in their places: **Air** for TripFuel (19), **Plate** for CanOK (24),
+**Spark** for DataLive (27), **IAT** for PersistOK (28), **Faults** for
+UnhealthyNow (29) and **GearCalc** for ResetCause (30).
+`docs/tri-proposal.md` has the reasoning and the pages that go with it;
+`git show 6019491:tri/S-AQY.TRI` has the rows given up.
 This file describes the rows that need more than a line; the frames
 themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
@@ -104,6 +115,10 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 > stopped only. Front, Rear and Altitude show two
 > decimals: three do not fit a tile. The cut to 63 rows is on the
 > display, and Adapt2, Altitude and the Drv rows can be put on a page.
+> **The file of firmware 4.0** (Air, Plate, Spark, IAT, Faults, GearCalc;
+> Lambda and Front at one decimal) is offline-validated only: it goes up
+> with the converter's 4.0, once the `-tel3` image is verified in the
+> car.
 
 ---
 
@@ -382,7 +397,7 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
 ---
 
-## "Not known" on 0x604 to 0x60A — one rule since converter firmware 3.0
+## "Not known" on 0x604 to 0x60B — one rule since converter firmware 3.0
 
 **A figure under the row's possible range is "not known"**: −1 on the
 counts, grades, seconds and cylinder numbers, −1.0 on the misfires a minute,
@@ -437,17 +452,59 @@ the short version:
 - **0x608, ten a second**: **Lambda**, the controller's correction, %;
   **Front** and **Rear**, the probes, V; **Adapt1** and **Adapt2**, 032.1
   and 032.2, %; **Altitude**, 006.4, 1.0 at the reference.
-- **0x609 and 0x60A**, this drive and the previous one: **IdleMin**, warm
-  idle in minutes; **Health**, its mean IdleHealth; **Misf**, the ECU's
-  misfires a minute of warm idle (not known under a minute of it);
-  **Knocks**; **WeakBy** and **WeakCyl**, the roughest cylinder over its
-  warm idle; **Adapt1**, **Adapt2**, 032 at its end. **PrvStored** says a
-  previous drive was found in the EEPROM; the first drive on firmware 3.0
-  is the first the Prv rows show.
+- **0x609**, this drive: **IdleMin**, warm idle in minutes; **Health**,
+  its mean IdleHealth; **Misf**, the ECU's misfires a minute of warm idle
+  (not known under a minute of it); **Knocks**; **WeakBy** and
+  **WeakCyl**, the roughest cylinder over its warm idle; **Adapt1**,
+  **Adapt2**, 032 at its end. **0x60A** carried the previous drive in the
+  same layout until firmware 3.0 (no rows after the cut to 63); converter
+  firmware 4.0 sends it no more.
 
 What left with 3.0: Misfires, MisfAvg (the estimate from 0x280's dips),
 StartCrank, StartDip, StartClt, StartSeen, HealthLive, Cyl1–Cyl4 (the stroke
 share), CylBlocks, CylNamed, DrvWeak/PrvWeak, ComStat (now RxLost).
+
+## The ECU's second frame — Air, Plate, Spark, IAT, Faults (0x60B, firmware 4.0)
+
+An ECU image whose recipe ends in `-tel3` sends a second frame, **0x6B1**,
+right behind each 0x6B0 (aqyecu's `ecu/README.md`, *A second frame,
+0x6B1*). It is paged by the low three bits of b0, so **a TRI row cannot read
+it**: converter firmware 4.0 takes five cells by page and sends them in
+**0x60B**, ten times a second, the last value received, no mean (canfuel's
+`docs/firmware/frames.md`, *0x60B*). Every cell is one up and "not known" is
+0, like 0x604 on; every row's Min sits under "not known".
+
+| Row | Bytes | What | The row's arithmetic | "Not known" reads |
+|---|---|---|---|---|
+| **Air** | b0-1 | the air mass the MAF measures, g/s (003.2) | × 0.06938, − 0.06938 | −0.07 |
+| **Plate** | b2 | the throttle plate, ° (003.3) | × 0.434, − 0.434 | −0.4 |
+| **Spark** | b3 | the last cylinder's ignition advance, °BTDC (003.4) | × 0.75, − 119.25 (sent inverted) | −119 |
+| **IAT** | b4 | the intake air, °C (004.4) | × 1.5, − 49.5 (sent halved) | −49.5 |
+| **Faults** | b5 | the records in the engine's fault memory, 0–30 | − 1 | −1 |
+
+- **The spark goes out inverted** (255 − the ECU's byte) because the ECU's
+  0.75 × (96 − v) falls as its byte rises and the display wants a positive
+  multiplier; **the intake air halved** because its ECU step is v >> 1,
+  which the TRI's shift cannot take after the bias.
+- **Faults warns** (Max 0.5, Pop on): one record or more, and the display
+  says so without the laptop. Which fault it is stays VCDS's (or aqyecu's
+  `ecuframe.py --faults` on a capture).
+- **One decimal on what changes ten times a second**: Lambda and Front
+  went to one (the owner, 19/12/2026: the second place is noise there),
+  and Air has one; Rear and the adaptations keep two, since they hardly
+  move through a drive or are read for a fine difference.
+- **On an image without 0x6B1** (`-tel2`, or the converter's 3.0) all five
+  read "not known"; without the converter they read 0 (no frame at all).
+
+## GearCalc — the gear, the display's own (firmware 4.0's file)
+
+The display's internal channel 10, the official row verbatim from
+`tri/reference/`: it works the gear out of RPM and Speed against the ratios
+typed into oDSS (*Gears*), with no converter and no ECU image. The ratios of
+this car (aqyecu's `tipinscan.GEAR_EDGES`, the boundaries in km/h a
+thousand rpm: 1→2 at 10.0, 2→3 16.3, 3→4 23.15, 4→5 29.45) put the
+boundaries at about **100, 61, 43 and 34 rpm per km/h**;
+`docs/tri-proposal.md` says how they go into oDSS.
 
 ## Voltage — what was found and what to do about it
 

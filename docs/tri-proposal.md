@@ -1,6 +1,10 @@
 # Proposal: the next TRI and pages (after firmware 3.0)
 
-**A proposal, never the plan** — nothing here is in `tri/S-AQY.TRI` yet.
+**Agreed by the owner on 19/12/2026 and built** on the branch of this
+repository and of canfuel (converter firmware 4.0), neither in the car until
+the `-tel3` image is verified there: the rows below are in `tri/S-AQY.TRI`,
+the pages in `docs/pages.md`, *With converter firmware 4.0*. "Today" below
+is the file of firmware 3.0, as it stood when this was written.
 Written 19/12/2026 at the owner's request: the file is at the display's limit
 of 63 rows, but about a third of the rows are on no page. This lists every row
 as it stands, what the display's pages can be, and a re-allocation that brings
@@ -107,11 +111,13 @@ either: the frame is paged by the low three bits of b0, so b1–b7 mean
 different things from one frame to the next, and a TRI row has no way to pick
 a page.
 
-So the air needs **converter firmware 3.1**: read 0x6B1 and send what the
-display wants in a frame of its own (**0x60B**, say, 100–200 ms; 0x60A is free
-too but is the previous drive's by design). That is canfuel's change, by its
-rules, and aqyecu's `docs/proposals.md` is where it goes once it is agreed —
-this file is only the display's side of it.
+So the air needs **converter firmware 4.0** (a TRI change, so a MAJOR): it
+reads 0x6B1 and sends what the display wants in a frame of its own,
+**0x60B**, ten times a second like 0x600, 0x601 and 0x608 — the converter's
+transmit slot went from 25 to 20 ms for it (the owner, 19/12/2026), and
+0x60A, the previous drive, and its EEPROM record went to pay for it in
+program memory. canfuel's `docs/firmware/frames.md`, *0x60B*, has the
+layout; this file is only the display's side of it.
 
 | New row | What | Unit / scale at the source | Range for the tile |
 |---|---|---|---|
@@ -172,7 +178,7 @@ Notes:
 - **Faults ≥ 1 as a warning** (Max 0.5, Pop on): the display says it when the
   engine files a fault, without the laptop. The row's range is the one thing
   to get right before the upload.
-- **Until firmware 3.1 and the `tel3` image are in the car** Air, Plate, Spark,
+- **Until firmware 4.0 and the `tel3` image are in the car** Air, Plate, Spark,
   IAT and Faults read 0 (no frame at all, as the rows of any missing
   converter do): the file can go up first, Gear works at once.
 - After the upload, **put the pages in again, then upload the TRI file once

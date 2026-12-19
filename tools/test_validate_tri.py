@@ -134,6 +134,42 @@ class TestRealFiles(unittest.TestCase):
                 seen += 1
         self.assertEqual(seen, 21)
 
+    def test_the_air_frame_rows(self):
+        """0x60B (converter firmware 4.0) against canfuel's frames.md: the
+        air a word at b0, the plate, the spark (inverted), the intake air
+        (halved) and the faults a byte each, every cell one up and "not
+        known" 0. Each row reads the ECU's scale back (aqyecu's
+        ecu/m59tel.py, SCALE2), and its Min sits under "not known"; Faults
+        alone warns, from one record up."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        rows = {c[9]: c for c in (l[:-1].split(";") for l in lines[1:] if l.strip())}
+        want = {"Air": (0, 2), "Plate": (2, 1), "Spark": (3, 1), "IAT": (4, 1),
+                "Faults": (5, 1)}
+        self.assertEqual(sorted(n for n, r in rows.items() if r[1] == "060B"),
+                         sorted(want))
+        for name, (start, length) in want.items():
+            r = rows[name]
+            self.assertEqual((r[2], int(r[3]), int(r[4]), r[5], r[6], r[7]),
+                             ("0", start, length, "1", "0", "0000"), name)
+
+        def shown(name, raw):
+            r = rows[name]
+            return raw * float(r[10]) + float(r[11])
+
+        air_count = 0.06938                     # g/s a count, m59tel.SCALE2
+        self.assertAlmostEqual(shown("Air", 1 + 1000), 1000 * air_count, places=4)
+        self.assertAlmostEqual(shown("Plate", 1 + 50), 50 * 0.434, places=4)
+        for v in (0, 40, 96, 120):              # 0.75 x (96 - v) degBTDC
+            self.assertAlmostEqual(shown("Spark", 255 - v), 0.75 * (96 - v), places=4)
+        for v in (64, 100, 150):                # 1.5 x ((v >> 1) - 32) degC
+            self.assertAlmostEqual(shown("IAT", (v >> 1) + 1),
+                                   1.5 * ((v >> 1) - 32), places=4)
+        self.assertAlmostEqual(shown("Faults", 1 + 3), 3.0, places=6)
+        for name in want:
+            self.assertLess(float(rows[name][18]), shown(name, 0), name)
+        self.assertEqual([n for n in want if rows[n][23] != "0"], ["Faults"])
+        self.assertLess(float(rows["Faults"][19]), 1.0)
+
     def test_internal_gen2_lines_are_verbatim(self):
         """DisplayTemp verbatim; DisplayVolt verbatim but for its calibration."""
         text = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig")
@@ -154,7 +190,7 @@ class TestRealFiles(unittest.TestCase):
             self.assertIn(GEN2_INTERNAL["DisplayVolt"], text, name)
 
     def test_converter_channels_are_big_endian(self):
-        """Our own frames 0x600-0x60A use Format 0, the car's frames Format 1.
+        """Our own frames 0x600-0x60B use Format 0, the car's frames Format 1.
 
         MULTI-BYTE FIELDS ONLY. For a one-byte field there is no byte order to
         get wrong and the column says nothing, which is why every single-byte
@@ -171,7 +207,7 @@ class TestRealFiles(unittest.TestCase):
             if length == "1":
                 continue
             if can_id in ("0600", "0601", "0602", "0603", "0604", "0605", "0606", "0607",
-                          "0608", "0609", "060A"):
+                          "0608", "0609", "060A", "060B"):
                 self.assertEqual(fmt, "0", f"{name} should be big endian")
             elif can_id in ("0280", "01A0", "0480"):
                 self.assertEqual(fmt, "1", f"{name} should be little endian")

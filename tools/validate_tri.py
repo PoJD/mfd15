@@ -57,8 +57,8 @@ AQY_ORDER = [
     "RPM", "Speed", "CLT", "OilTemp", "Adapt2", "AccelG",
     "Altitude", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
     "Range", "Power", "Pedal", "Torque", "Flow", "VddConv",
-    "TripFuel", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "CanOK",
-    "DrvIdleMin", "Unhealthy", "DataLive", "PersistOK", "UnhealthyNow", "ResetCause",
+    "Air", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "Plate",
+    "DrvIdleMin", "Unhealthy", "Spark", "IAT", "Faults", "GearCalc",
     "TxRefused", "Uptime", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
     "WeakBy", "Load", "IdleNow", "Band1", "Counting", "MisfValid",
     "Rough1", "Rough2", "Rough3", "Rough4", "Misf1", "Misf2",
@@ -95,6 +95,9 @@ def _calibrated(row: str) -> str:
 
 AQY_INTERNAL = dict(GEN2_INTERNAL)
 AQY_INTERNAL["DisplayVolt"] = _calibrated(GEN2_INTERNAL["DisplayVolt"])
+# The display's own gear (channel 10) from RPM, Speed and the ratios typed
+# into oDSS, verbatim from tri/reference/ (converter firmware 4.0's file).
+AQY_INTERNAL["GearCalc"] = "0;FFF;0;10;0;0;0;0;0;GearCalc;1;0;0;0;0;0;0;1;0;7;255;0;0;0;0;0;"
 
 
 def check(path: Path) -> list[str]:

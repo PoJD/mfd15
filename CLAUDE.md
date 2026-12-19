@@ -16,8 +16,8 @@ circulation; it is not this, and it is not needed for anything here.
 
 A separate repo because the TRI file changes at a different rate than the
 firmware, and because it is the one part of the project somebody else with a
-Beetle and an MFD15 might want — it is usable even without the converter (seven
-rows read the car or the display; the other fifty-six then read zero or
+Beetle and an MFD15 might want — it is usable even without the converter (eight
+rows read the car or the display; the other fifty-five then read zero or
 "not known").
 
 ---
@@ -32,10 +32,17 @@ display carries the TRI of firmware 3.0**, uploaded
 then with the ignition on and the engine stopped only; its rows of 0x604 to
 0x60A are not yet checked against a running engine.
 
+**The file in this branch is firmware 4.0's** (built 19/12/2026, offline-
+validated only, not on the display): six rows no page showed give way to
+the ECU's second frame through 0x60B (Air, Plate, Spark, IAT, Faults) and
+the display's own GearCalc, and Lambda and Front go to one decimal. It goes
+up with the converter's 4.0 once the ECU's `-tel3` image is verified in the
+car; until then the display keeps 3.0's file (`git show 6019491:tri/S-AQY.TRI`).
+
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
   2/12/2026) show correct values against the converter.
-- The eleven channels fed from 0x603 read 0 unless the converter's `DBG_EN`
+- The channels fed from 0x603 (eleven in 3.0's file, six in 4.0's) read 0 unless the converter's `DBG_EN`
   jumper (JP1) is fitted, because that frame is not transmitted without it.
   Zero there is a missing jumper, not a fault.
 - The ten channels fed from 0x604 were uploaded and read in the car:
@@ -60,7 +67,7 @@ before being asked for one. **This file is verified against display firmware
   the battery; `docs/sensors.md`, *Voltage*). 56 is the display's special
   default; any other value there is a plain multiplier.
 
-Offline validation also passes: 63 sensors in the right order, both Gen2
+Offline validation also passes: 63 sensors in the right order, the Gen2
 internal rows verbatim, `tools/validate_tri.py` clean on this file and on both
 reference files, all tests green.
 
@@ -81,7 +88,8 @@ The one standing obligation is the coupling to the converter: the layout in
 `canfuel/docs/firmware/frames.md` and the rows here have to move together. It runs in
 both directions — a change on either side without a matching change on the
 other breaks the display silently, with plausible but wrong numbers rather than
-an error. Every frame but 0x60A has rows here; `docs/sensors.md` (*Overview*)
+an error. Every frame has rows here (0x60A, which converter 4.0 sends no
+more, had none after the cut to 63); `docs/sensors.md` (*Overview*)
 names the fields that have none.
 
 When FuelNow shows nonsense, the raw ECU counter says where the fault is: if
@@ -138,7 +146,8 @@ with a semicolon.
 Channels in column 4: 0–3 = AN1–4, 4 = DisplayVolt, 7 = DisplayTemp,
 10 = GearCalc, 11 = FlexFuel.
 
-These two rows come **verbatim** from the official files and use a shorter
+These rows come **verbatim** from the official files (GearCalc in 4.0's
+file only) and use a shorter
 number format than the other rows. **S-AQY.TRI changes one column**:
 DisplayVolt's column 17 is `27.30000000`, not 56, the calibration of
 15/11/2026 (`tools/validate_tri.py` holds both). The official rows:
@@ -146,7 +155,11 @@ DisplayVolt's column 17 is `27.30000000`, not 56, the calibration of
 ```
 0;FFF;0;4;230;0;0;0;1;DisplayVolt;1;0;1;0;1023;0;56;1;10;16;255;0;0;0;0;0;
 0;FFF;0;7;0;0;0;0;0;DisplayTemp;1;0;0;0;0;0;0;1;0;100;255;0;0;0;0;2;
+0;FFF;0;10;0;0;0;0;0;GearCalc;1;0;0;0;0;0;0;1;0;7;255;0;0;0;0;0;
 ```
+
+GearCalc works the gear out of RPM and Speed against the ratios typed into
+oDSS (*Gears*); `docs/sensors.md`, *GearCalc*, has this car's.
 
 ---
 
@@ -155,9 +168,9 @@ DisplayVolt's column 17 is `27.30000000`, not 56, the calibration of
 ```
 RPM, Speed, CLT, OilTemp, Adapt2, AccelG, Altitude,
 DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
-Pedal, Torque, Flow, VddConv, TripFuel, TripDist, CanRxErr,
-CanTxErr, RxLost, CanOK, DrvIdleMin, Unhealthy, DataLive, PersistOK,
-UnhealthyNow, ResetCause, TxRefused, Uptime, IdleHealth, IdleSec, MisfIdle,
+Pedal, Torque, Flow, VddConv, Air, TripDist, CanRxErr,
+CanTxErr, RxLost, Plate, DrvIdleMin, Unhealthy, Spark, IAT,
+Faults, GearCalc, TxRefused, Uptime, IdleHealth, IdleSec, MisfIdle,
 CylWeak, WeakBy, Load, IdleNow, Band1, Counting, MisfValid,
 Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
 Misf4, DrvHealth, DrvMisf, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
@@ -170,11 +183,12 @@ has. **Firmware 3.0 (19/12/2026) laid the file out anew**, in the order of
 the sources, at the owner's word: the pages are redrawn after its upload.
 **63 rows is the limit**: a file of 81 loads, but the page editor's list of
 sensors ended at the 63rd (the owner, 19/12/2026), so a new row replaces one
-given up, in its place (`docs/sensors.md`, *Overview*). The two Gen2 internal
-rows stay verbatim wherever they sit. `tools/validate_tri.py`'s `AQY_ORDER`
+given up, in its place (`docs/sensors.md`, *Overview*); firmware 4.0 did so
+with six. The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
+verbatim wherever they sit, DisplayVolt but for its calibration. `tools/validate_tri.py`'s `AQY_ORDER`
 holds the order.
 
-**0x604 to 0x60A are not behind the jumper**: they are for a closed
+**0x604 to 0x60B are not behind the jumper**: they are for a closed
 dashboard, and since firmware 3.0 they read mostly **the engine ECU's own
 frame 0x6B0**, which an ECU image ending in `-tel2` sends; on any other
 image those rows read "not known". **"Not known" is never zero**: the
@@ -186,7 +200,10 @@ it (`docs/sensors.md`, *Not known*;
 0x605 each cylinder's roughness (VCDS 202), 0x606 the misfires by
 cylinder, 0x607 the knock control through a pull, 0x608 lambda, the probes
 and 032 ten times a second, 0x609 this drive's warm idles; 0x60A, the
-previous drive's, has no rows.
+previous drive's, has no rows (and is gone with 4.0). **0x60B** (4.0) is the
+ECU's second frame 0x6B1, which an image ending in `-tel3` sends and which
+the display cannot read itself (it is paged): Air, Plate, Spark, IAT and
+Faults, ten times a second.
 `canfuel/docs/firmware/frames.md` has every layout and what the values mean.
 
 **Which TRI goes with which firmware version** is in
@@ -209,7 +226,7 @@ USBtin.
 and the shift second. That is not the obvious reading and it is settled by the
 official reference files; the evidence is in `docs/tri-format.md`.
 
-**Big endian for our own frames.** Channels from the converter (0x600–0x60A)
+**Big endian for our own frames.** Channels from the converter (0x600–0x60B)
 use Format 0; channels from the car (0x280, 0x1A0, 0x480) use Format 1. The car
 sends little endian, we send big endian — deliberately, so the two cannot be
 confused.
@@ -330,7 +347,7 @@ Three siblings sit next to this one, with separate toolchains and separate GitHu
 remotes under `PoJD/`. The directory above them is deliberately not a git repo,
 so always run git inside one of the three.
 
-- `canfuel` — the firmware that fills frames 0x600–0x60A
+- `canfuel` — the firmware that fills frames 0x600–0x60B
 - `kicad` — the converter board
 - `aqyecu` — the development car's own engine (since 17/12/2026): the idle
   investigation the rows of 0x604 to 0x60A serve, the recorded drives,
