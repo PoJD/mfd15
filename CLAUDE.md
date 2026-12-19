@@ -26,10 +26,11 @@ rows read the car or the display; the other fifty-five then read zero or
 
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
-display carries the TRI of firmware 2.0/2.1 (`06bbba3`); this tree is the
-TRI of firmware 3.0** (81 rows, laid out anew), uploaded only
-together with that firmware — canfuel's `docs/firmware/changelog.md`,
-*Versions*, says which is in the car.
+display carries the TRI of firmware 3.0** (81 rows, laid out anew), uploaded
+19/12/2026 together with that firmware — canfuel's
+`docs/firmware/changelog.md`, *Versions*, says which is in the car. Read
+then with the ignition on and the engine stopped only; its rows of 0x604 to
+0x60A are not yet checked against a running engine.
 
 - All nine channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
@@ -65,7 +66,9 @@ reference files, all tests green.
 
 ### No work is outstanding here beyond the next upload
 
-The TRI file is done for firmware 3.0, and waits to be uploaded with it. Do not change it speculatively — but it is no longer
+The TRI file is done for firmware 3.0; the two-decimal Front, Rear and
+Altitude and the Min limits under "not known" (19/12/2026) wait for the next
+upload. Do not change it speculatively — but it is no longer
 frozen against the converter: every value `canfuel` transmits now has a row
 here, and a new field in `canfuel/docs/firmware/frames.md` needs one adding in the same
 breath.

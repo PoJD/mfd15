@@ -105,8 +105,9 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 > **Verified on hardware up to firmware 2.1.** The TRI of 2.0/2.1 has been
 > uploaded through oDSS and checked in the vehicle with the converter fitted.
 > Every channel marked ✅ shows correct values, and so did the converter's.
-> **This file is the TRI of firmware 3.0, not uploaded yet**: its rows of
-> 0x603 b2 and 0x604 to 0x60A are new and unverified on the display.
+> **This file is the TRI of firmware 3.0, uploaded 19/12/2026**: the
+> file loads; its rows of 0x604 to 0x608 have been read with the engine
+> stopped only, those of 0x609 and 0x60A not yet. Front, Rear and Altitude show two decimals: three do not fit a tile.
 
 ---
 
@@ -398,6 +399,13 @@ Lambda) carry no bias: "not known" is 0x8000, −327.68 and −100 %. A quiet
 bus is zero on the wire. IdleMin carries no bias (a duration is always
 known); WeakCyl is 1–4 in the flags byte, 0 when not known; the flags are
 flags. `tools/test_validate_tri.py` pins every offset.
+
+**Min (column 19) sits under "not known" on these rows**, because the display
+marks a figure at or under Min yellow: −1 against a Min of −1 was yellow on
+the display (19/12/2026). Lambda, Rough1–4 and the adaptations keep their
+limits: they read "not known" when the ECU's frame is missing (the previous
+drive's adaptations also before a first drive is stored), and yellow is
+right there.
 
 ## The ECU's own frame — what the rows of 0x604 to 0x60A read
 

@@ -117,6 +117,21 @@ class TestRealFiles(unittest.TestCase):
                      "PrvIdleMin", "DrvWeakCyl", "PrvWeakCyl", "Rough1", "Lambda"):
             self.assertEqual(float(rows[name][11]), 0.0, name)
 
+    def test_not_known_is_not_a_warning(self):
+        """The display marks a figure at or under column 19 (Min) yellow (the
+        owner's photographs, 19/12/2026: -1 against a Min of -1). "Not known"
+        is raw 0, so Min sits under it. The adaptations keep -25, a limit of
+        its own: theirs reads "not known" only without the ECU's frame."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        rows = [l[:-1].split(";") for l in lines[1:] if l.strip()]
+        seen = 0
+        for r in rows:
+            if (r[1] in ("0604", "0606", "0607", "0608", "0609", "060A")
+                    and r[5] == "1" and float(r[11]) != 0 and "Adapt" not in r[9]):
+                self.assertLess(float(r[18]), float(r[11]), r[9])
+                seen += 1
+        self.assertEqual(seen, 30)
+
     def test_internal_gen2_lines_are_verbatim(self):
         """DisplayTemp verbatim; DisplayVolt verbatim but for its calibration."""
         text = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig")
