@@ -51,10 +51,10 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
   them as the sixth tile is not known; if it stays at 0, page 8 becomes
   GearCalc, RPM, Speed and three of the rest. `docs/sensors.md`,
   *GearCalc*, has every click. It works with no converter.
-- **Fault pops up** at any code, for 3 s: the display's own *General settings*,
-  *Popup*, has to be on for it (it was off until 20/12/2026), and Fault is the
-  only row with a pop-up. Whether the pop-up shows the code is not yet seen;
-  the tile does: 300 is P0300. The rest read "not known" until the
+- **Fault shows the code in its tile**: 300 is P0300. The display's warning
+  pop-up stays **off** (*General settings*, *Popup*, 0 s): tried on
+  20/12/2026, it kept flashing and covered the bottom row, and the engine
+  light says enough (the owner). The rest read "not known" until the
   converter's 4.0 and the `-tel3` image are both in.
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.

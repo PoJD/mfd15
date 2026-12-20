@@ -1,7 +1,7 @@
 # oDSS by script, from the laptop
 
 `tools/odss.py` does in oDSS what is otherwise clicked by hand: the TRI
-upload, the eight pages, the gear ratios and the warning pop-up. First used on 20/12/2026, for
+upload, the eight pages and the gear ratios. First used on 20/12/2026, for
 firmware 4.0's file and pages (display firmware 4.112).
 
 ```

@@ -25,6 +25,5 @@
      "max": ["Air", "Spark", "Torque", "Power"],
      "highlight": []}
   ],
-  "gears": [139, 78, 50, 38, 31, 1, 1, 1],
-  "popup_seconds": 3
+  "gears": [139, 78, 50, 38, 31, 1, 1, 1]
 }

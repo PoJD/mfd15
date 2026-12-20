@@ -18,7 +18,6 @@ def _state(layout: dict) -> dict:
                    "tiles": [{"name": t, "max": t in p["max"], "highlight": t in p["highlight"]}
                              for t in p["tiles"]]} for p in layout["pages"]],
         "gears": [str(g) for g in layout["gears"]],
-        "popup": str(layout["popup_seconds"]),
     }
 
 
@@ -47,8 +46,7 @@ class TestDifferences(unittest.TestCase):
         state["pages"][1]["tiles"][0]["max"] = False
         state["pages"][7]["view"] = 5
         state["gears"][0] = "255"
-        state["popup"] = "0"
-        self.assertEqual(len(differences(LAYOUT, state)), 5)
+        self.assertEqual(len(differences(LAYOUT, state)), 4)
 
 
 if __name__ == "__main__":

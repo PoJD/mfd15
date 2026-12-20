@@ -2,7 +2,7 @@
 """Does in the display's oDSS what is otherwise clicked by hand.
 
     python tools/odss.py tri      upload the TRI (only its definitions changed)
-    python tools/odss.py pages    set the pages, gears and pop-up, then upload the TRI
+    python tools/odss.py pages    set the pages and gears, then upload the TRI
     python tools/odss.py all      upload the TRI, set the pages, upload it again
     python tools/odss.py check    read only: compare the display with this repo
 
@@ -49,7 +49,6 @@ VIEWS = {"six": 4}
 TILES = {"six": 6}
 PAGE_COUNT = 8
 GEAR_FIELD = 160  # Gear1; Gear8 is 167
-POPUP_FIELD = 12  # how long a warning pops up, 0 to 3 s; 0 is off
 
 # The only requests that reach the display without write() opening them.
 READS = {"/", "/config"}
@@ -95,8 +94,6 @@ def check_layout(layout: dict, names: list[str]) -> list[str]:
                        for tile in page[key] if tile not in page["tiles"]]
     if len(layout["gears"]) != 8 or not all(0 <= g <= 255 for g in layout["gears"]):
         errors.append("gears: eight ratios of 0 to 255 are needed")
-    if layout["popup_seconds"] not in range(4):
-        errors.append("popup_seconds: the display offers 0 to 3")
     return errors
 
 
@@ -117,8 +114,6 @@ def differences(layout: dict, state: dict) -> list[str]:
     for number, (want, have) in enumerate(zip(layout["gears"], state["gears"]), 1):
         if str(want) != have:
             out.append(f"Gear{number}: {have}, wanted {want}")
-    if state["popup"] != str(layout["popup_seconds"]):
-        out.append(f"Popup: {state['popup']} s, wanted {layout['popup_seconds']}")
     return out
 
 
@@ -202,7 +197,6 @@ READ_STATE = """() => ({
     .filter(r => r.cells[0] && r.cells[0].textContent.trim() == 'Firmware')
     .map(r => r.cells[1].textContent.trim())[0],
   trifile: document.querySelector('#formcfg [name=trifile]').value,
-  popup: document.querySelector('#formcfg [name="%d"]').value,
   pages: [...document.querySelectorAll('#formcfg input.pageselect')].map(p => {
     const box = p.parentElement, bits = c => +box.querySelector('input[type=hidden].' + c).value;
     return {view: +p.value, tiles: [...box.querySelectorAll('select.sensorselect')].map((s, i) => ({
@@ -211,7 +205,7 @@ READ_STATE = """() => ({
   }),
   gears: [...Array(8).keys()].map(i =>
     document.querySelector(`#formcfg [name="${%d + i}"]`).value),
-})""" % (POPUP_FIELD, GEAR_FIELD)
+})""" % GEAR_FIELD
 
 
 class Odss:
@@ -294,8 +288,6 @@ class Odss:
         self._section("Gears")
         for number, ratio in enumerate(layout["gears"]):
             page.locator(f'#formcfg [name="{GEAR_FIELD + number}"]').fill(str(ratio))
-        self._section("General settings")
-        page.locator(f'#formcfg [name="{POPUP_FIELD}"]').select_option(str(layout["popup_seconds"]))
 
     def export(self) -> None:
         with self._write("/submit", EXPORT_WAIT):
@@ -381,7 +373,7 @@ class Run:
         for line in wrong:
             say(line)
         if pages and not wrong:
-            say("pages, gears and pop-up as in pages.json")
+            say("pages and gears as in pages.json")
         return not wrong
 
     def procedure(self, name: str) -> bool:

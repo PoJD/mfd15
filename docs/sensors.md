@@ -501,12 +501,11 @@ it**: converter firmware 4.0 takes six cells by page and sends them in
   next, and round (canfuel's `docs/firmware/frames.md`, *0x60B*); how many
   there are is read by watching them go round. aqyecu's
   `tools/faultwords.py 1240` puts a code into words.
-- **Fault warns** (Max 0.5, Pop on): at any code the display's warning
-  pop-up comes up, for the time set in oDSS (*Settings* → *Warnings* →
-  *Popup duration*), wherever the row sits on the pages; whether the
-  pop-up shows the value beside the row's name, and so the code, the
-  manual does not say and nobody has seen yet — the tile on page 7 shows
-  it either way.
+- **Fault can warn** (Max 0.5, Pop on): at any code the display's warning
+  pop-up comes up, wherever the row sits on the pages, if oDSS gives it a
+  time (*Settings* → *Warnings* → *Popup duration*). **It is set to 0,
+  off**: tried on 20/12/2026, it kept flashing and covered the bottom row
+  of the page (the owner). The tile on page 7 shows the code.
   Firmware 4.0 as first cut sent the count of records here, one byte; the
   code replaced it before anything went into the car.
 - **One decimal on what changes ten times a second**: Lambda and Front
