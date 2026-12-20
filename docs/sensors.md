@@ -97,7 +97,7 @@ no row: 0x606 b4-7, 0x609 b3, b5, b6 (Knocks, Adapt1 and Adapt2 show the
 same at the drive's end) and the whole of 0x60A. `git show f8ef7de:tri/S-AQY.TRI`
 has their rows; a new one costs an old one.
 
-**Converter firmware 4.0's file** (built 19/12/2026, not yet in the car)
+**Converter firmware 4.0's file** (built 19/12/2026, on the display and in the car since 20/12/2026)
 gives up seven rows no page showed for the ECU's second frame and the gear,
 in their places: **Air** for TripFuel (19), **Plate** for CanOK (24),
 **Spark** for DataLive (27), **IAT** for PersistOK (28), **Fault** for
