@@ -26,18 +26,11 @@ rows read the car or the display; the other fifty-five then read zero or
 
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
-display carries the TRI of firmware 3.0**, uploaded
-19/12/2026 together with that firmware (with 81 rows; the cut to 63 the same day) — canfuel's
-`docs/firmware/changelog.md`, *Versions*, says which is in the car. Read
-then with the ignition on and the engine stopped only; its rows of 0x604 to
-0x60A are not yet checked against a running engine.
-
-**The file on `main` is firmware 4.0's** (built 19/12/2026, offline-
-validated only, not on the display): seven rows no page showed give way to
-the ECU's second frame through 0x60B (Air, Plate, Spark, IAT, Fault, EcuVolt) and
-the display's own GearCalc, and Lambda and Front go to one decimal. It goes
-up with the converter's 4.0 (the ECU's `-tel3` image is in the car since
-19/12/2026 evening); until then the display keeps 3.0's file (`git show 6019491:tri/S-AQY.TRI`).
+display carries the file of firmware 4.0**, uploaded on 20/12/2026 with its
+pages and gears by `tools/odss.py` — canfuel's `docs/firmware/changelog.md`,
+*Versions*, says which firmware is in the car. The rows of 0x60B (Air, Plate,
+Spark, IAT, Fault, EcuVolt) and GearCalc are not yet checked against a
+running engine.
 
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
@@ -73,17 +66,15 @@ reference files, all tests green.
 
 ### No work is outstanding here
 
-The TRI file is done for firmware 3.0 and on the display, 63 rows
-(19/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+The TRI file is done for firmware 4.0 and on the display, 63 rows
+(20/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).
 
-**One step is planned here** (the owner, 19/12/2026): after converter
-firmware 4.0 is flashed and driven, a script in `tools/` that does oDSS's
-clicking, written by a session on the Windows laptop — `docs/odss-script.md`
-says how the laptop is set up for it (the display's hotspot and the internet
-at once) and what never goes into git.
+**The TRI and the pages go up by script**: `python tools/odss.py all`
+(`docs/odss-script.md`; the pages and gears are in `tri/pages.json`). The
+display's buttons are the owner's: its Wi-Fi is off after every TRI upload.
 
 **The project's plan lives in `canfuel/docs/firmware/install.md`** and step 2 — the one
 this repository owns — is done once, and repeated with every major firmware

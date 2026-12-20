@@ -275,6 +275,7 @@ python -m unittest discover -s tools -p "test_*.py"
 ```
 tri/
   S-AQY.TRI              production file, 63 sensors
+  pages.json             the eight pages and the gear ratios, for tools/odss.py
   reference/             official Gen2 files used as examples
 logo/
   logo.bmp               start image: the car photo, 128 x 128, 24-bit BMP
@@ -282,10 +283,11 @@ docs/
   sensors.md             description of every sensor and where it comes from
   pages.md               a suggested layout of the eight pages
   tri-format.md          26 columns, meaning of each
-  odss-script.md         oDSS by script from the laptop: the next step, not done yet
+  odss-script.md         oDSS by script from a Windows laptop: tools/odss.py
   manual-mfd15-gen2.pdf  original manual (in German/English as shipped)
 tools/
   validate_tri.py        format checker used by CI
+  odss.py                uploads the TRI and sets the pages through oDSS
 ```
 
 ## Do not reorder the rows

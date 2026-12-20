@@ -1,0 +1,30 @@
+{
+  "pages": [
+    {"view": "six", "tiles": ["CLT", "OilTemp", "EcuVolt", "IAT", "Unhealthy", "RxLost"],
+     "max": ["CLT", "OilTemp", "IAT"],
+     "highlight": ["CLT", "OilTemp", "IAT", "EcuVolt", "Unhealthy", "RxLost"]},
+    {"view": "six", "tiles": ["FuelNow", "FuelAvg", "Flow", "FuelTank", "Range", "TripDist"],
+     "max": ["FuelNow", "FuelAvg", "Flow", "FuelTank", "Range", "TripDist"],
+     "highlight": ["FuelNow", "FuelAvg", "Flow", "FuelTank", "Range", "TripDist"]},
+    {"view": "six", "tiles": ["Rough1", "Rough2", "Rough3", "Rough4", "IdleHealth", "CylWeak"],
+     "max": ["Rough1", "Rough2", "Rough3", "Rough4", "IdleHealth"],
+     "highlight": ["IdleHealth"]},
+    {"view": "six", "tiles": ["Misf1", "Misf2", "Misf3", "Misf4", "MisfIdle", "Band1"],
+     "max": ["Misf1", "Misf2", "Misf3", "Misf4", "MisfIdle"],
+     "highlight": []},
+    {"view": "six", "tiles": ["PullRetard", "DrvRetard", "PullCyl", "DrvRetCyl", "Knocks", "Load"],
+     "max": ["PullRetard", "DrvRetard", "PullCyl"],
+     "highlight": ["PullRetard", "DrvRetard", "PullCyl", "Knocks"]},
+    {"view": "six", "tiles": ["Front", "Rear", "Lambda", "Air", "Adapt1", "Adapt2"],
+     "max": ["Front", "Rear", "Air"],
+     "highlight": []},
+    {"view": "six", "tiles": ["DrvHealth", "DrvMisf", "DrvIdleMin", "DrvWeakCyl", "DrvWeakBy", "Fault"],
+     "max": [],
+     "highlight": ["Fault"]},
+    {"view": "six", "tiles": ["Torque", "Power", "Air", "Spark", "Plate", "GearCalc"],
+     "max": ["Air", "Spark", "Torque", "Power"],
+     "highlight": []}
+  ],
+  "gears": [139, 78, 50, 38, 31, 1, 1, 1],
+  "popup_seconds": 3
+}
