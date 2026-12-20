@@ -60,6 +60,7 @@ class TestRealFiles(unittest.TestCase):
             want["Misf%d" % (i + 1)] = ("0606", i, 1, 1, 0, "0000")
         for i, n in enumerate(("PullRetard", "PullCyl", "DrvRetard", "DrvRetCyl", "Knocks")):
             want[n] = ("0607", i, 1, 1, 0, "0000")
+        want["CylConfig"] = ("0607", 5, 2, 1, 0, "0000")    # a word, firmware 5.0
         want["Lambda"] = ("0608", 0, 2, 0, 0, "0000")
         for i, n in enumerate(("Front", "Rear", "Adapt1", "Adapt2", "Altitude")):
             want[n] = ("0608", 2 + i, 1, 1, 0, "0000")
@@ -90,7 +91,7 @@ class TestRealFiles(unittest.TestCase):
             return raw * float(r[10]) + float(r[11])
 
         ones = ["IdleHealth", "IdleSec", "MisfIdle", "CylWeak", "Load",
-                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth"] + \
+                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth", "CylConfig"] + \
                ["Misf%d" % i for i in range(1, 5)]
         for n in ones:
             self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
@@ -132,7 +133,40 @@ class TestRealFiles(unittest.TestCase):
                     and r[5] == "1" and float(r[11]) != 0 and "Adapt" not in r[9]):
                 self.assertLess(float(r[18]), float(r[11]), r[9])
                 seen += 1
-        self.assertEqual(seen, 21)
+        self.assertEqual(seen, 22)
+
+    def test_cylconfig_reads_the_four_idle_bytes(self):
+        """CylConfig (converter firmware 5.0) against canfuel's frames.md,
+        *CylConfig*: 0x607 b5-6, a big-endian word, the number one up and
+        "not known" 0 -- the table of the contract (aqyecu's
+        docs/audit/engine-health/AQY-tel6-CylConfig.md; canfuel's
+        test/test_cylconfig.c holds the same bytes from its side). Whole
+        numbers, no warning at any of them, in the place Uptime had."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        cols = [l[:-1].split(";") for l in lines[1:] if l.strip()]
+        rows = {c[9]: c for c in cols}
+        r = rows["CylConfig"]
+        self.assertEqual(cols.index(r) + 1, 32)                 # sensor 32
+        self.assertNotIn("Uptime", rows)
+        self.assertEqual((r[1], r[2], r[3], r[4], r[5], r[6], r[7]),
+                         ("0607", "0", "5", "2", "1", "0", "0000"))
+
+        def shown(b5, b6):
+            return ((b5 << 8) | b6) * float(r[10]) + float(r[11])
+
+        for (b5, b6), number in (((0x08, 0x6B), 2154), ((0x04, 0xE7), 1254),
+                                 ((0x08, 0x41), 2112), ((0x04, 0x8D), 1164),
+                                 ((0x04, 0xD3), 1234), ((0x04, 0xD0), 1231),
+                                 ((0x06, 0x00), 1535), ((0x04, 0x58), 1111),
+                                 ((0x1E, 0x62), 7777), ((0x00, 0x00), -1)):
+            self.assertEqual(shown(b5, b6), number)
+        self.assertEqual(r[8], "0")                             # no decimals
+        self.assertLess(float(r[18]), -1.0)                     # Min under "not known"
+        self.assertGreater(float(r[19]), 7777.0)                # Max over the largest
+        self.assertEqual((r[23], r[24], r[25]), ("0", "0", "0"))    # no Pop, no Blink
+        # 0x603 keeps four rows; its Uptime is still sent, for a capture
+        self.assertEqual(sorted(n for n, c in rows.items() if c[1] == "0603"),
+                         ["CanRxErr", "CanTxErr", "RxLost", "Unhealthy"])
 
     def test_the_air_frame_rows(self):
         """0x60B (converter firmware 4.0) against canfuel's frames.md: the

@@ -59,3 +59,23 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
   converter's 4.0 and the `-tel3` image are both in.
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.
+
+## With converter firmware 5.0 — a page for CylConfig, proposed
+
+**Not the owner's pages: a layout ready to take**, for the time the idle's
+four bytes are being tried (`docs/sensors.md`, *CylConfig*). `tri/pages.json`
+is not changed by it. One tile moves:
+
+| Page | Tiles | Max | What it is for |
+|---|---|---|---|
+| 8 | Torque, Power, **CylConfig**, Spark, Plate, PullRetard | Spark, Torque, Power | driving and the pulls; CylConfig in the place of Air, which page 6 has as well |
+
+- **No Max and no Highlight on CylConfig**: it is a label, and a maximum of
+  it means nothing.
+- `tri/pages-cylconfig.json` is `tri/pages.json` with that one tile, and
+  `python tools/odss.py pages --pages tri/pages-cylconfig.json` sets it
+  (`all` with the TRI, which 5.0 needs anyway); without `--pages` the
+  script sets the owner's pages back. `tools/test_odss.py` holds the two
+  files to that one difference.
+- What the tile shows: 2154 on the image's own four, −1 "not known".
+

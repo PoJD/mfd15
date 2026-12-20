@@ -40,7 +40,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 29 | Fault | a fault's P-code without its P (P0300 is 300), each in turn; 0 the memory empty | 0x60B b5-6 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 30 | GearCalc | the gear, from RPM, Speed and the ratios in oDSS | MFD internal sensor | ✅ yes |
 | 31 | EcuVolt | the supply voltage the ECU measures, V (004.2) | 0x60B b7 | ❌ converter 4.0 and a `-tel3` ECU image |
-| 32 | Uptime | time since power-up | 0x603 b6-7 | ❌ JP1 on the converter |
+| 32 | CylConfig | which four idle fuel bytes the ECU uses, a digit a cylinder (1254) | 0x607 b5-6 | ❌ converter 5.0 and a `-tel6` ECU image |
 | 33 | IdleHealth | how evenly the engine idles, 0x280 | 0x604 b0 | ❌ needs converter |
 | 34 | IdleSec | idle graded this start, s | 0x604 b1 | ❌ needs converter |
 | 35 | MisfIdle | the ECU's misfires, last 60 s of idle | 0x604 b2 | ❌ converter and a `-tel2` ECU image |
@@ -75,11 +75,12 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 
 Eight rows read the car's bus or the display itself and work with no
 converter at all. Without one, the ten rows of 0x600–0x602 read 0 and the
-rows of 0x604–0x60B their "not known" (below); the five of 0x603 need the
+rows of 0x604–0x60B their "not known" (below); the four of 0x603 need the
 converter's JP1 as well, every row fed from the ECU's own frame 0x6B0
-needs an ECU image that sends it (`-tel2`, aqyecu's `ecu/README.md`), and
+needs an ECU image that sends it (`-tel2`, aqyecu's `ecu/README.md`),
 the six of 0x60B converter firmware 4.0 and an image that sends the second
-frame 0x6B1 as well (`-tel3`). **The
+frame 0x6B1 as well (`-tel3`), and CylConfig converter firmware 5.0 and an
+image that sends the status 0x6B2 (`-tel6`). **The
 rows were laid out anew with converter firmware 3.0** (19/12/2026): the
 car's, the display's, then 0x600 to 0x60A in order (4.0 put six rows of
 its own in the places of six, below). The numbers above are
@@ -105,6 +106,12 @@ UnhealthyNow (29), **GearCalc** for ResetCause (30) and **EcuVolt** for
 TxRefused (31).
 `docs/tri-proposal.md` has the reasoning and the pages that go with it;
 `git show 6019491:tri/S-AQY.TRI` has the rows given up.
+
+**Converter firmware 5.0's file** (written 20/12/2026; **validated offline
+only, not uploaded** — the display carries 4.0's, `git show
+55d3637:tri/S-AQY.TRI`) gives up one more row no page showed:
+**CylConfig** for Uptime (32), which needed JP1. The converter still sends
+the uptime in 0x603 b6-7, for a capture (*CylConfig*, below).
 This file describes the rows that need more than a line; the frames
 themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
@@ -403,7 +410,8 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 **A figure under the row's possible range is "not known"**: −1 on the
 counts, grades, seconds and cylinder numbers, −1.0 on the misfires a minute,
 −0.02 on WeakBy, −0.75 °CA on the retards, −0.195 V on the probes, about
-−100.8 % on the adaptations, 0 on Altitude. The converter sends every
+−100.8 % on the adaptations, 0 on Altitude, −1 on CylConfig (a word, one
+up as a word). The converter sends every
 unsigned figure byte one up and "not known" as 0 (canfuel's `src/config.h`,
 `WIRE_BIAS`; the tenths ten up), and each row's initOffset takes the bias
 off again, so a reading shows as itself. **The signed rows** (Rough1–4,
@@ -516,6 +524,47 @@ it**: converter firmware 4.0 takes six cells by page and sends them in
   through a drive or are read for a fine difference.
 - **On an image without 0x6B1** (`-tel2`, or the converter's 3.0) all six
   read "not known"; without the converter they read 0 (no frame at all).
+
+## CylConfig — which four idle bytes the ECU uses (0x607 b5-6, firmware 5.0)
+
+An ECU image whose recipe ends in `-tel6` gives each cylinder its own
+low-speed fuel factor byte and says which four it uses in a status frame,
+**0x6B2**, every 160 ms, before the start and with the engine running
+(aqyecu's `ecu/README.md`, *The idle's four bytes saved*). Converter
+firmware 5.0 turns the four bytes into **one number of four digits,
+cylinders 1, 2, 3, 4 from the left**, and sends it in 0x607 b5-6 (canfuel's
+`docs/firmware/frames.md`, *CylConfig*).
+
+| A cylinder's byte | 128 | 130 | 132 | 134 | 136 | 138 | 140 |
+|---|---|---|---|---|---|---|---|
+| its digit | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+
+- **2154 is the image's own four** (130 / 128 / 136 / 134 for cylinders 1
+  to 4); 1254 is 128 / 130 / 136 / 134; 1111 is every byte neutral, 7777
+  the largest the number can show.
+- **−1 is "not known"**: no converter 5.0, no `-tel6` image, the ignition
+  just on (the converter waits for two statuses that agree, a third of a
+  second), the status gone for half a second — **or a byte without a
+  digit**, an odd one or one outside 128–140, which the ECU accepts (124
+  to 140) and the number cannot show. It is never rounded: aqyecu's
+  `tools/ecufuel.py` reads the four bytes themselves.
+- **It is a label, not a measurement.** The row: a big-endian word, × 1,
+  − 1, no decimals; Min −2, under "not known", and Max 7778, over
+  anything it can read, so the display never colours it; no Pop, no
+  Blink. On a page, **Max and Highlight warnings off** for it (`README.md`,
+  *Max and Highlight warnings*).
+- **It does not say whose the four are** — the image's, a request's for
+  this key cycle, or saved for every start — nor the image's release: the
+  status carries both and a capture reads them (`ecufuel.py`, listening).
+  A saved four that equals the image's own reads the same number.
+- **Not yet seen on the display.** The row is validated offline
+  (`tools/test_validate_tri.py`, the contract's table); what the display
+  draws for the label and for 1111, 1254, 2154, 7777 and −1 on a six-tile
+  page is to be looked at once the file is uploaded.
+- **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
+  converter still sends it.
+
+`docs/pages.md`, *With converter firmware 5.0*, has a page for it.
 
 ## GearCalc — the gear, the display's own (firmware 4.0's file)
 

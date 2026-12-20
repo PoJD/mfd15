@@ -6,7 +6,8 @@
     python tools/odss.py all      upload the TRI, set the pages, upload it again
     python tools/odss.py check    read only: compare the display with this repo
 
-The TRI is tri/S-AQY.TRI, the pages and the gear ratios are tri/pages.json.
+The TRI is tri/S-AQY.TRI, the pages and the gear ratios are tri/pages.json
+(--pages FILE for another layout, such as tri/pages-cylconfig.json).
 docs/odss-script.md says how the laptop is set up and why there are three
 procedures. The display restarts after every TRI upload with its Wi-Fi off:
 the script then asks for both of its buttons to be held, and joins again.
@@ -373,7 +374,7 @@ class Run:
         for line in wrong:
             say(line)
         if pages and not wrong:
-            say("pages and gears as in pages.json")
+            say("pages and gears as in the layout's file")
         return not wrong
 
     def procedure(self, name: str) -> bool:
@@ -397,10 +398,13 @@ class Run:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Upload the TRI and set the pages in oDSS.")
     ap.add_argument("procedure", choices=["tri", "pages", "all", "check"])
+    ap.add_argument("--pages", type=Path, default=PAGES, metavar="FILE",
+                    help="the pages and gears to set or to compare with "
+                         "(default: tri/pages.json, the owner's)")
     ap.add_argument("--url", default=URL, help=argparse.SUPPRESS)  # a stand-in, for a trial
     args = ap.parse_args(argv)
 
-    layout = json.loads(PAGES.read_text(encoding="utf-8"))
+    layout = json.loads(args.pages.read_text(encoding="utf-8"))
     errors = validate_tri.check(TRI) + check_layout(layout, tri_names())
     if errors:
         print("\n".join(errors), file=sys.stderr)

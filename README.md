@@ -8,18 +8,21 @@ documentation for the format.
 
 ## Status
 
-**In the display: the TRI of firmware 2.1** (mfd15 `06bbba3`, uploaded
-2/12/2026 with firmware 2.0; 2.1 of 18/12/2026 kept it). It has been
+**In the display: the TRI of firmware 4.0** (mfd15 `55d3637`, uploaded
+20/12/2026 with its pages). The file is
 verified in the vehicle with the converter fitted and transmitting: every
 channel that reads the vehicle's bus shows correct values, and so do the
-converter's. **This tree is the TRI of firmware 3.0, laid out anew**
+converter's (`CLAUDE.md`, *What this repository holds*, says which rows
+are not yet checked against a running engine). **This tree is the TRI of firmware 5.0** (20/12/2026): 4.0's
+with CylConfig, 0x607 b5-6, in the place of Uptime — validated offline, not
+uploaded; it goes up together with that firmware, never one without
+the other. **Firmware 3.0 laid the file out anew**
 (19/12/2026): 0x603 b2 is RxLost, and 0x604 to 0x60A read the ECU's own
-frame 0x6B0 — it is uploaded together with that firmware, never one without
-the other, and the pages are redrawn after it. canfuel's
+frame 0x6B0. canfuel's
 [`docs/firmware/changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)
 maps every converter version to the TRI commit that goes with it.
 
-The twelve channels fed from frame 0x603 read 0 unless the converter's `DBG_EN`
+The four channels fed from frame 0x603 read 0 unless the converter's `DBG_EN`
 jumper (JP1) is fitted — that frame is not transmitted at all without it. Zero
 there is a missing jumper, not a fault.
 
@@ -41,8 +44,8 @@ version of the converter.
 
 63 sensors — as many as the display's page editor offers — laid out with converter firmware 3.0 in the order of their
 sources (`docs/sensors.md` lists every one with its byte); the file of
-converter firmware 4.0 (not yet on the display) put seven rows of its own in the places
-of seven. Eight read the car's powertrain CAN or the display itself and work
+converter firmware 4.0 put seven rows of its own in the places
+of seven, 5.0's one (CylConfig). Eight read the car's powertrain CAN or the display itself and work
 on their own, with no converter present at all:
 
 RPM, Speed, CLT, OilTemp, AccelG, DisplayVolt, DisplayTemp, GearCalc
@@ -53,10 +56,10 @@ Ten are filled by the `canfuel` converter from frames 0x600, 0x601 and
 FuelNow, FuelAvg, FuelTank, Range, Power, Pedal, Torque, Flow, VddConv,
 TripDist
 
-Five decode the converter's diagnostic frame 0x603, which is **only
+Four decode the converter's diagnostic frame 0x603, which is **only
 transmitted while JP1 is fitted**:
 
-CanRxErr, CanTxErr, RxLost, Unhealthy, Uptime
+CanRxErr, CanTxErr, RxLost, Unhealthy
 
 The rest decode 0x604 to 0x609 and 0x60B, transmitted **whenever the converter is
 powered** — they are for a closed dashboard — and since firmware 3.0 read
@@ -70,7 +73,9 @@ zero (`docs/sensors.md`):
 - 0x605, each cylinder's roughness (VCDS 202): Rough1–Rough4
 - 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute of idle)
 - 0x607, the knock control: PullRetard, PullCyl, DrvRetard, DrvRetCyl,
-  Knocks
+  Knocks — and CylConfig (firmware 5.0): which four idle fuel bytes the
+  ECU uses, a digit a cylinder, from the status 0x6B2 an image ending in
+  `-tel6` sends
 - 0x608, ten a second: Lambda, Front, Rear, Adapt1, Adapt2, Altitude
 - 0x609, this drive's warm idles: DrvIdleMin, DrvHealth, DrvMisf,
   DrvWeakBy, DrvWeakCyl
@@ -254,7 +259,7 @@ owner, 22/11/2026, display firmware 4.112):
 
 With both cleared the gauge shows the current value and nothing else.
 **Clear both for values that are a state, not a measurement** —
-`CylWeak`, `DrvWeakCyl`, `Uptime`, the flags — where a
+`CylWeak`, `DrvWeakCyl`, `CylConfig`, the flags — where a
 maximum means nothing and a value sitting on its Max is normal:
 `CylWeak` at 4 showed yellow until they were cleared.
 Keep them for real measurements (oil temperature, `FuelTank`, `Range`).

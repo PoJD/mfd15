@@ -32,10 +32,16 @@ pages and gears by `tools/odss.py` — canfuel's `docs/firmware/changelog.md`,
 Spark, IAT, Fault, EcuVolt) and GearCalc are not yet checked against a
 running engine.
 
+**The file in this tree is one row ahead of the display: firmware 5.0's**
+(written 20/12/2026). Row 32 is **CylConfig** (0x607 b5-6) where Uptime
+was; it is validated offline only and **not uploaded** — it goes up with
+the converter's 5.0, once the ECU's `-tel6` image is verified in the car.
+What the display carries is `git show 55d3637:tri/S-AQY.TRI`.
+
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
   2/12/2026) show correct values against the converter.
-- The channels fed from 0x603 (eleven in 3.0's file, five in 4.0's) read 0 unless the converter's `DBG_EN`
+- The channels fed from 0x603 (eleven in 3.0's file, five in 4.0's, four in 5.0's) read 0 unless the converter's `DBG_EN`
   jumper (JP1) is fitted, because that frame is not transmitted without it.
   Zero there is a missing jumper, not a fault.
 - The ten channels fed from 0x604 were uploaded and read in the car:
@@ -67,7 +73,8 @@ reference files, all tests green.
 ### No work is outstanding here
 
 The TRI file is done for firmware 4.0 and on the display, 63 rows
-(20/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+(20/12/2026); `docs/pages.md` has the owner's pages. **5.0's row is in the
+file and waits for its upload** (above). Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).
@@ -167,7 +174,7 @@ RPM, Speed, CLT, OilTemp, Adapt2, AccelG, Altitude,
 DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
 Pedal, Torque, Flow, VddConv, Air, TripDist, CanRxErr,
 CanTxErr, RxLost, Plate, DrvIdleMin, Unhealthy, Spark, IAT,
-Fault, GearCalc, EcuVolt, Uptime, IdleHealth, IdleSec, MisfIdle,
+Fault, GearCalc, EcuVolt, CylConfig, IdleHealth, IdleSec, MisfIdle,
 CylWeak, WeakBy, Load, IdleNow, Band1, Counting, MisfValid,
 Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
 Misf4, DrvHealth, DrvMisf, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
@@ -181,7 +188,7 @@ the sources, at the owner's word: the pages are redrawn after its upload.
 **63 rows is the limit**: a file of 81 loads, but the page editor's list of
 sensors ended at the 63rd (the owner, 19/12/2026), so a new row replaces one
 given up, in its place (`docs/sensors.md`, *Overview*); firmware 4.0 did so
-with seven. The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
+with seven, 5.0 with one (CylConfig for Uptime). The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
 verbatim wherever they sit, DisplayVolt but for its calibration. `tools/validate_tri.py`'s `AQY_ORDER`
 holds the order.
 
@@ -195,7 +202,10 @@ row's range (−1 on most); the signed words (Rough, Lambda) send 0x8000 for
 it (`docs/sensors.md`, *Not known*;
 `test_every_figure_takes_the_wire_bias_off` pins it). 0x604 is the idle,
 0x605 each cylinder's roughness (VCDS 202), 0x606 the misfires by
-cylinder, 0x607 the knock control through a pull, 0x608 lambda, the probes
+cylinder, 0x607 the knock control through a pull — and **CylConfig**
+(5.0), which four idle fuel bytes the ECU says it uses, a digit a cylinder,
+from the status 0x6B2 an image ending in `-tel6` sends (`docs/sensors.md`,
+*CylConfig*) — 0x608 lambda, the probes
 and 032 ten times a second, 0x609 this drive's warm idles; 0x60A, the
 previous drive's, has no rows (and is gone with 4.0). **0x60B** (4.0) is the
 ECU's second frame 0x6B1, which an image ending in `-tel3` sends and which
@@ -214,7 +224,7 @@ flashed together.
 **signed**, column 6 = 0 — below zero is engine braking; Power is one byte,
 whole kW with initOffset −64; `Pedal` is byte 1, 0–100 %.
 
-**The eleven rows of 0x603, which the converter transmits
+**The four rows of 0x603 (eleven in 3.0's file), which the converter transmits
 only while its `DBG_EN` jumper is fitted.** They read zero without it, and that is
 the design rather than a fault. The point of having them is that "is the CAN
 side healthy" can be answered on the display instead of with a laptop and a

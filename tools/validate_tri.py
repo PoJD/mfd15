@@ -52,14 +52,15 @@ PLACEHOLDER_NAMES = {"empty", "-", ""}
 # seven that took the places of rows dropped when the file was cut to 63 the
 # same day, so the rest kept their positions (docs/sensors.md, Overview). The
 # display's page editor offers no sensor behind the 63rd, so a new row
-# REPLACES one given up, in its place; never insert.
+# REPLACES one given up, in its place; never insert. Converter firmware 4.0
+# did so with seven, 5.0 with one: CylConfig (0x607 b5-6) for Uptime.
 AQY_ORDER = [
     "RPM", "Speed", "CLT", "OilTemp", "Adapt2", "AccelG",
     "Altitude", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
     "Range", "Power", "Pedal", "Torque", "Flow", "VddConv",
     "Air", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "Plate",
     "DrvIdleMin", "Unhealthy", "Spark", "IAT", "Fault", "GearCalc",
-    "EcuVolt", "Uptime", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
+    "EcuVolt", "CylConfig", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
     "WeakBy", "Load", "IdleNow", "Band1", "Counting", "MisfValid",
     "Rough1", "Rough2", "Rough3", "Rough4", "Misf1", "Misf2",
     "Misf3", "Misf4", "DrvHealth", "DrvMisf", "DrvWeakCyl", "DrvWeakBy",
