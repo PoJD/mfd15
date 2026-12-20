@@ -13,9 +13,9 @@ python tools/odss.py check    # read only: the display against this repository
 
 The TRI is `tri/S-AQY.TRI`, the pages and gears are `tri/pages.json`
 (`docs/pages.md` says what they are for; change the two together).
-`--pages FILE` takes the layout from another file — `tri/pages-cylconfig.json`,
-the page proposed for CylConfig — for `pages`, `all` and `check` alike;
-without it the owner's pages are the ones set.
+`--pages FILE` takes the layout from another file — an earlier one out of
+git, say (`git show 55d3637:tri/pages.json`, firmware 4.0's) — for `pages`,
+`all` and `check` alike; without it the owner's pages are the ones set.
 
 **Never while the ECU is being written or a capture is running.** oDSS puts
 a burst of errors on the CAN bus (`CLAUDE.md`, *Operating oDSS puts errors

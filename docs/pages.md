@@ -3,7 +3,10 @@
 The owner's eight pages for `tri/S-AQY.TRI` (display firmware 4.112; eight
 pages of at most six sensors is all it has). The first table is firmware
 3.0's; **firmware 4.0's, on the display since 20/12/2026, is below it**, and
-`tri/pages.json` holds it for `tools/odss.py` (`docs/odss-script.md`).
+then **firmware 5.0's, one tile on from it and not on the display yet**.
+`tri/pages.json` holds 5.0's for `tools/odss.py` (`docs/odss-script.md`), as
+`tri/S-AQY.TRI` is 5.0's; the pages the display carries are
+`git show 55d3637:tri/pages.json`.
 
 Tiles are given left to right, top to bottom. **Max** names the tiles that
 show their maximum in the corner.
@@ -60,22 +63,30 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.
 
-## With converter firmware 5.0 — a page for CylConfig, proposed
+## With converter firmware 5.0 — CylConfig on page 3 (not on the display yet)
 
-**Not the owner's pages: a layout ready to take**, for the time the idle's
-four bytes are being tried (`docs/sensors.md`, *CylConfig*). `tri/pages.json`
-is not changed by it. One tile moves:
+**The owner's pages for firmware 5.0's file** (20/12/2026 night): 4.0's with
+one tile changed, and `tri/pages.json` holds them. They go up with 5.0's TRI
+(`python tools/odss.py all`), together with the converter's 5.0.
 
 | Page | Tiles | Max | What it is for |
 |---|---|---|---|
-| 8 | Torque, Power, **CylConfig**, Spark, Plate, PullRetard | Spark, Torque, Power | driving and the pulls; CylConfig in the place of Air, which page 6 has as well |
+| 3 | Rough1, Rough2, Rough3, Rough4, IdleHealth, **CylConfig** | all but CylConfig | the idle now: how rough each cylinder runs, and which four idle bytes the ECU uses for it |
 
+- **CylConfig took CylWeak's place** (the owner's choice): on the idle's
+  page, beside the four figures it is meant to move. The roughest cylinder
+  is read off Rough1 to Rough4 on the same page, and the drive's is
+  DrvWeakCyl on page 7. CylWeak's row stays in the file, on no page.
 - **No Max and no Highlight on CylConfig**: it is a label, and a maximum of
-  it means nothing.
-- `tri/pages-cylconfig.json` is `tri/pages.json` with that one tile, and
-  `python tools/odss.py pages --pages tri/pages-cylconfig.json` sets it
-  (`all` with the TRI, which 5.0 needs anyway); without `--pages` the
-  script sets the owner's pages back. `tools/test_odss.py` holds the two
-  files to that one difference.
-- What the tile shows: 2154 on the image's own four, −1 "not known".
-
+  it means nothing (`docs/sensors.md`, *CylConfig*).
+- What the tile shows: 2154 on the image's own four, −1 "not known" —
+  which is all it reads until the converter's 5.0 and an ECU image ending
+  in `-tel6` are both in.
+- **Not page 8** (the owner, 20/12/2026 night): the tile was first laid
+  out there in Air's place, as the specification it was built from
+  proposed (aqyecu's `docs/audit/engine-health/AQY-tel6-CylConfig.md`,
+  §3.3), in a file of its own beside the owner's pages. He did not want
+  it there, and the file is gone
+  (`git show 177b511:tri/pages-cylconfig.json`).
+- Upload the TRI file, set the pages, then **upload the TRI file once more**
+  if RPM or others go missing.

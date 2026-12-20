@@ -564,7 +564,8 @@ cylinders 1, 2, 3, 4 from the left**, and sends it in 0x607 b5-6 (canfuel's
 - **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
   converter still sends it.
 
-`docs/pages.md`, *With converter firmware 5.0*, has a page for it.
+**On page 3 from firmware 5.0's pages, in CylWeak's place** (the owner,
+20/12/2026; `docs/pages.md`, *With converter firmware 5.0*).
 
 ## GearCalc — the gear, the display's own (firmware 4.0's file)
 

@@ -36,7 +36,10 @@ running engine.
 (written 20/12/2026). Row 32 is **CylConfig** (0x607 b5-6) where Uptime
 was; it is validated offline only and **not uploaded** — it goes up with
 the converter's 5.0, once the ECU's `-tel6` image is verified in the car.
-What the display carries is `git show 55d3637:tri/S-AQY.TRI`.
+**`tri/pages.json` is 5.0's too**: CylConfig is page 3's sixth tile, where
+CylWeak was (the owner, 20/12/2026 night; `docs/pages.md`, *With converter
+firmware 5.0*). What the display carries is `git show
+55d3637:tri/S-AQY.TRI` and `git show 55d3637:tri/pages.json`.
 
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
@@ -74,7 +77,8 @@ reference files, all tests green.
 
 The TRI file is done for firmware 4.0 and on the display, 63 rows
 (20/12/2026); `docs/pages.md` has the owner's pages. **5.0's row is in the
-file and waits for its upload** (above). Do not change it speculatively — but it is no longer
+file, its tile on page 3 in `tri/pages.json`, and both wait for their
+upload** (above). Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).

@@ -35,25 +35,25 @@ class TestLayout(unittest.TestCase):
         bad["gears"][0] = 300
         self.assertEqual(len(check_layout(bad, tri_names())), 1)
 
-    def test_the_proposed_cylconfig_page_is_one_tile_from_the_owner_s(self):
-        """tri/pages-cylconfig.json (docs/pages.md, *With converter firmware
-        5.0*; set with --pages) fits the TRI and is pages.json but for page
-        8's third tile: CylConfig where Air is, with neither Max nor
-        Highlight. The owner's pages do not hold CylConfig."""
-        proposed = json.loads((PAGES.parent / "pages-cylconfig.json")
-                              .read_text(encoding="utf-8"))
-        self.assertEqual(check_layout(proposed, tri_names()), [])
-        # against a display that holds the owner's pages: the tile, and
-        # the Max that Air has there
-        self.assertEqual(differences(proposed, _state(LAYOUT)),
-                         ["page 8 tile 3: Air, wanted CylConfig",
-                          "page 8 CylConfig: max is True"])
-        self.assertEqual(proposed["gears"], LAYOUT["gears"])
-        self.assertEqual(proposed["pages"][:7], LAYOUT["pages"][:7])
-        page = proposed["pages"][7]
-        self.assertEqual(page["tiles"].index("CylConfig"), 2)
+    def test_cylconfig_is_on_the_idle_s_page_in_cylweak_s_place(self):
+        """The owner's pages for converter firmware 5.0 (docs/pages.md, *With
+        converter firmware 5.0*; 20/12/2026): CylConfig is page 3's sixth
+        tile, where CylWeak was, with neither Max nor Highlight -- a label,
+        not a measurement. CylWeak keeps its row and is on no page, and no
+        other page holds CylConfig."""
+        page = LAYOUT["pages"][2]
+        self.assertEqual(page["tiles"], ["Rough1", "Rough2", "Rough3", "Rough4",
+                                         "IdleHealth", "CylConfig"])
         self.assertNotIn("CylConfig", page["max"] + page["highlight"])
-        self.assertNotIn("CylConfig", [t for p in LAYOUT["pages"] for t in p["tiles"]])
+        tiles = [t for p in LAYOUT["pages"] for t in p["tiles"]]
+        self.assertEqual(tiles.count("CylConfig"), 1)
+        self.assertNotIn("CylWeak", tiles)
+        self.assertIn("CylWeak", tri_names())
+        # against a display that still holds firmware 4.0's pages: one tile
+        before = copy.deepcopy(LAYOUT)
+        before["pages"][2]["tiles"][5] = "CylWeak"
+        self.assertEqual(differences(LAYOUT, _state(before)),
+                         ["page 3 tile 6: CylWeak, wanted CylConfig"])
 
 
 class TestDifferences(unittest.TestCase):

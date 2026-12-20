@@ -7,7 +7,7 @@
     python tools/odss.py check    read only: compare the display with this repo
 
 The TRI is tri/S-AQY.TRI, the pages and the gear ratios are tri/pages.json
-(--pages FILE for another layout, such as tri/pages-cylconfig.json).
+(--pages FILE for another layout, such as an earlier one out of git).
 docs/odss-script.md says how the laptop is set up and why there are three
 procedures. The display restarts after every TRI upload with its Wi-Fi off:
 the script then asks for both of its buttons to be held, and joins again.

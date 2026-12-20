@@ -16,7 +16,8 @@ converter's (`CLAUDE.md`, *What this repository holds*, says which rows
 are not yet checked against a running engine). **This tree is the TRI of firmware 5.0** (20/12/2026): 4.0's
 with CylConfig, 0x607 b5-6, in the place of Uptime — validated offline, not
 uploaded; it goes up together with that firmware, never one without
-the other. **Firmware 3.0 laid the file out anew**
+the other. `tri/pages.json` is 5.0's as well: CylConfig on page 3, where
+CylWeak is on the display (`docs/pages.md`). **Firmware 3.0 laid the file out anew**
 (19/12/2026): 0x603 b2 is RxLost, and 0x604 to 0x60A read the ECU's own
 frame 0x6B0. canfuel's
 [`docs/firmware/changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)
