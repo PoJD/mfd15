@@ -43,14 +43,15 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
 | 1 | CLT, OilTemp, **EcuVolt**, **IAT**, Unhealthy, RxLost | CLT, OilTemp, IAT | the car's and the converter's state; EcuVolt, the voltage the ECU measures, in DisplayVolt's place; VddConv and DisplayVolt leave the page, their rows stay |
 | 6 | Front, Rear, Lambda, **Air**, Adapt1, Adapt2 | Front, Rear, Air | the mixture, what belongs together on one line; Air in Altitude's place |
 | 7 | DrvHealth, DrvMisf, DrvIdleMin, DrvWeakCyl, DrvWeakBy, **Fault** | none | this drive's summary; Fault, the code each in turn, in the place of DrvRetard, which page 5 has |
-| 8 | Torque, Power, **Air**, **Spark**, **Plate**, **GearCalc** | Air, Spark, Torque, Power | driving and the pulls, in the gear; the Pedal bar given up for the six-tile view |
+| 8 | Torque, Power, **Air**, **Spark**, **Plate**, **PullRetard** | Air, Spark, Torque, Power | driving and the pulls; the Pedal bar given up for the six-tile view |
 
-- **GearCalc needs each gear's ratio typed into oDSS** (*Configuration* →
-  *Gears*: 139, 78, 50, 38, 31, then 1 and 1) **and RPM and Speed on the
-  same page** as its sensors B and C (manual Figure 16). Whether it finds
-  them as the sixth tile is not known; if it stays at 0, page 8 becomes
-  GearCalc, RPM, Speed and three of the rest. `docs/sensors.md`,
-  *GearCalc*, has every click. It works with no converter.
+- **PullRetard took GearCalc's place on page 8** (the owner, 20/12/2026):
+  GearCalc read 0 as the sixth tile, with neither RPM nor Speed on the page,
+  and the gear is known without it. PullRetard, on page 5 as well, says how
+  much of the spark the knock control took in the pull running or the last
+  one. Not Pedal: this car's throttle is on a cable, so it says what Plate
+  does. GearCalc's row and the ratios in oDSS stay (`docs/sensors.md`,
+  *GearCalc*).
 - **Fault shows the code in its tile**: 300 is P0300. The display's warning
   pop-up stays **off** (*General settings*, *Popup*, 0 s): tried on
   20/12/2026, it kept flashing and covered the bottom row, and the engine

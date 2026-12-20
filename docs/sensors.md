@@ -509,7 +509,8 @@ it**: converter firmware 4.0 takes six cells by page and sends them in
   Firmware 4.0 as first cut sent the count of records here, one byte; the
   code replaced it before anything went into the car.
 - **One decimal on what changes ten times a second**: Lambda and Front
-  went to one (the owner, 19/12/2026: the second place is noise there).
+  went to one (the owner, 19/12/2026: the second place is noise there), and
+  Plate from none to one (the owner, 20/12/2026; a count is 0.434°).
   **Air keeps two** (the owner: at idle, about 3 g/s, the hundredths are
   what is read), and so do Rear and the adaptations, which hardly move
   through a drive or are read for a fine difference.
@@ -521,8 +522,10 @@ it**: converter firmware 4.0 takes six cells by page and sends them in
 The display's internal channel 10, the official row verbatim from
 `tri/reference/`: it works the gear out of RPM and Speed against a ratio for
 each gear typed into oDSS, with no converter and no ECU image (manual
-§6.1.6, Figures 16–18; §9.3 when it does not work). **Not yet tried on this
-display.**
+§6.1.6, Figures 16–18; §9.3 when it does not work). **Tried on 20/12/2026 as
+the sixth tile of page 8, without RPM and Speed on the page: it read 0**, and
+the owner gave the tile to PullRetard. With the two beside it, it is untried;
+no page shows it now.
 
 **What the display compares is rpm per km/h** — the manual's Figure 17
 shows RPM 1517, Speed 12, *ratio* 126 — and **each gear is entered as its
@@ -552,9 +555,7 @@ by gear (120, 67, 47, 34, 27, 22) with the unused seventh at 1.
    GearCalc, Sensor B RPM, Sensor C Speed** — B and C are what the
    calculation reads. The manual shows it on the single-value view; on a
    page of six tiles that means GearCalc, RPM and Speed in the first three.
-   Whether GearCalc in another place of a six-tile page finds RPM and
-   Speed on its own is not known: try it as `docs/pages.md` has it first,
-   and if the tile stays at 0 while driving, put A, B and C as above.
+   As the sixth tile with neither on the page it stayed at 0 (20/12/2026).
 
 3. **Check while driving, the hotspot on**: the gear page then shows the
    *ratio* small beside the gear (Figure 17). In each gear, a steady

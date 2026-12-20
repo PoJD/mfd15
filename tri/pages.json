@@ -21,7 +21,7 @@
     {"view": "six", "tiles": ["DrvHealth", "DrvMisf", "DrvIdleMin", "DrvWeakCyl", "DrvWeakBy", "Fault"],
      "max": [],
      "highlight": ["Fault"]},
-    {"view": "six", "tiles": ["Torque", "Power", "Air", "Spark", "Plate", "GearCalc"],
+    {"view": "six", "tiles": ["Torque", "Power", "Air", "Spark", "Plate", "PullRetard"],
      "max": ["Air", "Spark", "Torque", "Power"],
      "highlight": []}
   ],
