@@ -64,7 +64,11 @@ and `git show 55d3637:tri/pages.json`.
 display itself, so it ships inside the display firmware and the firmware
 version is the only version there is — worth knowing before hunting for one, or
 before being asked for one. **This file is verified against display firmware
-4.112.**
+4.112**, which `tri/display.json` records; `python tools/odss.py version`
+asks CANchecked for a newer one and `update` installs it, paranoid by
+design (`docs/odss-script.md`, *The display's firmware*). **Firmware 5.x
+goes by USB only and drops oDSS and the Wi-Fi for a phone app** — the
+script refuses it; that step is the owner's decision.
 - DisplayVolt is **calibrated**: column 17 of its row is 27.3, not the
   official 56, which read about 4 % high (15/11/2026, against a multimeter on
   the battery; `docs/sensors.md`, *Voltage*). 56 is the display's special

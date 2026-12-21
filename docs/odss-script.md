@@ -42,8 +42,8 @@ on the CAN bus*). Switch the ignition off and on afterwards: the converter's
 ## What the script makes sure of
 
 - **It writes two things only**, *Export to display* and *Upload File*, each
-  let through for that one request. A firmware update, a licence and CAN
-  frames are blocked.
+  let through for that one request. A licence and CAN frames are blocked;
+  the display's firmware goes only by `update --install` (below).
 - The settings are saved first, to `.mfd15` in the user's folder, in the
   format of oDSS's *Save to file*; *Load from file* reads them.
 - Pages are set only when the display's sensors are this TRI's, and what
@@ -75,6 +75,69 @@ then held **37 sensors**, this file's first 31 and the internal defaults
   of itself (21/12/2026).
 
 `python tools/odss.py check` names the first rows that differ.
+
+## The display's firmware
+
+```
+python tools/odss.py version                  # the internet only: anything newer?
+python tools/odss.py update                   # a dry run: download, check, back up
+python tools/odss.py update --install 4.113   # writes the display's firmware
+```
+
+`tri/display.json` holds the firmware the display runs (4.112 on
+21/12/2026, read from oDSS's *Device information*), the size of its file
+system and the SHA-256 of both files. `check` fails when the display says
+another version. CANchecked links a Google Drive folder from its downloads
+page; the folder has `changelog.txt`, newest first, and the two files of an
+over-the-air update, `MFD15_v<version>_firmware.bin` and `..._oDSS.bin`.
+They go to oDSS's *Update device* one after the other (`POST /update`, the
+field `update`); the display restarts after each (manual §5.1).
+
+**Firmware 5.x is not for this script, ever.** The downloads page says
+4.x to 5.x goes by USB cable only, with CANchecked's DSS, and that 5.x is
+set up from a phone app by Bluetooth, **without oDSS and without the
+Wi-Fi** — the end of `tools/odss.py` as it stands. `update` refuses any
+change of the major version; whether to go to 5.x at all is the owner's.
+
+**Why it is paranoid, and how.** oDSS's own page shows *Update done* when
+the update failed as well (its error handler sets the same flag), CANchecked
+publishes no checksums, and a TRI upload has already been seen cut short by
+the display's restart. So `update`:
+
+- installs only the changelog's newest version, only if it is newer than
+  `display.json`'s and of the same major, and only if the folder holds
+  exactly one firmware and one file-system file of that version; it stops
+  if the downloads page's *Firmware* section links another folder;
+- checks the files before anything is sent: the firmware must be a whole
+  ESP32 image whose checksum and appended SHA-256 hold and which names the
+  version; the file system must be the installed one's size (another size
+  is another partition) with `/index.html` in it; a web page in place of a
+  file is refused. The files are kept in `~/.mfd15/firmware/<version>`,
+  never in git (they are CANchecked's);
+- stops before the first write unless `--install` names that version, and
+  only after it has loaded oDSS, seen the version `display.json` names (or
+  the new one, see below) and saved the settings;
+- sends the firmware first, then reads the version back: not the new one,
+  and it stops with the file system untouched (the old page still serves
+  oDSS for a second try);
+- sends the file system, then reads back oDSS's list of TRI files: it must
+  be exactly the image's, and `S-AQY.TRI` gone from it, which proves the
+  file system was written (its version is nowhere to be read);
+- only then writes `display.json` (commit it), asks for a look at the
+  display (no *please update fs*, manual FAQ 9.9), uploads the TRI, sets the
+  pages, uploads the TRI again, checks, and names every setting that differs
+  from the backup taken before (oDSS's *Load from file* takes that file);
+- run again after a stop, it sees the new firmware on the display and sends
+  only the file system.
+
+Walked end to end on 21/12/2026 against a stand-in display serving oDSS's
+saved page and a made-up 4.113: the whole update, a firmware that does not
+take, a file system that does not take, and the second run after it. **Not
+yet run on the display: CANchecked's newest is 4.112, which it runs.** The
+first real update wants the owner at the car and the ignition held on; if
+the display is ever left without a working firmware, holding the right
+button while switching the ignition on offers a reset and the hotspot
+(manual FAQ 9.7), and the USB cable is the last way back (§5.2).
 
 ## Setting a laptop up
 

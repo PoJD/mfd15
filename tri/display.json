@@ -1,0 +1,7 @@
+{
+  "firmware": "4.112",
+  "fs_size": 1130496,
+  "firmware_sha256": "ea2c83a04ace40f540be1bcc5106c9d4451fec4263c6c756bc8a4b10589db52e",
+  "fs_sha256": "fcc5a2a3a1cf646359f5113a10841387dcf5839a652bba03a964a66a5682cfa8",
+  "note": "The display's own firmware, read from oDSS's Device information on 21/12/2026. The hashes are those of CANchecked's MFD15_v4.112_firmware.bin and MFD15_v4.112_oDSS.bin as downloaded that day; whether the display was flashed from exactly these is not known. tools/odss.py update rewrites this file."
+}

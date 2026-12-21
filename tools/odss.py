@@ -5,6 +5,10 @@
     python tools/odss.py pages    set the pages and gears, then upload the TRI
     python tools/odss.py all      upload the TRI, set the pages, upload it again
     python tools/odss.py check    read only: compare the display with this repo
+    python tools/odss.py version  the internet only: CANchecked's newest firmware
+                                  against tri/display.json
+    python tools/odss.py update   the display's firmware: a dry run, unless
+                                  --install names CANchecked's newest version
 
 The TRI is tri/S-AQY.TRI, the pages and the gear ratios are tri/pages.json
 (--pages FILE for another layout, such as an earlier one out of git).
@@ -13,8 +17,10 @@ procedures. The display restarts after every TRI upload with its Wi-Fi off:
 the script then asks for both of its buttons to be held, and joins again.
 
 What may be written is let through one request at a time: "Export to display"
-and "Upload File". Everything else the page could send -- a firmware update, a
-licence, CAN frames -- is blocked for good.
+and "Upload File". Everything else the page could send -- a licence, CAN
+frames, its own firmware update -- is blocked for good. The display's firmware
+is written in one place only, Odss.flash, by `update --install VERSION`, after
+tools/firmware.py has checked the files.
 
 Needs Windows (netsh) and `pip install playwright` with
 `python -m playwright install chromium`.
@@ -34,6 +40,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import parse_qsl, urlparse
 
+import firmware
 import validate_tri
 
 REPO = Path(__file__).resolve().parent.parent
@@ -61,6 +68,7 @@ LOAD_WAIT = 45_000  # ms; then the page is asked for again
 JOIN_MINUTES = 20
 EXPORT_WAIT = 45_000  # ms; "Saved!" usually comes within 5 s
 EXPORT_TRIES = 2
+FLASH_WAIT = 300_000  # ms; an update of a megabyte over the display's Wi-Fi
 LOAD_TRIES = 5  # the Wi-Fi is joined again before each, the person asked if it is gone
 SETTLE = 5  # s after joining: the display answers its first page slowly
 
@@ -223,6 +231,7 @@ READ_STATE = """() => ({
       name: s.selectedOptions[0] ? s.selectedOptions[0].text : '',
       max: !!(bits('option2') >> i & 1), highlight: !!(bits('option1') >> i & 1)}))};
   }),
+  tris: [...document.querySelectorAll('#formcfg select.triinput option')].map(o => o.value).sort(),
   gears: [...Array(8).keys()].map(i =>
     document.querySelector(`#formcfg [name="${%d + i}"]`).value),
 })""" % GEAR_FIELD
@@ -320,6 +329,25 @@ class Odss:
             self.page.locator("#submitconfig").click()
         self.page.wait_for_function(
             "['Saved!', 'Export to display'].includes(document.querySelector('#submitconfig').value)")
+
+    def flash(self, path: Path) -> str:
+        """POST /update, as oDSS's "Update device" does; the one place the
+        display's firmware is written. "answered", or "restarted" if the display
+        went away first -- the read back afterwards decides, never this: oDSS's
+        own page shows "Update done" on an error too."""
+        from playwright.sync_api import Error
+        try:
+            reply = self.page.request.post(
+                self.url + "/update", timeout=FLASH_WAIT,
+                multipart={"update": {"name": path.name, "mimeType": "application/octet-stream",
+                                      "buffer": path.read_bytes()}})
+        except Error as error:
+            say(f"/update not answered ({str(error).splitlines()[0]})")
+            return "restarted"
+        body = reply.text()[:200]
+        if not reply.ok or "fail" in body.lower():
+            raise OdssError(f"/update answered {reply.status}: {body!r}")
+        return "answered"
 
     def upload(self, path: Path, gone) -> str:
         """Send the file; "complete" if oDSS says so, "restarted" if the display
@@ -435,12 +463,94 @@ class Run:
         state = self.load()
         self.sensors_are_ours(state)
         say(f"{len(self.names)} sensors as in {TRI.name}, display firmware {state['firmware']}")
+        recorded = firmware.load_record()["firmware"]
+        if state["firmware"] != recorded:
+            say(f"the display's firmware is {state['firmware']}, {firmware.RECORD.name} "
+                f"says {recorded}")
+            return False
         wrong = differences(self.layout, state) if pages else []
         for line in wrong:
             say(line)
         if pages and not wrong:
             say("pages and gears as in the layout's file")
         return not wrong
+
+    # --- the display's own firmware (docs/odss-script.md) ---
+
+    def flash_one(self, path: Path, what: str) -> dict:
+        say(f">>> updating the display's {what} with {path.name} -- "
+            "DO NOT SWITCH THE IGNITION OFF until this script says done")
+        if self.odss.flash(path) == "answered":
+            say(f"{what} sent and answered; the display restarts")
+            self.wifi.wait_gone()
+        return self.load()
+
+    def update(self, install: str | None) -> bool:
+        """The display's firmware, from CANchecked's newest release: only a newer
+        one of the same major, both files checked, the settings saved, each step
+        read back. Without install naming that version it stops before the
+        first write. A second run picks up where a first one stopped."""
+        record = firmware.load_record()
+        installed = record["firmware"]
+        rel = firmware.latest()
+        say(f"CANchecked's newest: {rel.version}; {firmware.RECORD.name}: {installed}")
+        if rel.usb_notice:
+            say("(the downloads page also names a firmware 5.x, by USB cable only: "
+                "never by this script)")
+        if firmware.version_key(rel.version) <= firmware.version_key(installed):
+            say("nothing newer to install")
+            return True
+        if firmware.major(rel.version) != firmware.major(installed):
+            raise OdssError(f"{installed} to {rel.version} changes the major version: "
+                            "not over the air, not by this script")
+        say("what changed:\n" + firmware.changes_since(rel.changelog, installed))
+        fw_file, fs_file = firmware.download(rel, record)
+        tris = firmware.filesystem_tris(fs_file.read_bytes())
+        say(f"downloaded and checked, in {fw_file.parent}:")
+        say(f"  {fw_file.name}  sha256 {firmware.sha256(fw_file)}")
+        say(f"  {fs_file.name}  sha256 {firmware.sha256(fs_file)}  ({len(tris)} TRI files)")
+
+        state = self.load()
+        if state["firmware"] not in (installed, rel.version):
+            raise OdssError(f"the display runs {state['firmware']}, neither {installed} "
+                            f"({firmware.RECORD.name}) nor {rel.version}")
+        backup = self.odss.backup()
+        say(f"settings saved to {backup}")
+        if install != rel.version:
+            say(f"dry run: nothing written. To install: python tools/odss.py update "
+                f"--install {rel.version}")
+            return True
+
+        if state["firmware"] == installed:
+            state = self.flash_one(fw_file, "firmware")
+            if state["firmware"] != rel.version:
+                raise OdssError(f"after the update the display runs {state['firmware']}, "
+                                f"not {rel.version}; the file system was not touched")
+            say(f"read back from the display: firmware {rel.version}")
+        else:
+            say(f"the display runs {rel.version} already: the file system is what is left")
+        state = self.flash_one(fs_file, "file system")
+        if state["firmware"] != rel.version or state["tris"] != tris:
+            raise OdssError(f"after the file system the display lists {state['tris']}, "
+                            f"not the image's {tris} (firmware {state['firmware']})")
+        say("read back from the display: the file system's TRI files, and only those")
+        firmware.write_record(rel.version, fw_file, fs_file)
+        say(f"{firmware.RECORD.name} now says {rel.version} (commit it)")
+        say(">>> look at the display: it must NOT say 'please update fs'")
+
+        state = self.upload_new()
+        self.set_pages(state)
+        self.upload_new()
+        ok = self.check(pages=True)
+        saved = dict(parse_qsl(backup.read_text(encoding="ascii"), keep_blank_values=True))
+        now = self.odss.form()
+        changed = sorted(k for k in saved.keys() | now.keys()
+                         if saved.get(k) != now.get(k) and k != "trifile")
+        if changed:
+            say(f"{len(changed)} settings differ from before the update "
+                f"({', '.join(changed[:12])}{', ...' if len(changed) > 12 else ''}); "
+                f"oDSS's 'Load from file' takes {backup}")
+        return ok and not changed
 
     def procedure(self, name: str) -> bool:
         if name != "check":
@@ -460,12 +570,31 @@ class Run:
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Upload the TRI and set the pages in oDSS.")
-    ap.add_argument("procedure", choices=["tri", "pages", "all", "check"])
+    ap.add_argument("procedure", choices=["tri", "pages", "all", "check", "version", "update"])
+    ap.add_argument("--install", metavar="VERSION",
+                    help="update only: write the display's firmware, if VERSION is "
+                         "CANchecked's newest; without it update is a dry run")
     ap.add_argument("--pages", type=Path, default=PAGES, metavar="FILE",
                     help="the pages and gears to set or to compare with "
                          "(default: tri/pages.json, the owner's)")
     ap.add_argument("--url", default=URL, help=argparse.SUPPRESS)  # a stand-in, for a trial
     args = ap.parse_args(argv)
+
+    if args.procedure == "version":  # the internet only, not the display
+        try:
+            rel = firmware.latest()
+        except (firmware.FirmwareError, OSError) as error:
+            say(f"STOPPED: {error}")
+            return 1
+        installed = firmware.load_record()["firmware"]
+        newer = firmware.version_key(rel.version) > firmware.version_key(installed)
+        say(f"CANchecked's newest: {rel.version}; {firmware.RECORD.name}: {installed}"
+            + (" -- newer: python tools/odss.py update (a dry run)" if newer else " -- up to date"))
+        if newer:
+            say("what changed:\n" + firmware.changes_since(rel.changelog, installed))
+        if rel.usb_notice:
+            say("(the downloads page also names a firmware 5.x, by USB cable only)")
+        return 0
 
     layout = json.loads(args.pages.read_text(encoding="utf-8"))
     errors = validate_tri.check(TRI) + check_layout(layout, tri_names())
@@ -479,9 +608,11 @@ def main(argv=None) -> int:
         with sync_playwright() as p:
             browser = p.chromium.launch()
             page = browser.new_page(viewport={"width": 1100, "height": 1400})
-            ok = Run(Odss(page, args.url), wifi, layout).procedure(args.procedure)
+            run = Run(Odss(page, args.url), wifi, layout)
+            ok = (run.update(args.install) if args.procedure == "update"
+                  else run.procedure(args.procedure))
             browser.close()
-    except (OdssError, Error) as error:
+    except (OdssError, Error, firmware.FirmwareError, OSError) as error:
         say(f"STOPPED: {error}")
         return 1
     say("done" if ok else "done, with the differences above")

@@ -541,7 +541,8 @@ cylinders 1, 2, 3, 4 from the left**, and sends it in 0x607 b5-6 (canfuel's
 
 - **Read in the car on 21/12/2026: 1164**, that is 128 / 128 / 138 / 134,
   with converter 5.0 and a `-tel6` image — the first reading on the
-  display.
+  display, and the right one: **variant B** of the idle fuel bytes, tried
+  in an earlier aqyecu session and left in (the owner, 21/12/2026).
 - **2154 is the image's own four** (130 / 128 / 136 / 134 for cylinders 1
   to 4); 1254 is 128 / 130 / 136 / 134; 1111 is every byte neutral, 7777
   the largest the number can show.
