@@ -108,7 +108,7 @@ TxRefused (31).
 `git show 6019491:tri/S-AQY.TRI` has the rows given up.
 
 **Converter firmware 5.0's file** (written 20/12/2026; **on the display since
-21/12/2026**, not yet read against the ECU's `-tel6` image; 4.0's is
+21/12/2026**, and CylConfig read in the car that night, *CylConfig* below; 4.0's is
 `git show 55d3637:tri/S-AQY.TRI`) gives up one more row no page showed:
 **CylConfig** for Uptime (32), which needed JP1. The converter still sends
 the uptime in 0x603 b6-7, for a capture (*CylConfig*, below).
@@ -539,6 +539,9 @@ cylinders 1, 2, 3, 4 from the left**, and sends it in 0x607 b5-6 (canfuel's
 |---|---|---|---|---|---|---|---|
 | its digit | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
 
+- **Read in the car on 21/12/2026: 1164**, that is 128 / 128 / 138 / 134,
+  with converter 5.0 and a `-tel6` image — the first reading on the
+  display.
 - **2154 is the image's own four** (130 / 128 / 136 / 134 for cylinders 1
   to 4); 1254 is 128 / 130 / 136 / 134; 1111 is every byte neutral, 7777
   the largest the number can show.

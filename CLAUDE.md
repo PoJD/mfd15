@@ -35,8 +35,9 @@ running engine.
 
 **Firmware 5.0's file** (written 20/12/2026) has **CylConfig** (0x607
 b5-6) in row 32, where Uptime was; read back from the display after the
-upload (63 sensors, the pages as in `tri/pages.json`), **not yet read
-against the ECU's `-tel6` image in the car**. CylConfig is page 3's sixth
+upload (63 sensors, the pages as in `tri/pages.json`) and **read in the
+car the same night: 1164** (128 / 128 / 138 / 134), so the `-tel6` image's
+status reaches the display. CylConfig is page 3's sixth
 tile, where CylWeak was (the owner, 20/12/2026 night; `docs/pages.md`,
 *With converter firmware 5.0*). 4.0's are `git show 55d3637:tri/S-AQY.TRI`
 and `git show 55d3637:tri/pages.json`.
