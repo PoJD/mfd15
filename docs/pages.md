@@ -28,7 +28,7 @@ show their maximum in the corner.
   no rows. Page 5 as well after a full-throttle pull; page 7 if only one.
 - **Page 4 at −1**: with Learn 0 or 1 the crank wheel is not learnt yet;
   with Learn 10 or 11 the ECU is not counting misfires at the moment, as
-  with the engine stopped. **Learn** (converter 5.1, in Band1's place), two
+  with the engine stopped. **Learn** (converter 6.0, in Band1's place), two
   digits: the tens band 1 learnt, the units the ECU's idle trim running
   (`-tel8`) — 0, 1, 10, 11; the brake's gesture turns the units on and off (canfuel's `frames.md`, *0x6B8 …
   the ECU's trim switched by the brake*).

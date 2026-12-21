@@ -55,7 +55,7 @@ class TestRealFiles(unittest.TestCase):
             want[n] = ("0604", i, 1, 1, 0, "0000")
         for n, bit in (("IdleNow", 0), ("Counting", 3), ("MisfValid", 4)):
             want[n] = ("0604", 7, 1, 1, bit, "%04X" % (1 << bit))
-        # firmware 5.1: the tens band 1 learnt, the units the ECU's trim
+        # firmware 6.0: the tens band 1 learnt, the units the ECU's trim
         want["Learn"] = ("0604", 6, 1, 1, 0, "0000")
         for i in range(4):
             want["Rough%d" % (i + 1)] = ("0605", 2 * i, 2, 0, 0, "0000")
@@ -156,7 +156,7 @@ class TestRealFiles(unittest.TestCase):
         def shown(b5, b6):
             return ((b5 << 8) | b6) * float(r[10]) + float(r[11])
 
-        # firmware 5.1: a digit a cylinder, its step from set B, 5555 B
+        # firmware 6.0: a digit a cylinder, its step from set B, 5555 B
         for (b5, b6), number in (((0x15, 0xB4), 5555), ((0x1D, 0x70), 7535),
                                  ((0x19, 0x2D), 6444), ((0x06, 0x00), 1535),
                                  ((0x04, 0x58), 1111), ((0x26, 0xFC), 9979),

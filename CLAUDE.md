@@ -42,12 +42,12 @@ tile, where CylWeak was (the owner, 20/12/2026 night; `docs/pages.md`,
 *With converter firmware 5.0*). 4.0's are `git show 55d3637:tri/S-AQY.TRI`
 and `git show 55d3637:tri/pages.json`.
 
-**Firmware 5.1's file** (written 21/12/2026, **not uploaded**): CylConfig
+**Firmware 6.0's file** (written 21/12/2026, **not uploaded**): CylConfig
 read as each cylinder's step from set B (5555 is B; Max 10000, over 9999),
 and **Learn in Band1's row 40** — 0x604 b6, × 1, − 1, two digits: the
 tens band 1 learnt, the units the ECU's idle trim running (0, 1, 10, 11);
 page 4's sixth tile
-(`docs/sensors.md`, *CylConfig*). It goes up with the converter's 5.1.
+(`docs/sensors.md`, *CylConfig*). It goes up with the converter's 6.0.
 
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from

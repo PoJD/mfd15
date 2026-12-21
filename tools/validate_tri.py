@@ -53,7 +53,7 @@ PLACEHOLDER_NAMES = {"empty", "-", ""}
 # same day, so the rest kept their positions (docs/sensors.md, Overview). The
 # display's page editor offers no sensor behind the 63rd, so a new row
 # REPLACES one given up, in its place; never insert. Converter firmware 4.0
-# did so with seven, 5.0 with one: CylConfig (0x607 b5-6) for Uptime; 5.1
+# did so with seven, 5.0 with one: CylConfig (0x607 b5-6) for Uptime; 6.0
 # Learn (0x604 b6: the tens band 1 learnt, the units the ECU's trim) for
 # Band1.
 AQY_ORDER = [
