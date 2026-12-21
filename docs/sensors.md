@@ -107,9 +107,9 @@ TxRefused (31).
 `docs/tri-proposal.md` has the reasoning and the pages that go with it;
 `git show 6019491:tri/S-AQY.TRI` has the rows given up.
 
-**Converter firmware 5.0's file** (written 20/12/2026; **validated offline
-only, not uploaded** — the display carries 4.0's, `git show
-55d3637:tri/S-AQY.TRI`) gives up one more row no page showed:
+**Converter firmware 5.0's file** (written 20/12/2026; **on the display since
+21/12/2026**, not yet read against the ECU's `-tel6` image; 4.0's is
+`git show 55d3637:tri/S-AQY.TRI`) gives up one more row no page showed:
 **CylConfig** for Uptime (32), which needed JP1. The converter still sends
 the uptime in 0x603 b6-7, for a capture (*CylConfig*, below).
 This file describes the rows that need more than a line; the frames

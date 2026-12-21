@@ -58,6 +58,24 @@ on the CAN bus*). Switch the ignition off and on afterwards: the converter's
 same export six minutes later was answered within 4 s and kept. The cause is
 not established. The script reads back, and exports once more if it must.
 
+**A TRI upload can be cut short by the display's restart** (21/12/2026).
+Twice in one session the display restarted before it answered the upload;
+the first time the file had taken, the second time it had not: the display
+then held **37 sensors**, this file's first 31 and the internal defaults
+(AIN1…) from row 32 on. The page showed nothing wrong. So the script:
+
+- takes the display's Wi-Fi going away during an upload as its end, not as
+  a failure, watching only the laptop's own connection (`netsh`), so that
+  nothing is asked of the display while it writes;
+- **reads back after every TRI upload** that the display's sensors are this
+  file's 63, in order, and uploads once more if they are not;
+- joins the Wi-Fi again before each of five tries to load oDSS, asking for
+  the QR code again if it is gone: the display once dropped its Wi-Fi with
+  a red error on its screen 50 s after the laptop had joined, and restarted
+  of itself (21/12/2026).
+
+`python tools/odss.py check` names the first rows that differ.
+
 ## Setting a laptop up
 
 The Wi-Fi goes to the display, the internet comes from the iPhone by USB.

@@ -61,6 +61,8 @@ LOAD_WAIT = 45_000  # ms; then the page is asked for again
 JOIN_MINUTES = 20
 EXPORT_WAIT = 45_000  # ms; "Saved!" usually comes within 5 s
 EXPORT_TRIES = 2
+LOAD_TRIES = 5  # the Wi-Fi is joined again before each, the person asked if it is gone
+SETTLE = 5  # s after joining: the display answers its first page slowly
 
 
 class OdssError(Exception):
@@ -118,6 +120,15 @@ def differences(layout: dict, state: dict) -> list[str]:
     return out
 
 
+def sensor_difference(shown: list[str], names: list[str]) -> str:
+    """The first rows that differ, for a message."""
+    rows = [f"row {i + 1} {a or '-'} where {b or '-'} belongs"
+            for i, (a, b) in enumerate(zip(shown, names)) if a != b]
+    if len(shown) != len(names):
+        rows.insert(0, f"{len(shown)} sensors, not {len(names)}")
+    return "; ".join(rows[:4]) + ("; ..." if len(rows) > 4 else "")
+
+
 # --- the display's Wi-Fi --------------------------------------------------
 
 class Wifi:
@@ -157,6 +168,13 @@ class Wifi:
             path.write_text(xml, encoding="ascii")
             self._netsh("add", "profile", f"filename={path}", "user=current")
 
+    def on_display(self) -> bool:
+        """The laptop is on the display's network; no request goes to the display."""
+        if not self.managed:
+            return True
+        shown = self._netsh("show", "interfaces").stdout
+        return bool(re.search(rf"(?m)^\s+SSID\s+:\s+{SSID}\s*$", shown))
+
     def join(self) -> None:
         if self.answers():
             return
@@ -174,6 +192,7 @@ class Wifi:
                 time.sleep(1)
                 if self.answers():
                     say("connected to the display")
+                    time.sleep(SETTLE)
                     return
                 if self.managed and re.search(r"(?m)^\s+State\s+:\s+disconnected",
                                               self._netsh("show", "interfaces").stdout):
@@ -213,8 +232,14 @@ class Odss:
     def __init__(self, page, url: str):
         self.page, self.url, self._open = page, url, None
         self._libraries = {}
+        self._uploaded = None  # the status /upload answered, if it did
         page.set_default_timeout(SLOW)
         page.route("**/*", self._guard)
+        page.on("response", self._seen)
+
+    def _seen(self, response) -> None:
+        if urlparse(response.url).path == "/upload":
+            self._uploaded = response.status
 
     def _guard(self, route) -> None:
         request = route.request
@@ -296,14 +321,32 @@ class Odss:
         self.page.wait_for_function(
             "['Saved!', 'Export to display'].includes(document.querySelector('#submitconfig').value)")
 
-    def upload(self, path: Path) -> None:
+    def upload(self, path: Path, gone) -> str:
+        """Send the file; "complete" if oDSS says so, "restarted" if the display
+        went away first, which it does (21/12/2026): the read back after the
+        restart says whether the file took, not this.
+
+        gone() must not ask the display anything while the upload runs.
+        """
         if not self.page.locator("#file-upload2").count():
             raise OdssError("no Upload File on the page")
         self.page.locator("div.upload > i").click()
-        with self._write("/upload"):
+        self._open, self._uploaded = "/upload", None
+        try:
             self.page.locator("#file-upload2").set_input_files(str(path))
-        self.page.wait_for_function(
-            "document.querySelector('#infofield').textContent.includes('upload complete')")
+            deadline = time.monotonic() + SLOW / 1000
+            while time.monotonic() < deadline:
+                if self._uploaded is not None and not 200 <= self._uploaded < 300:
+                    raise OdssError(f"/upload answered {self._uploaded}")
+                if self.page.evaluate("document.querySelector('#infofield')"
+                                      ".textContent.includes('upload complete')"):
+                    return "complete"
+                if gone():
+                    return "restarted"
+                self.page.wait_for_timeout(1000)
+        finally:
+            self._open = None
+        raise OdssError("the upload was neither answered nor followed by a restart")
 
 
 # --- the procedures -------------------------------------------------------
@@ -314,27 +357,49 @@ class Run:
         self.names = tri_names()
 
     def load(self) -> dict:
-        self.wifi.join()
-        for attempt in range(3):
+        """oDSS loaded; the display may restart or drop its Wi-Fi meanwhile
+        (21/12/2026), and then the person is asked for the QR code again."""
+        for attempt in range(1, LOAD_TRIES + 1):
+            self.wifi.join()
             try:
                 return self.odss.load()
             except Exception as error:  # the display drops a request now and then
-                if attempt == 2:
-                    raise OdssError(f"oDSS does not load: {error}") from error
-                say("oDSS did not load, once more")
+                first = str(error).splitlines()[0]
+                if attempt == LOAD_TRIES:
+                    raise OdssError(f"oDSS does not load: {first}") from error
+                say(f"oDSS did not load ({first}); try {attempt + 1} of {LOAD_TRIES}")
                 time.sleep(3)
 
     def sensors_are_ours(self, state: dict) -> None:
         if state["trifile"] != TRI.name:
             raise OdssError(f"the active TRI is {state['trifile']}, not {TRI.name}")
         if state["sensors"] != self.names:
-            raise OdssError("the display's sensors are not this TRI's")
+            raise OdssError("the display's sensors are not this TRI's: "
+                            + sensor_difference(state["sensors"], self.names))
 
     def upload(self) -> None:
         say(f"uploading {TRI.name}")
-        self.odss.upload(TRI)
-        say("uploaded; the display restarts -- do not switch it off")
-        self.wifi.wait_gone()
+        how = self.odss.upload(TRI, gone=lambda: not self.wifi.on_display())
+        if how == "complete":
+            say("uploaded; the display restarts -- do not switch it off")
+            self.wifi.wait_gone()
+        else:
+            say("the display restarted before answering; whether the file took "
+                "is read back next -- do not switch it off")
+
+    def upload_new(self) -> dict:
+        """Upload, and read back that the display's sensors are now this TRI's;
+        once more if they are not."""
+        for attempt in (1, 2):
+            self.upload()
+            state = self.load()
+            if state["trifile"] == TRI.name and state["sensors"] == self.names:
+                say("read back from the display: the sensors are this TRI's")
+                return state
+            say(f"try {attempt} of 2: the display's sensors are not this TRI's: "
+                + sensor_difference(state["sensors"], self.names)
+                + f" (active TRI {state['trifile']!r})")
+        raise OdssError("the display does not take the TRI")
 
     def set_pages(self, state: dict) -> None:
         """Set, export and read back. No restart may come before the upload.
@@ -382,12 +447,10 @@ class Run:
             state = self.load()
             say(f"settings saved to {self.odss.backup()}")
             if name in ("tri", "all"):
-                self.upload()
-            if name == "all":
-                state = self.load()
+                state = self.upload_new()
             if name in ("pages", "all"):
                 self.set_pages(state)
-                self.upload()
+                self.upload_new()
         ok = self.check(pages=name != "tri")
         if name != "check":
             say("now look at page 1: CLT and OilTemp live, EcuVolt near the battery's voltage; "

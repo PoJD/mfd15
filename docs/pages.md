@@ -2,11 +2,10 @@
 
 The owner's eight pages for `tri/S-AQY.TRI` (display firmware 4.112; eight
 pages of at most six sensors is all it has). The first table is firmware
-3.0's; **firmware 4.0's, on the display since 20/12/2026, is below it**, and
-then **firmware 5.0's, one tile on from it and not on the display yet**.
-`tri/pages.json` holds 5.0's for `tools/odss.py` (`docs/odss-script.md`), as
-`tri/S-AQY.TRI` is 5.0's; the pages the display carries are
-`git show 55d3637:tri/pages.json`.
+3.0's; firmware 4.0's is below it (`git show 55d3637:tri/pages.json`), and
+then **firmware 5.0's, one tile on from it and on the display since
+21/12/2026**. `tri/pages.json` holds 5.0's for `tools/odss.py`
+(`docs/odss-script.md`), as `tri/S-AQY.TRI` is 5.0's.
 
 Tiles are given left to right, top to bottom. **Max** names the tiles that
 show their maximum in the corner.
