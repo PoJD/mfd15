@@ -55,8 +55,8 @@ class TestRealFiles(unittest.TestCase):
             want[n] = ("0604", i, 1, 1, 0, "0000")
         for n, bit in (("IdleNow", 0), ("Counting", 3), ("MisfValid", 4)):
             want[n] = ("0604", 7, 1, 1, bit, "%04X" % (1 << bit))
-        # firmware 5.1: Band1 (bit 2, 0x604's copied) and Trim (bit 3) as one
-        want["Learn"] = ("0607", 7, 1, 1, 2, "000C")
+        # firmware 5.1: the tens band 1 learnt, the units the ECU's trim
+        want["Learn"] = ("0604", 6, 1, 1, 0, "0000")
         for i in range(4):
             want["Rough%d" % (i + 1)] = ("0605", 2 * i, 2, 0, 0, "0000")
             want["Misf%d" % (i + 1)] = ("0606", i, 1, 1, 0, "0000")
@@ -118,7 +118,7 @@ class TestRealFiles(unittest.TestCase):
         self.assertAlmostEqual(shown("Lambda", 0x8000 - 0x10000), -100.0, places=3)
         self.assertAlmostEqual(shown("Lambda", 3277), 10.0, places=2)
         self.assertAlmostEqual(shown("Rough1", 391), 3.91, places=6)
-        for name in ("IdleNow", "Learn", "Counting", "MisfValid", "DrvIdleMin",
+        for name in ("IdleNow", "Counting", "MisfValid", "DrvIdleMin",
                      "DrvWeakCyl", "Rough1", "Lambda"):
             self.assertEqual(float(rows[name][11]), 0.0, name)
 
@@ -135,7 +135,7 @@ class TestRealFiles(unittest.TestCase):
                     and r[5] == "1" and float(r[11]) != 0 and "Adapt" not in r[9]):
                 self.assertLess(float(r[18]), float(r[11]), r[9])
                 seen += 1
-        self.assertEqual(seen, 22)
+        self.assertEqual(seen, 23)
 
     def test_cylconfig_reads_the_four_idle_bytes(self):
         """CylConfig (converter firmware 5.0) against canfuel's frames.md,

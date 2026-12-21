@@ -48,7 +48,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 37 | WeakBy | its roughness over the four's mean | 0x604 b4 | ❌ converter and a `-tel2` ECU image |
 | 38 | Load | the ECU's load, % as VCDS shows it (4.0; the raw A6 before) | 0x604 b5 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 39 | IdleNow | flag: settled idle now | 0x604 b7 mask 01 | ❌ needs converter |
-| 40 | Learn | 1 crank wheel band 1 learnt, 2 the ECU trims its idle bytes, 3 both (Band1 until converter 5.1) | 0x607 b7 mask 0C, shift 2 | ❌ converter 5.1 and a `-tel2` image; 2 a `-tel8` |
+| 40 | Learn | two digits: the tens crank wheel band 1 learnt, the units the ECU trims its idle bytes — 0, 1, 10, 11 (Band1 until converter 5.1) | 0x604 b6 | ❌ converter 5.1 and a `-tel2` image; the units a `-tel8` |
 | 41 | Counting | flag: misfire detection on | 0x604 b7 mask 08 | ❌ converter and a `-tel2` ECU image |
 | 42 | MisfValid | flag: both, a counting second | 0x604 b7 mask 10 | ❌ converter and a `-tel2` ECU image |
 | 43 | Rough1 | cylinder 1's roughness (VCDS 202) | 0x605 b0-1 | ❌ converter and a `-tel2` ECU image |
@@ -449,8 +449,8 @@ the short version:
   with a `-tel3` image: the cap it divides by is on the second frame; the
   raw `A6` before). Flags: IdleNow,
   Counting (misfire detection on), MisfValid (both: MisfIdle and Misf1–4
-  are being read); 0x604's Band1 bit (the crank wheel learnt) is read by
-  **Learn** since converter 5.1, from 0x607 (*CylConfig*, below).
+  are being read); 0x604's Band1 bit (the crank wheel learnt) is read as
+  **Learn**'s tens since converter 5.1, from 0x604 b6 (*CylConfig*, below).
 - **0x605, Rough1–Rough4**: each cylinder's roughness, the last second's
   mean, in the order 1–4 — **higher is rougher**; read at any speed.
 - **0x606**: **Misf1–Misf4**, by cylinder over the last 60 idling seconds;
@@ -560,10 +560,11 @@ cylinders 1, 2, 3, 4 from the left, each its step from set B** (128 / 128
   anything it can read, so the display never colours it; no Pop, no
   Blink. On a page, **Max and Highlight warnings off** for it (`README.md`,
   *Max and Highlight warnings*).
-- **Whether the ECU trims is Learn's 2** (converter 5.1; 0x607 b7 bits
-  2–3): 1 the crank wheel's band 1 learnt (0x604's Band1, copied), 2 the
-  trim running — the ECU's own four on an image that trims — 3 both, 0
-  neither. With the trim off (a SET, a SAVE, a FIX) the four may still read
+- **Whether the ECU trims is Learn's units** (converter 5.1; 0x604 b6,
+  one number read as two digits): the tens the crank wheel's band 1
+  learnt, the units the trim running — the ECU's own four on an image that
+  trims: **0 neither, 1 the trim alone, 10 band 1 alone, 11 both**, −1 not
+  known (no 0x6B0). × 1, − 1, Min −2, Max 12. With the trim off (a SET, a SAVE, a FIX) the four may still read
   5555. The brake's gesture switches it (canfuel's `frames.md`, *0x6B8 …
   the ECU's trim switched by the brake*).
 - **Not yet seen on the display in 5.1's form.** The rows are validated
