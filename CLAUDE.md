@@ -42,6 +42,12 @@ tile, where CylWeak was (the owner, 20/12/2026 night; `docs/pages.md`,
 *With converter firmware 5.0*). 4.0's are `git show 55d3637:tri/S-AQY.TRI`
 and `git show 55d3637:tri/pages.json`.
 
+**Firmware 5.1's file** (written 21/12/2026, **not uploaded**): CylConfig
+read as each cylinder's step from set B (5555 is B; Max 10000, over 9999),
+and **Learn in Band1's row 40** — 0x607 b7, mask `0C`, shift 2: 1 band 1
+learnt, 2 the ECU's idle trim running, 3 both; page 4's sixth tile
+(`docs/sensors.md`, *CylConfig*). It goes up with the converter's 5.1.
+
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
   2/12/2026) show correct values against the converter.
@@ -182,7 +188,7 @@ DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
 Pedal, Torque, Flow, VddConv, Air, TripDist, CanRxErr,
 CanTxErr, RxLost, Plate, DrvIdleMin, Unhealthy, Spark, IAT,
 Fault, GearCalc, EcuVolt, CylConfig, IdleHealth, IdleSec, MisfIdle,
-CylWeak, WeakBy, Load, IdleNow, Band1, Counting, MisfValid,
+CylWeak, WeakBy, Load, IdleNow, Learn, Counting, MisfValid,
 Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
 Misf4, DrvHealth, DrvMisf, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
 DrvRetard, DrvRetCyl, Knocks, Lambda, Front, Rear, Adapt1

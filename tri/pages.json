@@ -9,7 +9,7 @@
     {"view": "six", "tiles": ["Rough1", "Rough2", "Rough3", "Rough4", "IdleHealth", "CylConfig"],
      "max": ["Rough1", "Rough2", "Rough3", "Rough4", "IdleHealth"],
      "highlight": ["IdleHealth"]},
-    {"view": "six", "tiles": ["Misf1", "Misf2", "Misf3", "Misf4", "MisfIdle", "Band1"],
+    {"view": "six", "tiles": ["Misf1", "Misf2", "Misf3", "Misf4", "MisfIdle", "Learn"],
      "max": ["Misf1", "Misf2", "Misf3", "Misf4", "MisfIdle"],
      "highlight": []},
     {"view": "six", "tiles": ["PullRetard", "DrvRetard", "PullCyl", "DrvRetCyl", "Knocks", "Load"],

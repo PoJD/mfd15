@@ -69,7 +69,7 @@ is **a figure under the row's possible range** — −1 on most rows — never
 zero (`docs/sensors.md`):
 
 - 0x604, the idle: IdleHealth, IdleSec, MisfIdle, CylWeak, WeakBy, Load,
-  IdleNow, Band1, Counting, MisfValid
+  IdleNow, Learn, Counting, MisfValid
 - 0x605, each cylinder's roughness (VCDS 202): Rough1–Rough4
 - 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute of idle)
 - 0x607, the knock control: PullRetard, PullCyl, DrvRetard, DrvRetCyl,

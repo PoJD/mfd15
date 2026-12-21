@@ -15,7 +15,7 @@ show their maximum in the corner.
 | 1 | CLT, OilTemp, DisplayVolt, VddConv, RxLost, Unhealthy | all | the car's and the converter's state |
 | 2 | FuelNow, FuelAvg, Flow, FuelTank, Range, TripDist | all | fuel |
 | 3 | Rough1, Rough2, Rough3, Rough4, IdleHealth, CylWeak | all but CylWeak | the idle now: how rough each cylinder runs |
-| 4 | Misf1, Misf2, Misf3, Misf4, MisfIdle, Band1 | all but Band1 | the idle now: each cylinder's misfires in the last 60 s of it |
+| 4 | Misf1, Misf2, Misf3, Misf4, MisfIdle, Learn | all but Learn | the idle now: each cylinder's misfires in the last 60 s of it |
 | 5 | PullRetard, DrvRetard, PullCyl, DrvRetCyl, Knocks, Load | PullRetard, DrvRetard, PullCyl | the knock control |
 | 6 | Front, Rear, Lambda, Altitude, Adapt1, Adapt2 | Front, Rear | the mixture |
 | 7 | DrvHealth, DrvMisf, DrvIdleMin, DrvRetard, DrvWeakCyl, DrvWeakBy | none | this drive's summary |
@@ -26,9 +26,12 @@ show their maximum in the corner.
   at a warm idle of at least a minute and before the ignition goes off: the
   drive's figures start again with the next one, and the previous drive has
   no rows. Page 5 as well after a full-throttle pull; page 7 if only one.
-- **Page 4 at −1**: with Band1 0 the crank wheel is not learnt yet; with
-  Band1 1 the ECU is not counting misfires at the moment, as with the engine
-  stopped.
+- **Page 4 at −1**: with Learn 0 or 2 the crank wheel is not learnt yet;
+  with Learn 1 or 3 the ECU is not counting misfires at the moment, as with
+  the engine stopped. **Learn** (converter 5.1, in Band1's place): 1 band 1
+  learnt, 2 the ECU's idle trim running (`-tel8`), 3 both, 0 neither — the
+  brake's gesture turns the 2 on and off (canfuel's `frames.md`, *0x6B8 …
+  the ECU's trim switched by the brake*).
 - **Six tiles rather than four for figures with two decimals**: the four-tile
   page's larger digits run into the neighbouring tile (`-4.69`).
 - After changing a page, upload the TRI file again if RPM or other rows go

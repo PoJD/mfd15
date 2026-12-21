@@ -53,8 +53,10 @@ class TestRealFiles(unittest.TestCase):
         for i, n in enumerate(("IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
                                "WeakBy", "Load")):
             want[n] = ("0604", i, 1, 1, 0, "0000")
-        for n, bit in (("IdleNow", 0), ("Band1", 2), ("Counting", 3), ("MisfValid", 4)):
+        for n, bit in (("IdleNow", 0), ("Counting", 3), ("MisfValid", 4)):
             want[n] = ("0604", 7, 1, 1, bit, "%04X" % (1 << bit))
+        # firmware 5.1: Band1 (bit 2, 0x604's copied) and Trim (bit 3) as one
+        want["Learn"] = ("0607", 7, 1, 1, 2, "000C")
         for i in range(4):
             want["Rough%d" % (i + 1)] = ("0605", 2 * i, 2, 0, 0, "0000")
             want["Misf%d" % (i + 1)] = ("0606", i, 1, 1, 0, "0000")
@@ -116,7 +118,7 @@ class TestRealFiles(unittest.TestCase):
         self.assertAlmostEqual(shown("Lambda", 0x8000 - 0x10000), -100.0, places=3)
         self.assertAlmostEqual(shown("Lambda", 3277), 10.0, places=2)
         self.assertAlmostEqual(shown("Rough1", 391), 3.91, places=6)
-        for name in ("IdleNow", "Band1", "Counting", "MisfValid", "DrvIdleMin",
+        for name in ("IdleNow", "Learn", "Counting", "MisfValid", "DrvIdleMin",
                      "DrvWeakCyl", "Rough1", "Lambda"):
             self.assertEqual(float(rows[name][11]), 0.0, name)
 
@@ -154,15 +156,15 @@ class TestRealFiles(unittest.TestCase):
         def shown(b5, b6):
             return ((b5 << 8) | b6) * float(r[10]) + float(r[11])
 
-        for (b5, b6), number in (((0x08, 0x6B), 2154), ((0x04, 0xE7), 1254),
-                                 ((0x08, 0x41), 2112), ((0x04, 0x8D), 1164),
-                                 ((0x04, 0xD3), 1234), ((0x04, 0xD0), 1231),
-                                 ((0x06, 0x00), 1535), ((0x04, 0x58), 1111),
-                                 ((0x1E, 0x62), 7777), ((0x00, 0x00), -1)):
+        # firmware 5.1: a digit a cylinder, its step from set B, 5555 B
+        for (b5, b6), number in (((0x15, 0xB4), 5555), ((0x1D, 0x70), 7535),
+                                 ((0x19, 0x2D), 6444), ((0x06, 0x00), 1535),
+                                 ((0x04, 0x58), 1111), ((0x26, 0xFC), 9979),
+                                 ((0x27, 0x10), 9999), ((0x00, 0x00), -1)):
             self.assertEqual(shown(b5, b6), number)
         self.assertEqual(r[8], "0")                             # no decimals
         self.assertLess(float(r[18]), -1.0)                     # Min under "not known"
-        self.assertGreater(float(r[19]), 7777.0)                # Max over the largest
+        self.assertGreater(float(r[19]), 9999.0)                # Max over the largest
         self.assertEqual((r[23], r[24], r[25]), ("0", "0", "0"))    # no Pop, no Blink
         # 0x603 keeps four rows; its Uptime is still sent, for a capture
         self.assertEqual(sorted(n for n, c in rows.items() if c[1] == "0603"),

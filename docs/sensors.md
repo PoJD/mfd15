@@ -48,7 +48,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 37 | WeakBy | its roughness over the four's mean | 0x604 b4 | ❌ converter and a `-tel2` ECU image |
 | 38 | Load | the ECU's load, % as VCDS shows it (4.0; the raw A6 before) | 0x604 b5 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 39 | IdleNow | flag: settled idle now | 0x604 b7 mask 01 | ❌ needs converter |
-| 40 | Band1 | flag: crank wheel band 1 learnt | 0x604 b7 mask 04 | ❌ converter and a `-tel2` ECU image |
+| 40 | Learn | 1 crank wheel band 1 learnt, 2 the ECU trims its idle bytes, 3 both (Band1 until converter 5.1) | 0x607 b7 mask 0C, shift 2 | ❌ converter 5.1 and a `-tel2` image; 2 a `-tel8` |
 | 41 | Counting | flag: misfire detection on | 0x604 b7 mask 08 | ❌ converter and a `-tel2` ECU image |
 | 42 | MisfValid | flag: both, a counting second | 0x604 b7 mask 10 | ❌ converter and a `-tel2` ECU image |
 | 43 | Rough1 | cylinder 1's roughness (VCDS 202) | 0x605 b0-1 | ❌ converter and a `-tel2` ECU image |
@@ -448,8 +448,9 @@ the short version:
   in the units of Rough; **Load**, the ECU's load in VCDS's per cent (from the converter's 4.0,
   with a `-tel3` image: the cap it divides by is on the second frame; the
   raw `A6` before). Flags: IdleNow,
-  Band1 (the crank wheel learnt), Counting (misfire detection on),
-  MisfValid (both: MisfIdle and Misf1–4 are being read).
+  Counting (misfire detection on), MisfValid (both: MisfIdle and Misf1–4
+  are being read); 0x604's Band1 bit (the crank wheel learnt) is read by
+  **Learn** since converter 5.1, from 0x607 (*CylConfig*, below).
 - **0x605, Rough1–Rough4**: each cylinder's roughness, the last second's
   mean, in the order 1–4 — **higher is rougher**; read at any speed.
 - **0x606**: **Misf1–Misf4**, by cylinder over the last 60 idling seconds;
@@ -531,40 +532,43 @@ An ECU image whose recipe ends in `-tel6` gives each cylinder its own
 low-speed fuel factor byte and says which four it uses in a status frame,
 **0x6B2**, every 160 ms, before the start and with the engine running
 (aqyecu's `ecu/README.md`, *The idle's four bytes saved*). Converter
-firmware 5.0 turns the four bytes into **one number of four digits,
-cylinders 1, 2, 3, 4 from the left**, and sends it in 0x607 b5-6 (canfuel's
+firmware 5.1 turns the four bytes into **one number of four digits,
+cylinders 1, 2, 3, 4 from the left, each its step from set B** (128 / 128
+/ 138 / 134), and sends it in 0x607 b5-6 (canfuel's
 `docs/firmware/frames.md`, *CylConfig*).
 
-| A cylinder's byte | 128 | 130 | 132 | 134 | 136 | 138 | 140 |
-|---|---|---|---|---|---|---|---|
-| its digit | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+| A cylinder's byte against B's | −4 | −3 | −2 | −1 | B | +1 | +2 | +3 | +4 |
+|---|---|---|---|---|---|---|---|---|---|
+| its digit | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
 
-- **Read in the car on 21/12/2026: 1164**, that is 128 / 128 / 138 / 134,
-  with converter 5.0 and a `-tel6` image — the first reading on the
-  display, and the right one: **variant B** of the idle fuel bytes, tried
-  in an earlier aqyecu session and left in (the owner, 21/12/2026).
-- **2154 is the image's own four** (130 / 128 / 136 / 134 for cylinders 1
-  to 4); 1254 is 128 / 130 / 136 / 134; 1111 is every byte neutral, 7777
-  the largest the number can show.
+- **5555 is set B**, the four the ECU image `-tel8` (release 4) bakes in as
+  its own; its trim moves a byte a step at a time, never further than four
+  from B, so every four it reaches has a number. 7535 is release 2's own
+  (130 / 128 / 136 / 134); 1111 and 9999 the edges.
+- **Converter 5.0's number was another**: 128 was 1 … 140 was 7, even
+  bytes alone. **Read in the car on 21/12/2026: 1164**, set B, with
+  converter 5.0 and a `-tel6` image — the same four that read 5555 from
+  5.1 on.
 - **−1 is "not known"**: no converter 5.0, no `-tel6` image, the ignition
   just on (the converter waits for two statuses that agree, a third of a
-  second), the status gone for half a second — **or a byte without a
-  digit**, an odd one or one outside 128–140, which the ECU accepts (124
-  to 140) and the number cannot show. It is never rounded: aqyecu's
-  `tools/ecufuel.py` reads the four bytes themselves.
+  second), the status gone for half a second — **or a byte more than four
+  from B's**, which the ECU accepts (124 to 140) and the number cannot
+  show. It is never rounded: aqyecu's `tools/ecufuel.py` reads the four
+  bytes themselves.
 - **It is a label, not a measurement.** The row: a big-endian word, × 1,
-  − 1, no decimals; Min −2, under "not known", and Max 7778, over
+  − 1, no decimals; Min −2, under "not known", and Max 10000, over
   anything it can read, so the display never colours it; no Pop, no
   Blink. On a page, **Max and Highlight warnings off** for it (`README.md`,
   *Max and Highlight warnings*).
-- **It does not say whose the four are** — the image's, a request's for
-  this key cycle, or saved for every start — nor the image's release: the
-  status carries both and a capture reads them (`ecufuel.py`, listening).
-  A saved four that equals the image's own reads the same number.
-- **Not yet seen on the display.** The row is validated offline
-  (`tools/test_validate_tri.py`, the contract's table); what the display
-  draws for the label and for 1111, 1254, 2154, 7777 and −1 on a six-tile
-  page is to be looked at once the file is uploaded.
+- **Whether the ECU trims is Learn's 2** (converter 5.1; 0x607 b7 bits
+  2–3): 1 the crank wheel's band 1 learnt (0x604's Band1, copied), 2 the
+  trim running — the ECU's own four on an image that trims — 3 both, 0
+  neither. With the trim off (a SET, a SAVE, a FIX) the four may still read
+  5555. The brake's gesture switches it (canfuel's `frames.md`, *0x6B8 …
+  the ECU's trim switched by the brake*).
+- **Not yet seen on the display in 5.1's form.** The rows are validated
+  offline (`tools/test_validate_tri.py`); what the display draws for 9999
+  on a six-tile page is to be looked at once the file is uploaded.
 - **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
   converter still sends it.
 
