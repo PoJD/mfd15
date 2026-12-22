@@ -126,6 +126,11 @@ rather than in its input. (FuelCntRaw showed it on the display until
 scripts, comments, commit messages and file names. Conversation with the
 maintainer may be in Czech; nothing written to disk ever is.
 
+**Cylinders are named and listed 1, 2, 3, 4** (*the maintainer*,
+22/12/2026) — in every message to him, every analysis, table and figure
+and in what a tool prints. **The firing order, 1-3-4-2, does not change and
+is written only where it is the subject**, and then it is said. The display's own rows and CylConfig's digits already stand so.
+
 Sensor names inside the TRI file are the exception: they are fixed identifiers
 the display renders, not prose, and must not be renamed.
 
