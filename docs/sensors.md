@@ -567,9 +567,10 @@ cylinders 1, 2, 3, 4 from the left, each its step from set B** (128 / 128
   known (no 0x6B0). × 1, − 1, Min −2, Max 12. With the trim off (a SET, a SAVE, a FIX) the four may still read
   5555. The brake's gesture switches it (canfuel's `frames.md`, *0x6B8 …
   the ECU's trim switched by the brake*).
-- **Not yet seen on the display in 6.0's form.** The rows are validated
-  offline (`tools/test_validate_tri.py`); what the display draws for 9999
-  on a six-tile page is to be looked at once the file is uploaded.
+- **Read in the car in 6.0's form on 22/12/2026** (the owner): CylConfig
+  5555, Learn 11; the brake's gesture took Learn to 10 and, made again,
+  back to 11. What the display draws for 9999 on a six-tile page is not
+  seen yet.
 - **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
   converter still sends it.
 

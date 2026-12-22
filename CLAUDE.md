@@ -43,8 +43,9 @@ tile, where CylWeak was (the owner, 20/12/2026 night; `docs/pages.md`,
 and `git show 55d3637:tri/pages.json`.
 
 **Firmware 6.0's file** (written 21/12/2026, uploaded 22/12/2026 and read
-back: 63 sensors, the pages as in `tri/pages.json`; **CylConfig and Learn
-not yet read in the car**): CylConfig
+back: 63 sensors, the pages as in `tri/pages.json`; **read in
+the car the same day: CylConfig 5555, Learn 11**, to 10 and back by the
+brake's gesture): CylConfig
 read as each cylinder's step from set B (5555 is B; Max 10000, over 9999),
 and **Learn in Band1's row 40** — 0x604 b6, × 1, − 1, two digits: the
 tens band 1 learnt, the units the ECU's idle trim running (0, 1, 10, 11);
