@@ -26,8 +26,8 @@ rows read the car or the display; the other fifty-five then read zero or
 
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
-display carries the file of firmware 5.0**, uploaded on 21/12/2026 with its
-pages and gears by `tools/odss.py`, the day the converter's 5.0 went into
+display carries the file of firmware 6.0**, uploaded on 22/12/2026 with its
+pages and gears by `tools/odss.py`, the day the converter's 6.0 went into
 the car — canfuel's `docs/firmware/changelog.md`,
 *Versions*, says which firmware is in the car. The rows of 0x60B (Air, Plate,
 Spark, IAT, Fault, EcuVolt) and GearCalc are not yet checked against a
@@ -42,12 +42,14 @@ tile, where CylWeak was (the owner, 20/12/2026 night; `docs/pages.md`,
 *With converter firmware 5.0*). 4.0's are `git show 55d3637:tri/S-AQY.TRI`
 and `git show 55d3637:tri/pages.json`.
 
-**Firmware 6.0's file** (written 21/12/2026, **not uploaded**): CylConfig
+**Firmware 6.0's file** (written 21/12/2026, uploaded 22/12/2026 and read
+back: 63 sensors, the pages as in `tri/pages.json`; **CylConfig and Learn
+not yet read in the car**): CylConfig
 read as each cylinder's step from set B (5555 is B; Max 10000, over 9999),
 and **Learn in Band1's row 40** — 0x604 b6, × 1, − 1, two digits: the
 tens band 1 learnt, the units the ECU's idle trim running (0, 1, 10, 11);
 page 4's sixth tile
-(`docs/sensors.md`, *CylConfig*). It goes up with the converter's 6.0.
+(`docs/sensors.md`, *CylConfig*).
 
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
@@ -87,8 +89,8 @@ reference files, all tests green.
 
 ### No work is outstanding here
 
-The TRI file is done for firmware 5.0 and on the display, 63 rows
-(21/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+The TRI file is done for firmware 6.0 and on the display, 63 rows
+(22/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).
