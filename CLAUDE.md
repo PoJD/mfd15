@@ -26,8 +26,8 @@ rows read the car or the display; the other fifty-five then read zero or
 
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
-display carries the file of firmware 6.0**, uploaded on 22/12/2026 with its
-pages and gears by `tools/odss.py`, the day the converter's 6.0 went into
+display carries the file of firmware 7.0**, uploaded on 23/12/2026 with its
+pages and gears by `tools/odss.py`, the day the converter's 7.0 went into
 the car — canfuel's `docs/firmware/changelog.md`,
 *Versions*, says which firmware is in the car. The rows of 0x60B (Air, Plate,
 Spark, IAT, Fault, EcuVolt) and GearCalc are not yet checked against a
@@ -52,8 +52,8 @@ tens band 1 learnt, the units the ECU's idle trim running (0, 1, 10, 11);
 page 4's sixth tile
 (`docs/sensors.md`, *CylConfig*).
 
-**Firmware 7.0's file** (written 23/12/2026, **not on the display yet**: it
-goes up with the converter's 7.0): **DrvMisf is a new figure**, 0x609 b3,
+**Firmware 7.0's file** (written and uploaded 23/12/2026, read back: 63
+sensors, the pages as in `tri/pages.json`): **DrvMisf is a new figure**, 0x609 b3,
 the whole drive's misfires, the four cylinders together, in IdleNow's row
 39 and on page 4 where MisfIdle was; **what was DrvMisf until then is
 DrvMisfIdle**, the same misfires a minute of warm idle (0x609 b2) in the
@@ -100,8 +100,8 @@ reference files, all tests green.
 
 ### No work is outstanding here
 
-The TRI file is written for firmware 7.0, 63 rows (23/12/2026), and waits to
-go up with it; the display holds 6.0's (22/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+The TRI file is written for firmware 7.0, 63 rows (23/12/2026), and the
+display holds it since the same day; `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).

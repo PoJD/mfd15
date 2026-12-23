@@ -4,7 +4,7 @@ The owner's eight pages for `tri/S-AQY.TRI` (display firmware 4.112; eight
 pages of at most six sensors is all it has). The first table is firmware
 3.0's; firmware 4.0's is below it (`git show 55d3637:tri/pages.json`), and
 then firmware 5.0's, one tile on from it and on the display since
-21/12/2026, and **7.0's, at the end, not on the display yet**.
+21/12/2026, and **7.0's, at the end, on the display since 23/12/2026**.
 `tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`), as
 `tri/S-AQY.TRI` is 7.0's. In the tables before 7.0's **DrvMisf is what
 7.0 calls DrvMisfIdle**.
@@ -95,11 +95,11 @@ one tile changed, and `tri/pages.json` holds them. They go up with 5.0's TRI
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.
 
-## With converter firmware 7.0 — DrvMisf on page 4 (not on the display yet)
+## With converter firmware 7.0 — DrvMisf on page 4 (on the display since 23/12/2026)
 
 **The owner's pages for firmware 7.0's file** (23/12/2026), in
-`tri/pages.json`: two tiles changed. They go up with 7.0's TRI
-(`python tools/odss.py all`), together with the converter's 7.0.
+`tri/pages.json`: two tiles changed. They went up with 7.0's TRI
+(`python tools/odss.py all`) the day the converter's 7.0 went into the car.
 
 | Page | Tiles | Max | What it is for |
 |---|---|---|---|

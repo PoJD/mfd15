@@ -113,8 +113,8 @@ TxRefused (31).
 **CylConfig** for Uptime (32), which needed JP1. The converter still sends
 the uptime in 0x603 b6-7, for a capture (*CylConfig*, below).
 
-**Converter firmware 7.0's file** (written 23/12/2026, not on the display
-yet; 6.0's is `git show c1ea5fc:tri/S-AQY.TRI`) gives up one more row no
+**Converter firmware 7.0's file** (written 23/12/2026, on the display since
+the same day; 6.0's is `git show c1ea5fc:tri/S-AQY.TRI`) gives up one more row no
 page showed: **DrvMisf** for IdleNow (39), and the row that had that name is
 **DrvMisfIdle** (52), its place and its figure unchanged.
 
