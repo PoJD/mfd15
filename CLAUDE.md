@@ -52,6 +52,16 @@ tens band 1 learnt, the units the ECU's idle trim running (0, 1, 10, 11);
 page 4's sixth tile
 (`docs/sensors.md`, *CylConfig*).
 
+**Firmware 7.0's file** (written 23/12/2026, **not on the display yet**: it
+goes up with the converter's 7.0): **DrvMisf is a new figure**, 0x609 b3,
+the whole drive's misfires, the four cylinders together, in IdleNow's row
+39 and on page 4 where MisfIdle was; **what was DrvMisf until then is
+DrvMisfIdle**, the same misfires a minute of warm idle (0x609 b2) in the
+same row and place on page 7. **One name, two meanings across versions**:
+a DrvMisf photographed before 7.0 is today's DrvMisfIdle
+(`docs/sensors.md`, *DrvMisf and DrvMisfIdle*). 6.0's files are
+`git show c1ea5fc:tri/S-AQY.TRI` and `git show c1ea5fc:tri/pages.json`.
+
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
   2/12/2026) show correct values against the converter.
@@ -90,8 +100,8 @@ reference files, all tests green.
 
 ### No work is outstanding here
 
-The TRI file is done for firmware 6.0 and on the display, 63 rows
-(22/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+The TRI file is written for firmware 7.0, 63 rows (23/12/2026), and waits to
+go up with it; the display holds 6.0's (22/12/2026); `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).
@@ -197,9 +207,9 @@ DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
 Pedal, Torque, Flow, VddConv, Air, TripDist, CanRxErr,
 CanTxErr, RxLost, Plate, DrvIdleMin, Unhealthy, Spark, IAT,
 Fault, GearCalc, EcuVolt, CylConfig, IdleHealth, IdleSec, MisfIdle,
-CylWeak, WeakBy, Load, IdleNow, Learn, Counting, MisfValid,
+CylWeak, WeakBy, Load, DrvMisf, Learn, Counting, MisfValid,
 Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
-Misf4, DrvHealth, DrvMisf, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
+Misf4, DrvHealth, DrvMisfIdle, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
 DrvRetard, DrvRetCyl, Knocks, Lambda, Front, Rear, Adapt1
 ```
 
@@ -210,7 +220,7 @@ the sources, at the owner's word: the pages are redrawn after its upload.
 **63 rows is the limit**: a file of 81 loads, but the page editor's list of
 sensors ended at the 63rd (the owner, 19/12/2026), so a new row replaces one
 given up, in its place (`docs/sensors.md`, *Overview*); firmware 4.0 did so
-with seven, 5.0 with one (CylConfig for Uptime). The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
+with seven, 5.0 with one (CylConfig for Uptime), 7.0 with one (DrvMisf for IdleNow). The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
 verbatim wherever they sit, DisplayVolt but for its calibration. `tools/validate_tri.py`'s `AQY_ORDER`
 holds the order.
 

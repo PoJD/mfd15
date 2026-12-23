@@ -3,9 +3,11 @@
 The owner's eight pages for `tri/S-AQY.TRI` (display firmware 4.112; eight
 pages of at most six sensors is all it has). The first table is firmware
 3.0's; firmware 4.0's is below it (`git show 55d3637:tri/pages.json`), and
-then **firmware 5.0's, one tile on from it and on the display since
-21/12/2026**. `tri/pages.json` holds 5.0's for `tools/odss.py`
-(`docs/odss-script.md`), as `tri/S-AQY.TRI` is 5.0's.
+then firmware 5.0's, one tile on from it and on the display since
+21/12/2026, and **7.0's, at the end, not on the display yet**.
+`tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`), as
+`tri/S-AQY.TRI` is 7.0's. In the tables before 7.0's **DrvMisf is what
+7.0 calls DrvMisfIdle**.
 
 Tiles are given left to right, top to bottom. **Max** names the tiles that
 show their maximum in the corner.
@@ -92,3 +94,20 @@ one tile changed, and `tri/pages.json` holds them. They go up with 5.0's TRI
   (`git show 177b511:tri/pages-cylconfig.json`).
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.
+
+## With converter firmware 7.0 — DrvMisf on page 4 (not on the display yet)
+
+**The owner's pages for firmware 7.0's file** (23/12/2026), in
+`tri/pages.json`: two tiles changed. They go up with 7.0's TRI
+(`python tools/odss.py all`), together with the converter's 7.0.
+
+| Page | Tiles | Max | What it is for |
+|---|---|---|---|
+| 4 | Misf1, Misf2, Misf3, Misf4, **DrvMisf**, Learn | Misf1 to Misf4 | the misfires: each cylinder's in the last 60 s of idle, and every one of the whole drive |
+| 7 | DrvHealth, **DrvMisfIdle**, DrvIdleMin, DrvWeakCyl, DrvWeakBy, Fault | none | this drive's summary, as before: DrvMisfIdle is the old DrvMisf under its new name |
+
+- **DrvMisf took MisfIdle's place**: MisfIdle is Misf1 to Misf4 added up,
+  and they stand beside it. Its row stays in the file, on no page.
+- **DrvWeakBy stays on page 7**: aqyecu's `tools/displaylog.py` compares
+  drives by it, off the photographs of that page.
+- **No Max on DrvMisf**: it only ever rises through a drive.

@@ -69,7 +69,7 @@ is **a figure under the row's possible range** — −1 on most rows — never
 zero (`docs/sensors.md`):
 
 - 0x604, the idle: IdleHealth, IdleSec, MisfIdle, CylWeak, WeakBy, Load,
-  IdleNow, Learn, Counting, MisfValid
+  Learn, Counting, MisfValid
 - 0x605, each cylinder's roughness (VCDS 202): Rough1–Rough4
 - 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute of idle)
 - 0x607, the knock control: PullRetard, PullCyl, DrvRetard, DrvRetCyl,
@@ -77,8 +77,9 @@ zero (`docs/sensors.md`):
   ECU uses, a digit a cylinder, from the status 0x6B2 an image ending in
   `-tel6` sends
 - 0x608, ten a second: Lambda, Front, Rear, Adapt1, Adapt2, Altitude
-- 0x609, this drive's warm idles: DrvIdleMin, DrvHealth, DrvMisf,
-  DrvWeakBy, DrvWeakCyl
+- 0x609, this drive: its warm idles in DrvIdleMin, DrvHealth, DrvMisfIdle,
+  DrvWeakBy, DrvWeakCyl, and DrvMisf (firmware 7.0), every misfire of the
+  whole drive
 - 0x60B (firmware 4.0), the ECU's second frame 0x6B1, which an image ending
   in `-tel3` sends: Air, Plate, Spark, IAT, Fault (a fault's code), EcuVolt (the supply
   voltage the ECU measures)

@@ -47,7 +47,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 36 | CylWeak | the roughest cylinder over them | 0x604 b3 | ❌ converter and a `-tel2` ECU image |
 | 37 | WeakBy | its roughness over the four's mean | 0x604 b4 | ❌ converter and a `-tel2` ECU image |
 | 38 | Load | the ECU's load, % as VCDS shows it (4.0; the raw A6 before) | 0x604 b5 | ❌ converter 4.0 and a `-tel3` ECU image |
-| 39 | IdleNow | flag: settled idle now | 0x604 b7 mask 01 | ❌ needs converter |
+| 39 | DrvMisf | this drive: every misfire, the four cylinders together, idle and load (IdleNow until converter 7.0) | 0x609 b3 | ❌ converter 7.0 and a `-tel2` ECU image |
 | 40 | Learn | two digits: the tens crank wheel band 1 learnt, the units the ECU trims its idle bytes — 0, 1, 10, 11 (Band1 until converter 6.0) | 0x604 b6 | ❌ converter 6.0 and a `-tel2` image; the units a `-tel8` |
 | 41 | Counting | flag: misfire detection on | 0x604 b7 mask 08 | ❌ converter and a `-tel2` ECU image |
 | 42 | MisfValid | flag: both, a counting second | 0x604 b7 mask 10 | ❌ converter and a `-tel2` ECU image |
@@ -60,7 +60,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 49 | Misf3 | cylinder 3's misfires, last 60 s of idle | 0x606 b2 | ❌ converter and a `-tel2` ECU image |
 | 50 | Misf4 | cylinder 4's misfires, last 60 s of idle | 0x606 b3 | ❌ converter and a `-tel2` ECU image |
 | 51 | DrvHealth | its mean IdleHealth | 0x609 b1 | ❌ needs converter |
-| 52 | DrvMisf | its misfires a minute of warm idle | 0x609 b2 | ❌ converter and a `-tel2` ECU image |
+| 52 | DrvMisfIdle | its misfires a minute of warm idle (named DrvMisf until converter 7.0) | 0x609 b2 | ❌ converter and a `-tel2` ECU image |
 | 53 | DrvWeakCyl | its roughest cylinder | 0x609 b7 mask 1C | ❌ converter and a `-tel2` ECU image |
 | 54 | DrvWeakBy | its roughest cylinder's excess | 0x609 b4 | ❌ converter and a `-tel2` ECU image |
 | 55 | PullRetard | knock control's largest retard, last pull, °CA | 0x607 b0 | ❌ converter and a `-tel2` ECU image |
@@ -94,8 +94,8 @@ dropped**, so every other row kept its position and the pages with it:
 Adapt2 for TankL, Altitude for FuelCntRaw, DrvIdleMin for Silent (a silent
 build transmits nothing, so it could never read 1), and DrvHealth, DrvMisf,
 DrvWeakCyl and DrvWeakBy for DrvMisf1-4. The converter still sends what has
-no row: 0x606 b4-7, 0x609 b3, b5, b6 (Knocks, Adapt1 and Adapt2 show the
-same at the drive's end) and the whole of 0x60A. `git show f8ef7de:tri/S-AQY.TRI`
+no row: 0x606 b4-7 and 0x604's IdleNow (until 7.0 also 0x609 b3, b5 and b6,
+copies of Knocks, Adapt1 and Adapt2, and until 4.0 the whole of 0x60A). `git show f8ef7de:tri/S-AQY.TRI`
 has their rows; a new one costs an old one.
 
 **Converter firmware 4.0's file** (built 19/12/2026, on the display and in the car since 20/12/2026)
@@ -112,6 +112,12 @@ TxRefused (31).
 `git show 55d3637:tri/S-AQY.TRI`) gives up one more row no page showed:
 **CylConfig** for Uptime (32), which needed JP1. The converter still sends
 the uptime in 0x603 b6-7, for a capture (*CylConfig*, below).
+
+**Converter firmware 7.0's file** (written 23/12/2026, not on the display
+yet; 6.0's is `git show c1ea5fc:tri/S-AQY.TRI`) gives up one more row no
+page showed: **DrvMisf** for IdleNow (39), and the row that had that name is
+**DrvMisfIdle** (52), its place and its figure unchanged.
+
 This file describes the rows that need more than a line; the frames
 themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
@@ -447,7 +453,7 @@ the short version:
   seconds (a second late), and **WeakBy**, by how much over the four's mean,
   in the units of Rough; **Load**, the ECU's load in VCDS's per cent (from the converter's 4.0,
   with a `-tel3` image: the cap it divides by is on the second frame; the
-  raw `A6` before). Flags: IdleNow,
+  raw `A6` before). Flags:
   Counting (misfire detection on), MisfValid (both: MisfIdle and Misf1–4
   are being read); 0x604's Band1 bit (the crank wheel learnt) is read as
   **Learn**'s tens since converter 6.0, from 0x604 b6 (*CylConfig*, below).
@@ -465,12 +471,29 @@ the short version:
   **Front** and **Rear**, the probes, V; **Adapt1** and **Adapt2**, 032.1
   and 032.2, %; **Altitude**, 006.4, 1.0 at the reference.
 - **0x609**, this drive: **IdleMin**, warm idle in minutes; **Health**,
-  its mean IdleHealth; **Misf**, the ECU's misfires a minute of warm idle
-  (not known under a minute of it); **Knocks**; **WeakBy** and
-  **WeakCyl**, the roughest cylinder over its warm idle; **Adapt1**,
-  **Adapt2**, 032 at its end. **0x60A** carried the previous drive in the
+  its mean IdleHealth; **MisfIdle**, the ECU's misfires a minute of warm idle
+  (not known under a minute of it); **Misf** (7.0), the whole drive's
+  count (below); **WeakBy** and
+  **WeakCyl**, the roughest cylinder over its warm idle. **0x60A** carried the previous drive in the
   same layout until firmware 3.0 (no rows after the cut to 63); converter
   firmware 4.0 sends it no more.
+
+### DrvMisf and DrvMisfIdle (converter firmware 7.0)
+
+| Row | Counts | When | Reads |
+|---|---|---|---|
+| **DrvMisfIdle** (52) | the four cylinders together | warm idle alone (oil from 85 °C) | misfires **a minute**, one decimal; the figure drives are compared by |
+| **DrvMisf** (39) | the four cylinders together | **the whole drive**, idle and load, cold and warm | a **count**, from nought at every ignition-on, stopping at 254 |
+| Misf1–Misf4, MisfIdle | each cylinder; the four together | the last 60 s of idle | a count |
+
+- **The name DrvMisf changed its meaning with 7.0** (the owner,
+  23/12/2026): on photographs of the display before it, DrvMisf is what is
+  DrvMisfIdle now. The two are never compared with each other.
+- **Both count only while the ECU does** (Counting, and band 1 learnt,
+  Learn's tens). DrvMisf reads −1 until the drive's first such second, and 0
+  is a drive with no misfire.
+- **DrvMisf grows with the drive's length**: a long drive and a short one
+  are not comparable by it.
 
 What left with 3.0: Misfires, MisfAvg (the estimate from 0x280's dips),
 StartCrank, StartDip, StartClt, StartSeen, HealthLive, Cyl1–Cyl4 (the stroke

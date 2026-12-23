@@ -53,7 +53,7 @@ class TestRealFiles(unittest.TestCase):
         for i, n in enumerate(("IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
                                "WeakBy", "Load")):
             want[n] = ("0604", i, 1, 1, 0, "0000")
-        for n, bit in (("IdleNow", 0), ("Counting", 3), ("MisfValid", 4)):
+        for n, bit in (("Counting", 3), ("MisfValid", 4)):
             want[n] = ("0604", 7, 1, 1, bit, "%04X" % (1 << bit))
         # firmware 6.0: the tens band 1 learnt, the units the ECU's trim
         want["Learn"] = ("0604", 6, 1, 1, 0, "0000")
@@ -66,7 +66,8 @@ class TestRealFiles(unittest.TestCase):
         want["Lambda"] = ("0608", 0, 2, 0, 0, "0000")
         for i, n in enumerate(("Front", "Rear", "Adapt1", "Adapt2", "Altitude")):
             want[n] = ("0608", 2 + i, 1, 1, 0, "0000")
-        for i, n in ((0, "DrvIdleMin"), (1, "DrvHealth"), (2, "DrvMisf"), (4, "DrvWeakBy")):
+        for i, n in ((0, "DrvIdleMin"), (1, "DrvHealth"), (2, "DrvMisfIdle"),
+                     (3, "DrvMisf"), (4, "DrvWeakBy")):
             want[n] = ("0609", i, 1, 1, 0, "0000")
         want["DrvWeakCyl"] = ("0609", 7, 1, 1, 2, "001C")
         for name, (cid, start, length, uns, shift, mask) in want.items():
@@ -93,12 +94,13 @@ class TestRealFiles(unittest.TestCase):
             return raw * float(r[10]) + float(r[11])
 
         ones = ["IdleHealth", "IdleSec", "MisfIdle", "CylWeak", "Load",
-                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth", "CylConfig"] + \
+                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth", "CylConfig",
+                "DrvMisf"] + \
                ["Misf%d" % i for i in range(1, 5)]
         for n in ones:
             self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 0), -1.0, places=6, msg=n)
-        for n in ("DrvMisf",):                              # tenths, ten up
+        for n in ("DrvMisfIdle",):                          # tenths, ten up
             self.assertAlmostEqual(shown(n, 10), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 25), 1.5, places=6, msg=n)
         for n in ("WeakBy", "DrvWeakBy"):                    # 0.02 a step
@@ -118,7 +120,7 @@ class TestRealFiles(unittest.TestCase):
         self.assertAlmostEqual(shown("Lambda", 0x8000 - 0x10000), -100.0, places=3)
         self.assertAlmostEqual(shown("Lambda", 3277), 10.0, places=2)
         self.assertAlmostEqual(shown("Rough1", 391), 3.91, places=6)
-        for name in ("IdleNow", "Counting", "MisfValid", "DrvIdleMin",
+        for name in ("Counting", "MisfValid", "DrvIdleMin",
                      "DrvWeakCyl", "Rough1", "Lambda"):
             self.assertEqual(float(rows[name][11]), 0.0, name)
 
@@ -135,7 +137,7 @@ class TestRealFiles(unittest.TestCase):
                     and r[5] == "1" and float(r[11]) != 0 and "Adapt" not in r[9]):
                 self.assertLess(float(r[18]), float(r[11]), r[9])
                 seen += 1
-        self.assertEqual(seen, 23)
+        self.assertEqual(seen, 24)
 
     def test_cylconfig_reads_the_four_idle_bytes(self):
         """CylConfig (converter firmware 5.0) against canfuel's frames.md,

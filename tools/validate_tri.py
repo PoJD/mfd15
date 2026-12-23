@@ -55,7 +55,8 @@ PLACEHOLDER_NAMES = {"empty", "-", ""}
 # REPLACES one given up, in its place; never insert. Converter firmware 4.0
 # did so with seven, 5.0 with one: CylConfig (0x607 b5-6) for Uptime; 6.0
 # Learn (0x604 b6: the tens band 1 learnt, the units the ECU's trim) for
-# Band1.
+# Band1; 7.0 DrvMisf (0x609 b3, the whole drive's misfires) for IdleNow, the
+# old DrvMisf renamed DrvMisfIdle.
 AQY_ORDER = [
     "RPM", "Speed", "CLT", "OilTemp", "Adapt2", "AccelG",
     "Altitude", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
@@ -63,9 +64,9 @@ AQY_ORDER = [
     "Air", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "Plate",
     "DrvIdleMin", "Unhealthy", "Spark", "IAT", "Fault", "GearCalc",
     "EcuVolt", "CylConfig", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
-    "WeakBy", "Load", "IdleNow", "Learn", "Counting", "MisfValid",
+    "WeakBy", "Load", "DrvMisf", "Learn", "Counting", "MisfValid",
     "Rough1", "Rough2", "Rough3", "Rough4", "Misf1", "Misf2",
-    "Misf3", "Misf4", "DrvHealth", "DrvMisf", "DrvWeakCyl", "DrvWeakBy",
+    "Misf3", "Misf4", "DrvHealth", "DrvMisfIdle", "DrvWeakCyl", "DrvWeakBy",
     "PullRetard", "PullCyl", "DrvRetard", "DrvRetCyl", "Knocks", "Lambda",
     "Front", "Rear", "Adapt1",
 ]
