@@ -67,10 +67,10 @@ ending in `-tel3` are in the car. Pages 2 to 5 do not change.
 - Upload the TRI file, set the pages, then **upload the TRI file once more**
   if RPM or others go missing.
 
-## With converter firmware 5.0 — CylConfig on page 3 (not on the display yet)
+## With converter firmware 5.0 — CylConfig on page 3 (on the display 21/12/2026)
 
 **The owner's pages for firmware 5.0's file** (20/12/2026 night): 4.0's with
-one tile changed, and `tri/pages.json` holds them. They go up with 5.0's TRI
+one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TRI
 (`python tools/odss.py all`), together with the converter's 5.0.
 
 | Page | Tiles | Max | What it is for |
