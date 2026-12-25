@@ -55,7 +55,8 @@ class TestRealFiles(unittest.TestCase):
             want[n] = ("0604", i, 1, 1, 0, "0000")
         for n, bit in (("Counting", 3), ("MisfValid", 4)):
             want[n] = ("0604", 7, 1, 1, bit, "%04X" % (1 << bit))
-        # firmware 6.0: the tens band 1 learnt, the units the ECU's trim
+        # firmware 6.0: the tens band 1 learnt, the units the ECU's trim;
+        # 8.0: three digits (test_learn_reads_three_digits_each_1_or_2)
         want["Learn"] = ("0604", 6, 1, 1, 0, "0000")
         for i in range(4):
             want["Rough%d" % (i + 1)] = ("0605", 2 * i, 2, 0, 0, "0000")
@@ -171,6 +172,33 @@ class TestRealFiles(unittest.TestCase):
         # 0x603 keeps four rows; its Uptime is still sent, for a capture
         self.assertEqual(sorted(n for n, c in rows.items() if c[1] == "0603"),
                          ["CanRxErr", "CanTxErr", "RxLost", "Unhealthy"])
+
+    def test_learn_reads_three_digits_each_1_or_2(self):
+        """Learn (converter firmware 8.0), 0x604 b6 in row 40: one number
+        read as three digits, each 1 or 2 -- the hundreds the crank wheel's
+        band 1 learnt, the tens the ECU's idle trim running, the units the
+        idle's air learnt -- sent one up, 0 "not known" (canfuel's
+        frames.md, 0x604; its test_txframes.c pins 222 as 223 on the
+        wire). To 7.5 it read 0, 1, 10, 11 in the same row."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        cols = [l[:-1].split(";") for l in lines[1:] if l.strip()]
+        rows = {c[9]: c for c in cols}
+        r = rows["Learn"]
+        self.assertEqual(cols.index(r) + 1, 40)                 # sensor 40
+        self.assertEqual((r[1], r[2], r[3], r[4], r[5], r[6], r[7]),
+                         ("0604", "0", "6", "1", "1", "0", "0000"))
+
+        def shown(b6):
+            return b6 * float(r[10]) + float(r[11])
+
+        for b6, number in ((112, 111), (113, 112), (122, 121), (123, 122),
+                           (212, 211), (213, 212), (222, 221), (223, 222),
+                           (0, -1)):
+            self.assertEqual(shown(b6), number)
+        self.assertEqual(r[8], "0")                             # no decimals
+        self.assertLess(float(r[18]), -1.0)                     # Min under "not known"
+        self.assertGreater(float(r[19]), 222.0)                 # Max over the largest
+        self.assertEqual((r[23], r[24], r[25]), ("0", "0", "0"))    # no Pop, no Blink
 
     def test_the_air_frame_rows(self):
         """0x60B (converter firmware 4.0) against canfuel's frames.md: the

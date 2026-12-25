@@ -48,7 +48,7 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 37 | WeakBy | its roughness over the four's mean | 0x604 b4 | ❌ converter and a `-tel2` ECU image |
 | 38 | Load | the ECU's load, % as VCDS shows it (4.0; the raw A6 before) | 0x604 b5 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 39 | DrvMisf | this drive: every misfire, the four cylinders together, idle and load (IdleNow until converter 7.0) | 0x609 b3 | ❌ converter 7.0 and a `-tel2` ECU image |
-| 40 | Learn | two digits: the tens crank wheel band 1 learnt, the units the ECU trims its idle bytes — 0, 1, 10, 11 (Band1 until converter 6.0) | 0x604 b6 | ❌ converter 6.0 and a `-tel2` image; the units a `-tel8` |
+| 40 | Learn | three digits, each 1 or 2 (converter 8.0): the hundreds crank wheel band 1 learnt, the tens the ECU trims its idle bytes, the units the idle's air learnt — 111 to 222 (two digits, 0, 1, 10, 11, from 6.0 to 7.5; Band1 until 6.0) | 0x604 b6 | ❌ converter 8.0 and a `-tel9` image |
 | 41 | Counting | flag: misfire detection on | 0x604 b7 mask 08 | ❌ converter and a `-tel2` ECU image |
 | 42 | MisfValid | flag: both, a counting second | 0x604 b7 mask 10 | ❌ converter and a `-tel2` ECU image |
 | 43 | Rough1 | cylinder 1's roughness (VCDS 202) | 0x605 b0-1 | ❌ converter and a `-tel2` ECU image |
@@ -117,6 +117,12 @@ the uptime in 0x603 b6-7, for a capture (*CylConfig*, below).
 the same day; 6.0's is `git show c1ea5fc:tri/S-AQY.TRI`) gives up one more row no
 page showed: **DrvMisf** for IdleNow (39), and the row that had that name is
 **DrvMisfIdle** (52), its place and its figure unchanged.
+
+**Converter firmware 8.0's file** (written 25/12/2026, **not on the display
+yet**: it goes up with the converter's 8.0; 7.0's is `git show
+c230796:tri/S-AQY.TRI`) gives up no row: **Learn** (40) reads three digits,
+each 1 or 2, where it read two, and its Max is 223 for 12 (*CylConfig*,
+below). The pages are 7.0's.
 
 This file describes the rows that need more than a line; the frames
 themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
@@ -456,7 +462,8 @@ the short version:
   raw `A6` before). Flags:
   Counting (misfire detection on), MisfValid (both: MisfIdle and Misf1–4
   are being read); 0x604's Band1 bit (the crank wheel learnt) is read as
-  **Learn**'s tens since converter 6.0, from 0x604 b6 (*CylConfig*, below).
+  **Learn**'s hundreds since converter 8.0 (its tens from 6.0 to 7.5), from
+  0x604 b6 (*CylConfig*, below).
 - **0x605, Rough1–Rough4**: each cylinder's roughness, the last second's
   mean, in the order 1–4 — **higher is rougher**; read at any speed.
 - **0x606**: **Misf1–Misf4**, by cylinder over the last 60 idling seconds;
@@ -490,7 +497,7 @@ the short version:
   23/12/2026): on photographs of the display before it, DrvMisf is what is
   DrvMisfIdle now. The two are never compared with each other.
 - **Both count only while the ECU does** (Counting, and band 1 learnt,
-  Learn's tens). DrvMisf reads −1 until the drive's first such second, and 0
+  Learn's hundreds at 2). DrvMisf reads −1 until the drive's first such second, and 0
   is a drive with no misfire.
 - **DrvMisf grows with the drive's length**: a long drive and a short one
   are not comparable by it.
@@ -583,17 +590,32 @@ cylinders 1, 2, 3, 4 from the left, each its step from set B** (128 / 128
   anything it can read, so the display never colours it; no Pop, no
   Blink. On a page, **Max and Highlight warnings off** for it (`README.md`,
   *Max and Highlight warnings*).
-- **Whether the ECU trims is Learn's units** (converter 6.0; 0x604 b6,
-  one number read as two digits): the tens the crank wheel's band 1
-  learnt, the units the trim running — the ECU's own four on an image that
-  trims: **0 neither, 1 the trim alone, 10 band 1 alone, 11 both**, −1 not
-  known (no 0x6B0). × 1, − 1, Min −2, Max 12. With the trim off (a SET, a SAVE, a FIX) the four may still read
-  5555. The brake's gesture switches it (canfuel's `frames.md`, *0x6B8 …
-  the ECU's trim switched by the brake*).
+- **Whether the ECU trims is Learn's middle digit** (converter 8.0; 0x604
+  b6, one number read as three digits, **each 1 or 2** — the owner,
+  24/12/2026: "111-222", a nought in front would not show): **the hundreds
+  the crank wheel's band 1, 2 learnt; the tens the trim, 2 running** — the
+  ECU's own four on an image that trims; **the units the idle's air, 2
+  learnt**. **222 all three, 111 none**; 221 is the usual one after a write
+  of the ECU, until its idle regulator has learnt; −1 not known (no 0x6B4).
+  × 1, − 1, Min −2, Max 223, over anything it can read. With the trim off
+  (a SET, a SAVE, a FIX) the four may still read 5555. The brake's gesture
+  switches the middle digit (canfuel's `frames.md`, *0x6B8 … the ECU's trim
+  switched by the brake*).
+- **The units, the idle's air** (canfuel's `frames.md`, *The idle's air
+  learnt*): the ECU's idle regulator (VCDS 055.2) within ±0.20 g/s of
+  nought for 10 s at a warm standing idle with the A/C off is 2; 1 from a
+  write of the ECU — its learnt air is reset by one, and it takes it back a
+  step a warm stop — until then, and again only after a minute far under
+  nought. **It reads 2 before the converter has seen such an idle**: with
+  the engine stopped, cold, on a short drive, with the A/C on. A 1 is
+  always measured; a 2 at the start of a drive may be the default.
+- **From 6.0 to 7.5 Learn was two digits**: the tens band 1, the units the
+  trim — 0 neither, 1 the trim alone, 10 band 1 alone, 11 both; Max 12. A
+  photograph of the display from then reads so.
 - **Read in the car in 6.0's form on 22/12/2026** (the owner): CylConfig
   5555, Learn 11; the brake's gesture took Learn to 10 and, made again,
-  back to 11. What the display draws for 9999 on a six-tile page is not
-  seen yet.
+  back to 11. **8.0's three digits are not read in the car yet.** What the
+  display draws for 9999 on a six-tile page is not seen yet.
 - **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
   converter still sends it.
 

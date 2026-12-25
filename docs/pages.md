@@ -5,9 +5,10 @@ pages of at most six sensors is all it has). The first table is firmware
 3.0's; firmware 4.0's is below it (`git show 55d3637:tri/pages.json`), and
 then firmware 5.0's, one tile on from it and on the display since
 21/12/2026, and **7.0's, at the end, on the display since 23/12/2026**.
-`tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`), as
-`tri/S-AQY.TRI` is 7.0's. In the tables before 7.0's **DrvMisf is what
-7.0 calls DrvMisfIdle**.
+`tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`);
+**`tri/S-AQY.TRI` is 8.0's** (25/12/2026), whose pages are 7.0's: only what
+Learn reads is new (*With converter firmware 8.0*, at the end). In the
+tables before 7.0's **DrvMisf is what 7.0 calls DrvMisfIdle**.
 
 Tiles are given left to right, top to bottom. **Max** names the tiles that
 show their maximum in the corner.
@@ -33,7 +34,9 @@ show their maximum in the corner.
   with the engine stopped. **Learn** (converter 6.0, in Band1's place), two
   digits: the tens band 1 learnt, the units the ECU's idle trim running
   (`-tel8`) — 0, 1, 10, 11; the brake's gesture turns the units on and off (canfuel's `frames.md`, *0x6B8 …
-  the ECU's trim switched by the brake*).
+  the ECU's trim switched by the brake*). **From converter 8.0 Learn is
+  three digits, each 1 or 2** (*With converter firmware 8.0*, at the end):
+  what was 0 or 1 is 11x and 12x, what was 10 or 11 is 21x and 22x.
 - **Six tiles rather than four for figures with two decimals**: the four-tile
   page's larger digits run into the neighbouring tile (`-4.69`).
 - After changing a page, upload the TRI file again if RPM or other rows go
@@ -111,3 +114,23 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
 - **DrvWeakBy stays on page 7**: aqyecu's `tools/displaylog.py` compares
   drives by it, off the photographs of that page.
 - **No Max on DrvMisf**: it only ever rises through a drive.
+
+## With converter firmware 8.0 — Learn's three digits (not on the display yet)
+
+**The pages are 7.0's; `tri/pages.json` is unchanged.** The TRI of 8.0
+(25/12/2026) changes what one tile reads, page 4's sixth:
+
+- **Learn is three digits, each 1 or 2** (the owner, 24/12/2026): the
+  hundreds the crank wheel's band 1 (2 learnt), the tens the ECU's idle
+  trim (2 running; the brake's gesture switches it), the units the idle's
+  air (2 learnt: the ECU's idle regulator at nought at a warm standing
+  idle). **222 is everything learnt and running**; 221 after a write of the
+  ECU until its idle has learnt; with 1xx the misfire tiles beside it stand
+  at −1. −1 is "not known", without the ECU's frames.
+- **It goes up with the converter's 8.0**, the two together, and only the
+  definitions changed: `python tools/odss.py tri`. 8.0 with 7.0's file
+  sends 111 to 222 into a row whose Max is 12, and what the display draws
+  then is not known; this file with a converter before 8.0 reads 0, 1, 10
+  or 11.
+- **Max and Highlight warnings stay off** for the tile, as for CylConfig.
+

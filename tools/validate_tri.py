@@ -56,7 +56,8 @@ PLACEHOLDER_NAMES = {"empty", "-", ""}
 # did so with seven, 5.0 with one: CylConfig (0x607 b5-6) for Uptime; 6.0
 # Learn (0x604 b6: the tens band 1 learnt, the units the ECU's trim) for
 # Band1; 7.0 DrvMisf (0x609 b3, the whole drive's misfires) for IdleNow, the
-# old DrvMisf renamed DrvMisfIdle.
+# old DrvMisf renamed DrvMisfIdle. 8.0 replaces none: Learn reads three
+# digits, each 1 or 2 (band 1, the trim, the idle's air), in the same row.
 AQY_ORDER = [
     "RPM", "Speed", "CLT", "OilTemp", "Adapt2", "AccelG",
     "Altitude", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
