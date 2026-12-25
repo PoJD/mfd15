@@ -57,7 +57,9 @@ PLACEHOLDER_NAMES = {"empty", "-", ""}
 # Learn (0x604 b6: the tens band 1 learnt, the units the ECU's trim) for
 # Band1; 7.0 DrvMisf (0x609 b3, the whole drive's misfires) for IdleNow, the
 # old DrvMisf renamed DrvMisfIdle. 8.0 replaces none: Learn reads three
-# digits, each 1 or 2 (band 1, the trim, the idle's air), in the same row.
+# digits, each 1 or 2 (band 1, the trim, the idle's air), in the same row;
+# nor does 9.0: four digits (band 1, the idle's air, the trim, the last
+# tooth's law), a word, from 0x609 b5-6.
 AQY_ORDER = [
     "RPM", "Speed", "CLT", "OilTemp", "Adapt2", "AccelG",
     "Altitude", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",

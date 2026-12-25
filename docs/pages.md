@@ -6,8 +6,9 @@ pages of at most six sensors is all it has). The first table is firmware
 then firmware 5.0's, one tile on from it and on the display since
 21/12/2026, and **7.0's, at the end, on the display since 23/12/2026**.
 `tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`);
-**`tri/S-AQY.TRI` is 8.0's** (on the display since 25/12/2026), whose pages are 7.0's: only what
-Learn reads is new (*With converter firmware 8.0*, at the end). In the
+**`tri/S-AQY.TRI` is 9.0's** (written 25/12/2026, not uploaded yet; the
+display has 8.0's, since the same day), whose pages are 7.0's: only what
+Learn reads is new (*With converter firmware 9.0*, at the end). In the
 tables before 7.0's **DrvMisf is what 7.0 calls DrvMisfIdle**.
 
 Tiles are given left to right, top to bottom. **Max** names the tiles that
@@ -36,7 +37,8 @@ show their maximum in the corner.
   (`-tel8`) — 0, 1, 10, 11; the brake's gesture turns the units on and off (canfuel's `frames.md`, *0x6B8 …
   the ECU's trim switched by the brake*). **From converter 8.0 Learn is
   three digits, each 1 or 2** (*With converter firmware 8.0*, at the end):
-  what was 0 or 1 is 11x and 12x, what was 10 or 11 is 21x and 22x.
+  what was 0 or 1 is 11x and 12x, what was 10 or 11 is 21x and 22x; **from
+  9.0 four** (*With converter firmware 9.0*).
 - **Six tiles rather than four for figures with two decimals**: the four-tile
   page's larger digits run into the neighbouring tile (`-4.69`).
 - After changing a page, upload the TRI file again if RPM or other rows go
@@ -134,3 +136,24 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   or 11.
 - **Max and Highlight warnings stay off** for the tile, as for CylConfig.
 
+## With converter firmware 9.0 — Learn's four digits (not uploaded yet)
+
+**The pages are 7.0's; `tri/pages.json` is unchanged.** The TRI of 9.0
+(25/12/2026) changes what one tile reads, page 4's sixth:
+
+- **Learn is four digits, each 1 or 2** (the owner, 25/12/2026): the
+  thousands the crank wheel's band 1 (2 learnt), the hundreds the idle's
+  air (2 learnt), the tens the ECU's idle trim (2 running; the brake's
+  gesture switches it), the units the last tooth's law of the idle's spark
+  (2 in force; the parking brake's gesture switches it, canfuel's
+  `frames.md`, *0x6B8 … the parking brake*). **2222 is all four**; 2221 the
+  law switched off; 2122 or 1122 after a write of the ECU until it has
+  learnt; with 1xxx the misfire tiles beside it stand at −1. −1 is "not
+  known", without the ECU's frames.
+- **It goes up with the converter's 9.0**, the two together, and only the
+  definitions change: `python tools/odss.py tri`. **One without the other
+  reads −1** in this tile and nothing else is touched: Learn moved from
+  0x604 b6 to 0x609 b5-6, and each version sends the other's place as 0.
+- **Four digits on a six-tile page**: CylConfig has stood so on page 3 since
+  5.0.
+- **Max and Highlight warnings stay off** for the tile, as for CylConfig.
