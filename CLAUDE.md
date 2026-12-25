@@ -71,8 +71,8 @@ units **the idle's air learnt**, which the converter reads from the ECU's
 row changed: its Max, 223 for 12 (`docs/sensors.md`, *CylConfig*). 7.0's
 file is `git show c230796:tri/S-AQY.TRI`; `tri/pages.json` is unchanged.
 
-**Firmware 9.0's file** (written 25/12/2026, **not uploaded yet**: it goes
-up the day the converter's 9.0 is flashed, `python tools/odss.py tri`):
+**Firmware 9.0's file** (written and uploaded 25/12/2026, read back: 63
+sensors, the pages as they were):
 **Learn reads four digits, each 1 or 2** (the owner, the same day), in the
 same row 40 and on the same tile, but **from 0x609 b5-6, a word** — the
 thousands band 1 learnt, the hundreds the idle's air learnt, the tens the
@@ -120,8 +120,8 @@ reference files, all tests green.
 
 ### No work is outstanding here
 
-The TRI file is written for firmware 9.0, 63 rows (25/12/2026), and is
-**not uploaded yet**: the display holds 8.0's since the same day; `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+The TRI file is written for firmware 9.0, 63 rows (25/12/2026), and the
+display holds it since the same day; `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).

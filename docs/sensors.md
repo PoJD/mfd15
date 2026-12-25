@@ -124,8 +124,8 @@ c230796:tri/S-AQY.TRI`) gives up no row: **Learn** (40) reads three digits,
 each 1 or 2, where it read two, and its Max is 223 for 12 (*CylConfig*,
 below). The pages are 7.0's.
 
-**Converter firmware 9.0's file** (written 25/12/2026, **not uploaded
-yet**; 8.0's is `git show cb0fd07:tri/S-AQY.TRI`) gives up no row either:
+**Converter firmware 9.0's file** (written 25/12/2026, on the display
+since the same day; 8.0's is `git show cb0fd07:tri/S-AQY.TRI`) gives up no row either:
 **Learn** (40) reads four digits and **moves to 0x609 b5-6**, a word, for
 they are over a byte; its Max is 2223 (*CylConfig*, below). The pages are
 7.0's.
@@ -636,8 +636,9 @@ cylinders 1, 2, 3, 4 from the left, each its step from set B** (128 / 128
   photograph of the display from then reads so.
 - **Read in the car in 6.0's form on 22/12/2026** (the owner): CylConfig
   5555, Learn 11; the brake's gesture took Learn to 10 and, made again,
-  back to 11. **In 8.0's form on 25/12/2026** (the owner): Learn 222; 9.0's is not
-  read yet. What the
+  back to 11. **In 8.0's form on 25/12/2026** (the owner): Learn 222; 9.0's
+  checked the same day, the parking brake's gesture with it (the owner: "all ok
+  and works"; the figures were not noted down). What the
   display draws for 9999 on a six-tile page is not seen yet.
 - **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
   converter still sends it.

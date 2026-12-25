@@ -6,8 +6,7 @@ pages of at most six sensors is all it has). The first table is firmware
 then firmware 5.0's, one tile on from it and on the display since
 21/12/2026, and **7.0's, at the end, on the display since 23/12/2026**.
 `tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`);
-**`tri/S-AQY.TRI` is 9.0's** (written 25/12/2026, not uploaded yet; the
-display has 8.0's, since the same day), whose pages are 7.0's: only what
+**`tri/S-AQY.TRI` is 9.0's** (on the display since 25/12/2026), whose pages are 7.0's: only what
 Learn reads is new (*With converter firmware 9.0*, at the end). In the
 tables before 7.0's **DrvMisf is what 7.0 calls DrvMisfIdle**.
 
@@ -136,7 +135,7 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   or 11.
 - **Max and Highlight warnings stay off** for the tile, as for CylConfig.
 
-## With converter firmware 9.0 — Learn's four digits (not uploaded yet)
+## With converter firmware 9.0 — Learn's four digits (on the display since 25/12/2026)
 
 **The pages are 7.0's; `tri/pages.json` is unchanged.** The TRI of 9.0
 (25/12/2026) changes what one tile reads, page 4's sixth:
@@ -150,8 +149,8 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   law switched off; 2122 or 1122 after a write of the ECU until it has
   learnt; with 1xxx the misfire tiles beside it stand at −1. −1 is "not
   known", without the ECU's frames.
-- **It goes up with the converter's 9.0**, the two together, and only the
-  definitions change: `python tools/odss.py tri`. **One without the other
+- **It went up with the converter's 9.0**, the two together, and only the
+  definitions changed: `python tools/odss.py tri`. **One without the other
   reads −1** in this tile and nothing else is touched: Learn moved from
   0x604 b6 to 0x609 b5-6, and each version sends the other's place as 0.
 - **Four digits on a six-tile page**: CylConfig has stood so on page 3 since
