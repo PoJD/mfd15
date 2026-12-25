@@ -118,8 +118,8 @@ the same day; 6.0's is `git show c1ea5fc:tri/S-AQY.TRI`) gives up one more row n
 page showed: **DrvMisf** for IdleNow (39), and the row that had that name is
 **DrvMisfIdle** (52), its place and its figure unchanged.
 
-**Converter firmware 8.0's file** (written 25/12/2026, **not on the display
-yet**: it goes up with the converter's 8.0; 7.0's is `git show
+**Converter firmware 8.0's file** (written 25/12/2026, on the display
+since the same day; 7.0's is `git show
 c230796:tri/S-AQY.TRI`) gives up no row: **Learn** (40) reads three digits,
 each 1 or 2, where it read two, and its Max is 223 for 12 (*CylConfig*,
 below). The pages are 7.0's.
@@ -614,7 +614,7 @@ cylinders 1, 2, 3, 4 from the left, each its step from set B** (128 / 128
   photograph of the display from then reads so.
 - **Read in the car in 6.0's form on 22/12/2026** (the owner): CylConfig
   5555, Learn 11; the brake's gesture took Learn to 10 and, made again,
-  back to 11. **8.0's three digits are not read in the car yet.** What the
+  back to 11. **In 8.0's form on 25/12/2026** (the owner): Learn 222. What the
   display draws for 9999 on a six-tile page is not seen yet.
 - **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
   converter still sends it.

@@ -6,7 +6,7 @@ pages of at most six sensors is all it has). The first table is firmware
 then firmware 5.0's, one tile on from it and on the display since
 21/12/2026, and **7.0's, at the end, on the display since 23/12/2026**.
 `tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`);
-**`tri/S-AQY.TRI` is 8.0's** (25/12/2026), whose pages are 7.0's: only what
+**`tri/S-AQY.TRI` is 8.0's** (on the display since 25/12/2026), whose pages are 7.0's: only what
 Learn reads is new (*With converter firmware 8.0*, at the end). In the
 tables before 7.0's **DrvMisf is what 7.0 calls DrvMisfIdle**.
 
@@ -115,7 +115,7 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   drives by it, off the photographs of that page.
 - **No Max on DrvMisf**: it only ever rises through a drive.
 
-## With converter firmware 8.0 — Learn's three digits (not on the display yet)
+## With converter firmware 8.0 — Learn's three digits (on the display since 25/12/2026)
 
 **The pages are 7.0's; `tri/pages.json` is unchanged.** The TRI of 8.0
 (25/12/2026) changes what one tile reads, page 4's sixth:
@@ -127,7 +127,7 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   idle). **222 is everything learnt and running**; 221 after a write of the
   ECU until its idle has learnt; with 1xx the misfire tiles beside it stand
   at −1. −1 is "not known", without the ECU's frames.
-- **It goes up with the converter's 8.0**, the two together, and only the
+- **It went up with the converter's 8.0**, the two together, and only the
   definitions changed: `python tools/odss.py tri`. 8.0 with 7.0's file
   sends 111 to 222 into a row whose Max is 12, and what the display draws
   then is not known; this file with a converter before 8.0 reads 0, 1, 10

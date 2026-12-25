@@ -62,8 +62,8 @@ a DrvMisf photographed before 7.0 is today's DrvMisfIdle
 (`docs/sensors.md`, *DrvMisf and DrvMisfIdle*). 6.0's files are
 `git show c1ea5fc:tri/S-AQY.TRI` and `git show c1ea5fc:tri/pages.json`.
 
-**Firmware 8.0's file** (written 25/12/2026, **not uploaded yet**: it goes
-up with the converter's 8.0, the pages as they are): **Learn reads three
+**Firmware 8.0's file** (written and uploaded 25/12/2026, read back: 63
+sensors, the pages as they were): **Learn reads three
 digits, each 1 or 2** (the owner, 24/12/2026: "111-222") in the same row
 40 — the hundreds band 1 learnt, the tens the ECU's idle trim running, the
 units **the idle's air learnt**, which the converter reads from the ECU's
@@ -109,9 +109,8 @@ reference files, all tests green.
 
 ### No work is outstanding here
 
-The TRI file is written for firmware 8.0, 63 rows (25/12/2026); **the
-display holds 7.0's** (23/12/2026) until 8.0's is uploaded with the
-converter's 8.0; `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+The TRI file is written for firmware 8.0, 63 rows (25/12/2026), and the
+display holds it since the same day; `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).
