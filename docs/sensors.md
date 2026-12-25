@@ -184,6 +184,9 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
 - **Source:** 0x288 (Motor 3) byte 1
 - **Formula:** `raw × 0.75 − 48` = °C
+- **Yellow from 105 °C** (*the owner*, 25/12/2026; 110 before): over what the
+  fan's cycle reaches, 100.5 °C, and over the highest of the 135 captures in
+  aqyecu, 102.75. Pop and blink stay off.
 - **Fault value:** 0xFF
   It would reach the display as 143 °C, a latched maximum like OilTemp's
   fault value, see #10. No log has ever shown 0x288 b1 sending it, warm or cold, engine
@@ -315,10 +318,12 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 - **Formula:** `raw − 60` = °C — the published layout of `Kombi_2` in
   commaai's opendbc `vw_pq.dbc`, `Oeltemperatur_4_1 : 24|8@1+ (1,-60)`, whose
   other fields match this car (`canfuel/docs/firmware/can-decoding.md`, *Resolved questions*, 10)
-- **Display limit 115 °C** (*owner's decision*, 15/10/2026): warm oil sits
-  at 98–104 °C and the hottest recorded is 107 (`canfuel` fixtures `16`, `17`);
-  above about 115 °C oil is generally held to start to suffer (*general*), so
-  the limit marks that rather than leaving room for it. Pop and blink stay off.
+- **Yellow from 110 °C** (*the owner*, 25/12/2026; 115 from 15/10): not where the
+  oil suffers — that is held to begin above about 115 (*general*) — but where he
+  wants to see it, to ease off in time. Warm oil sits at 98–104 °C; of the 135
+  captures in aqyecu four reach 110, the hottest 111 (`81`), for 1 to 4 % of the
+  drive. Pop and blink stay off: the display's lamp and its pop-up disturb him,
+  the figure in its colour does not.
 - **Fault value:** 0xFF (in log 01, ignition on without the engine running, it
   is exactly 0xFF; in log 05 at 3000 rpm it reads 116 → 56 °C)
 - **The fault value reaches the display as a maximum of 195 °C.**

@@ -140,6 +140,18 @@ class TestRealFiles(unittest.TestCase):
                 seen += 1
         self.assertEqual(seen, 24)
 
+    def test_the_hot_limits_are_a_colour_alone(self):
+        """The owner's, 25/12/2026: the coolant yellow from 105 C, the oil
+        from 110, and neither the display's lamp nor its pop-up (columns 24
+        and 25) -- on these two or on any row; Fault alone keeps Pop, whose
+        time is 0 in the display's own settings."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        rows = {(c := l[:-1].split(";"))[9]: c for l in lines[1:] if l.strip()}
+        self.assertEqual(float(rows["CLT"][19]), 105.0)
+        self.assertEqual(float(rows["OilTemp"][19]), 110.0)
+        self.assertEqual([n for n, c in rows.items() if float(c[24]) != 0], [])
+        self.assertEqual([n for n, c in rows.items() if float(c[23]) != 0], ["Fault"])
+
     def test_cylconfig_reads_the_four_idle_bytes(self):
         """CylConfig (converter firmware 5.0) against canfuel's frames.md,
         *CylConfig*: 0x607 b5-6, a big-endian word, the number one up and

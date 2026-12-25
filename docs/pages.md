@@ -156,4 +156,7 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   0x604 b6 to 0x609 b5-6, and each version sends the other's place as 0.
 - **Four digits on a six-tile page**: CylConfig has stood so on page 3 since
   5.0.
+- **With the same file CLT turns yellow at 105 °C and OilTemp at 110** (the
+  owner, 25/12/2026; 110 and 115 before), on page 1, whose tiles have
+  Highlight on already. No lamp and no pop-up.
 - **Max and Highlight warnings stay off** for the tile, as for CylConfig.
