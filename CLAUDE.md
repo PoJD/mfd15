@@ -16,8 +16,8 @@ circulation; it is not this, and it is not needed for anything here.
 
 A separate repo because the TRI file changes at a different rate than the
 firmware, and because it is the one part of the project somebody else with a
-Beetle and an MFD15 might want — it is usable even without the converter (eight
-rows read the car or the display; the other fifty-five then read zero or
+Beetle and an MFD15 might want — it is usable even without the converter (ten
+rows read the car or the display; the other fifty-three then read zero or
 "not known").
 
 ---
@@ -26,9 +26,8 @@ rows read the car or the display; the other fifty-five then read zero or
 
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
-display carries the file of firmware 7.0**, uploaded on 23/12/2026 with its
-pages and gears by `tools/odss.py`, the day the converter's 7.0 went into
-the car — canfuel's `docs/firmware/changelog.md`,
+display carries the file of firmware 9.0**, uploaded on 25/12/2026 by
+`tools/odss.py`, its pages 7.0's; **this tree is 10.0's, not uploaded** — canfuel's `docs/firmware/changelog.md`,
 *Versions*, says which firmware is in the car. The rows of 0x60B (Air, Plate,
 Spark, IAT, Fault, EcuVolt) and GearCalc are not yet checked against a
 running engine.
@@ -82,12 +81,18 @@ not known (`docs/sensors.md`, *CylConfig*). One without the other reads −1
 there and nothing else is touched. 8.0's file is `git show
 cb0fd07:tri/S-AQY.TRI`; `tri/pages.json` is unchanged.
 
+**Firmware 10.0's file** (written 30/12/2026, **not uploaded**): eight rows
+change in their places — **Knock1 to Knock4** (0x604 b1–b4, the pull's knocks by
+cylinder as the ECU decided them), **Tire** (0x604 b6, the soft tyre), and TankL,
+FuelCntRaw and TripFuel where 0x603's rows were, which the converter sends no
+more. **Knocks and Misf1–4 mean something else than before**
+(`docs/sensors.md`, *The knocks and the soft tyre*); pages 1 and 5 change
+(`docs/pages.md`). 9.0's files are `git show 9692387:tri/S-AQY.TRI` and
+`git show 9692387:tri/pages.json`.
+
 - All the channels that read the car's bus directly show correct values.
 - The eleven channels fed from 0x600, 0x601 and 0x602 (Pedal included, from
   2/12/2026) show correct values against the converter.
-- The channels fed from 0x603 (eleven in 3.0's file, five in 4.0's, four in 5.0's) read 0 unless the converter's `DBG_EN`
-  jumper (JP1) is fitted, because that frame is not transmitted without it.
-  Zero there is a missing jumper, not a fault.
 - The ten channels fed from 0x604 were uploaded and read in the car:
   `IdleHealth` left "not known" once the idle had been graded (30 s then;
   about 5 s since firmware 2.1) and settled, `StartCrank` shows
@@ -224,10 +229,10 @@ oDSS (*Gears*); `docs/sensors.md`, *GearCalc*, has this car's.
 ```
 RPM, Speed, CLT, OilTemp, Adapt2, AccelG, Altitude,
 DisplayVolt, DisplayTemp, FuelNow, FuelAvg, FuelTank, Range, Power,
-Pedal, Torque, Flow, VddConv, Air, TripDist, CanRxErr,
-CanTxErr, RxLost, Plate, DrvIdleMin, Unhealthy, Spark, IAT,
-Fault, GearCalc, EcuVolt, CylConfig, IdleHealth, IdleSec, MisfIdle,
-CylWeak, WeakBy, Load, DrvMisf, Learn, Counting, MisfValid,
+Pedal, Torque, Flow, VddConv, Air, TripDist, TankL,
+FuelCntRaw, TripFuel, Plate, DrvIdleMin, Tire, Spark, IAT,
+Fault, GearCalc, EcuVolt, CylConfig, IdleHealth, Knock1, Knock2,
+Knock3, Knock4, Load, DrvMisf, Learn, Counting, MisfValid,
 Rough1, Rough2, Rough3, Rough4, Misf1, Misf2, Misf3,
 Misf4, DrvHealth, DrvMisfIdle, DrvWeakCyl, DrvWeakBy, PullRetard, PullCyl,
 DrvRetard, DrvRetCyl, Knocks, Lambda, Front, Rear, Adapt1
@@ -240,7 +245,7 @@ the sources, at the owner's word: the pages are redrawn after its upload.
 **63 rows is the limit**: a file of 81 loads, but the page editor's list of
 sensors ended at the 63rd (the owner, 19/12/2026), so a new row replaces one
 given up, in its place (`docs/sensors.md`, *Overview*); firmware 4.0 did so
-with seven, 5.0 with one (CylConfig for Uptime), 7.0 with one (DrvMisf for IdleNow). The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
+with seven, 5.0 with one (CylConfig for Uptime), 7.0 with one (DrvMisf for IdleNow), 10.0 with eight. The three internal rows (DisplayVolt, DisplayTemp, GearCalc) stay
 verbatim wherever they sit, DisplayVolt but for its calibration. `tools/validate_tri.py`'s `AQY_ORDER`
 holds the order.
 
@@ -253,6 +258,7 @@ row's initOffset takes the one off, so "not known" reads a figure under the
 row's range (−1 on most); the signed words (Rough, Lambda) send 0x8000 for
 it (`docs/sensors.md`, *Not known*;
 `test_every_figure_takes_the_wire_bias_off` pins it). 0x604 is the idle,
+from 10.0 with the pull's knocks by cylinder and the soft tyre,
 0x605 each cylinder's roughness (VCDS 202), 0x606 the misfires by
 cylinder, 0x607 the knock control through a pull — and **CylConfig**
 (5.0), which four idle fuel bytes the ECU says it uses, a digit a cylinder,
@@ -276,11 +282,9 @@ flashed together.
 **signed**, column 6 = 0 — below zero is engine braking; Power is one byte,
 whole kW with initOffset −64; `Pedal` is byte 1, 0–100 %.
 
-**The four rows of 0x603 (eleven in 3.0's file), which the converter transmits
-only while its `DBG_EN` jumper is fitted.** They read zero without it, and that is
-the design rather than a fault. The point of having them is that "is the CAN
-side healthy" can be answered on the display instead of with a laptop and a
-USBtin.
+**0x603, the converter's diagnostic frame, has no rows from 10.0 on**: the
+converter sends it no more, and its health is read off its LEDs with the
+`DBG_EN` jumper fitted (canfuel's `install.md`).
 
 **Single bits are `shift = n`, `mask = 1 << n`** — the mask is applied first
 and the shift second. That is not the obvious reading and it is settled by the

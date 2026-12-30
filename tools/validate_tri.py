@@ -59,15 +59,19 @@ PLACEHOLDER_NAMES = {"empty", "-", ""}
 # old DrvMisf renamed DrvMisfIdle. 8.0 replaces none: Learn reads three
 # digits, each 1 or 2 (band 1, the trim, the idle's air), in the same row;
 # nor does 9.0: four digits (band 1, the idle's air, the trim, the last
-# tooth's law), a word, from 0x609 b5-6.
+# tooth's law), a word, from 0x609 b5-6. 10.0 replaces eight: Knock1-4
+# (0x604 b1-b4) for IdleSec, MisfIdle, CylWeak and WeakBy, Tire (0x604 b6)
+# for Unhealthy, and in the places of 0x603's other three, which the
+# converter sends no more, rows the display has held before: TankL,
+# FuelCntRaw and TripFuel.
 AQY_ORDER = [
     "RPM", "Speed", "CLT", "OilTemp", "Adapt2", "AccelG",
     "Altitude", "DisplayVolt", "DisplayTemp", "FuelNow", "FuelAvg", "FuelTank",
     "Range", "Power", "Pedal", "Torque", "Flow", "VddConv",
-    "Air", "TripDist", "CanRxErr", "CanTxErr", "RxLost", "Plate",
-    "DrvIdleMin", "Unhealthy", "Spark", "IAT", "Fault", "GearCalc",
-    "EcuVolt", "CylConfig", "IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
-    "WeakBy", "Load", "DrvMisf", "Learn", "Counting", "MisfValid",
+    "Air", "TripDist", "TankL", "FuelCntRaw", "TripFuel", "Plate",
+    "DrvIdleMin", "Tire", "Spark", "IAT", "Fault", "GearCalc",
+    "EcuVolt", "CylConfig", "IdleHealth", "Knock1", "Knock2", "Knock3",
+    "Knock4", "Load", "DrvMisf", "Learn", "Counting", "MisfValid",
     "Rough1", "Rough2", "Rough3", "Rough4", "Misf1", "Misf2",
     "Misf3", "Misf4", "DrvHealth", "DrvMisfIdle", "DrvWeakCyl", "DrvWeakBy",
     "PullRetard", "PullCyl", "DrvRetard", "DrvRetCyl", "Knocks", "Lambda",

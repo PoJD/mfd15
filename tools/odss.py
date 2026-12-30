@@ -564,7 +564,7 @@ class Run:
         ok = self.check(pages=name != "tri")
         if name != "check":
             say("now look at page 1: CLT and OilTemp live, EcuVolt near the battery's voltage; "
-                "then switch the ignition off and on (the converter's Unhealthy)")
+                "page 5 Knock1 to Knock4 at -1 until the engine has run for two seconds")
         return ok
 
 

@@ -29,12 +29,12 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 18 | VddConv | the 5 V rail as the converter sees it | 0x601 b6-7 | ❌ needs converter |
 | 19 | Air | the air mass, g/s (003.2, the MAF) | 0x60B b0-1 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 20 | TripDist | distance since the last fill | 0x602 b4-7 | ❌ needs converter |
-| 21 | CanRxErr | CAN receive error counter | 0x603 b0 | ❌ JP1 on the converter |
-| 22 | CanTxErr | CAN transmit error counter | 0x603 b1 | ❌ JP1 on the converter |
-| 23 | RxLost | passes the receive FIFO overflowed (firmware 3.0) | 0x603 b2 | ❌ JP1 on the converter |
+| 21 | TankL | the fuel in the tank as the cluster sends it, whole litres | 0x320 b2 mask 7F | ✅ yes |
+| 22 | FuelCntRaw | the ECU's fuel counter, µl | 0x480 b2-3 mask 7FFF | ✅ yes |
+| 23 | TripFuel | fuel burnt since the last fill, l | 0x602 b0-3 | ❌ needs converter |
 | 24 | Plate | throttle plate, ° (003.3) | 0x60B b2 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 25 | DrvIdleMin | this drive: warm idle, min | 0x609 b0 | ❌ needs converter |
-| 26 | Unhealthy | flag | 0x603 b3 mask 04 | ❌ JP1 on the converter |
+| 26 | Tire | the soft tyre: 0 none, 1 front left (the driver's), 2 front right, 3 rear right, 4 rear left | 0x604 b6 | ❌ converter 10.0 |
 | 27 | Spark | ignition advance, °BTDC (003.4) | 0x60B b3 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 28 | IAT | intake air temperature, °C (004.4) | 0x60B b4 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 29 | Fault | a fault's P-code without its P (P0300 is 300), each in turn; 0 the memory empty | 0x60B b5-6 | ❌ converter 4.0 and a `-tel3` ECU image |
@@ -42,10 +42,10 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 31 | EcuVolt | the supply voltage the ECU measures, V (004.2) | 0x60B b7 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 32 | CylConfig | which four idle fuel bytes the ECU uses, a digit a cylinder (1254) | 0x607 b5-6 | ❌ converter 5.0 and a `-tel6` ECU image |
 | 33 | IdleHealth | how evenly the engine idles, 0x280 | 0x604 b0 | ❌ needs converter |
-| 34 | IdleSec | idle graded this start, s | 0x604 b1 | ❌ needs converter |
-| 35 | MisfIdle | the ECU's misfires, last 60 s of idle | 0x604 b2 | ❌ converter and a `-tel2` ECU image |
-| 36 | CylWeak | the roughest cylinder over them | 0x604 b3 | ❌ converter and a `-tel2` ECU image |
-| 37 | WeakBy | its roughness over the four's mean | 0x604 b4 | ❌ converter and a `-tel2` ECU image |
+| 34 | Knock1 | cylinder 1's knocks in the pull running or the last one, as the ECU decided them | 0x604 b1 | ❌ converter 10.0 and ECU release 19 |
+| 35 | Knock2 | cylinder 2's knocks in the pull running or the last one, as the ECU decided them | 0x604 b2 | ❌ converter 10.0 and ECU release 19 |
+| 36 | Knock3 | cylinder 3's knocks in the pull running or the last one, as the ECU decided them | 0x604 b3 | ❌ converter 10.0 and ECU release 19 |
+| 37 | Knock4 | cylinder 4's knocks in the pull running or the last one, as the ECU decided them | 0x604 b4 | ❌ converter 10.0 and ECU release 19 |
 | 38 | Load | the ECU's load, % as VCDS shows it (4.0; the raw A6 before) | 0x604 b5 | ❌ converter 4.0 and a `-tel3` ECU image |
 | 39 | DrvMisf | this drive: every misfire, the four cylinders together, idle and load (IdleNow until converter 7.0) | 0x609 b3 | ❌ converter 7.0 and a `-tel2` ECU image |
 | 40 | Learn | four digits, each 1 or 2 (converter 9.0): the thousands crank wheel band 1 learnt, the hundreds the idle's air learnt, the tens the ECU trims its idle bytes, the units the last tooth's law of the idle's spark in force — 1111 to 2222 (three digits in 8.0, two from 6.0 to 7.5, on 0x604 b6; Band1 until 6.0) | 0x609 b5-6 | ❌ converter 9.0 and a `-tel9` image |
@@ -55,10 +55,10 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 44 | Rough2 | cylinder 2's roughness (VCDS 202) | 0x605 b2-3 | ❌ converter and a `-tel2` ECU image |
 | 45 | Rough3 | cylinder 3's roughness (VCDS 202) | 0x605 b4-5 | ❌ converter and a `-tel2` ECU image |
 | 46 | Rough4 | cylinder 4's roughness (VCDS 202) | 0x605 b6-7 | ❌ converter and a `-tel2` ECU image |
-| 47 | Misf1 | cylinder 1's misfires, last 60 s of idle | 0x606 b0 | ❌ converter and a `-tel2` ECU image |
-| 48 | Misf2 | cylinder 2's misfires, last 60 s of idle | 0x606 b1 | ❌ converter and a `-tel2` ECU image |
-| 49 | Misf3 | cylinder 3's misfires, last 60 s of idle | 0x606 b2 | ❌ converter and a `-tel2` ECU image |
-| 50 | Misf4 | cylinder 4's misfires, last 60 s of idle | 0x606 b3 | ❌ converter and a `-tel2` ECU image |
+| 47 | Misf1 | cylinder 1's misfires, the last 60 s the ECU counted in, standing or moving | 0x606 b0 | ❌ converter and a `-tel2` ECU image |
+| 48 | Misf2 | cylinder 2's misfires, the last 60 s the ECU counted in, standing or moving | 0x606 b1 | ❌ converter and a `-tel2` ECU image |
+| 49 | Misf3 | cylinder 3's misfires, the last 60 s the ECU counted in, standing or moving | 0x606 b2 | ❌ converter and a `-tel2` ECU image |
+| 50 | Misf4 | cylinder 4's misfires, the last 60 s the ECU counted in, standing or moving | 0x606 b3 | ❌ converter and a `-tel2` ECU image |
 | 51 | DrvHealth | its mean IdleHealth | 0x609 b1 | ❌ needs converter |
 | 52 | DrvMisfIdle | its misfires a minute of warm idle (named DrvMisf until converter 7.0) | 0x609 b2 | ❌ converter and a `-tel2` ECU image |
 | 53 | DrvWeakCyl | its roughest cylinder | 0x609 b7 mask 1C | ❌ converter and a `-tel2` ECU image |
@@ -67,16 +67,15 @@ VW PQ34 with the AQY engine (2.0 l / 85 kW), powertrain CAN at 500 kbps.
 | 56 | PullCyl | on which cylinder | 0x607 b1 | ❌ converter and a `-tel2` ECU image |
 | 57 | DrvRetard | the largest of the drive's pulls, °CA | 0x607 b2 | ❌ converter and a `-tel2` ECU image |
 | 58 | DrvRetCyl | on which cylinder | 0x607 b3 | ❌ converter and a `-tel2` ECU image |
-| 59 | Knocks | the drive's knocks | 0x607 b4 | ❌ converter and a `-tel2` ECU image |
+| 59 | Knocks | the knocks of all the drive's pulls, as the ECU decided them | 0x607 b4 | ❌ converter 10.0 and ECU release 19 |
 | 60 | Lambda | lambda controller, % (033.1) | 0x608 b0-1 | ❌ converter and a `-tel2` ECU image |
 | 61 | Front | front probe, V (033.2) | 0x608 b2 | ❌ converter and a `-tel2` ECU image |
 | 62 | Rear | rear probe, V (036.1) | 0x608 b3 | ❌ converter and a `-tel2` ECU image |
 | 63 | Adapt1 | adaptation 032.1, % | 0x608 b4 | ❌ converter and a `-tel2` ECU image |
 
-Eight rows read the car's bus or the display itself and work with no
-converter at all. Without one, the ten rows of 0x600–0x602 read 0 and the
-rows of 0x604–0x60B their "not known" (below); the four of 0x603 need the
-converter's JP1 as well, every row fed from the ECU's own frame 0x6B0
+Ten rows read the car's bus or the display itself and work with no
+converter at all. Without one, the eleven rows of 0x600–0x602 read 0 and the
+rows of 0x604–0x60B their "not known" (below); every row fed from the ECU's own frame 0x6B0
 needs an ECU image that sends it (`-tel2`, aqyecu's `ecu/README.md`),
 the six of 0x60B converter firmware 4.0 and an image that sends the second
 frame 0x6B1 as well (`-tel3`), and CylConfig converter firmware 5.0 and an
@@ -110,8 +109,7 @@ TxRefused (31).
 **Converter firmware 5.0's file** (written 20/12/2026; **on the display since
 21/12/2026**, and CylConfig read in the car that night, *CylConfig* below; 4.0's is
 `git show 55d3637:tri/S-AQY.TRI`) gives up one more row no page showed:
-**CylConfig** for Uptime (32), which needed JP1. The converter still sends
-the uptime in 0x603 b6-7, for a capture (*CylConfig*, below).
+**CylConfig** for Uptime (32), which needed JP1 (*CylConfig*, below).
 
 **Converter firmware 7.0's file** (written 23/12/2026, on the display since
 the same day; 6.0's is `git show c1ea5fc:tri/S-AQY.TRI`) gives up one more row no
@@ -129,6 +127,14 @@ since the same day; 8.0's is `git show cb0fd07:tri/S-AQY.TRI`) gives up no row e
 **Learn** (40) reads four digits and **moves to 0x609 b5-6**, a word, for
 they are over a byte; its Max is 2223 (*CylConfig*, below). The pages are
 7.0's.
+
+**Converter firmware 10.0's file** (written 30/12/2026, **not on the display**;
+9.0's is `git show 9692387:tri/S-AQY.TRI`) gives up eight rows: **Knock1 to
+Knock4** (34–37) for IdleSec, MisfIdle, CylWeak and WeakBy, **Tire** (26) for
+Unhealthy, and in the places of 0x603's other three (21–23), which the converter
+sends no more, **TankL**, **FuelCntRaw** and **TripFuel**, which the display has
+held before; no page shows those three. Pages 1 and 5 change (`docs/pages.md`,
+*With converter firmware 10.0*).
 
 This file describes the rows that need more than a line; the frames
 themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
@@ -349,7 +355,7 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 - **Bytes 1 and 2 of 0x420** are, according to the source, ambient temperature
   `(raw−100)/2`; both read 0x00 here, so there is no ambient temperature sensor.
 
-## TankL — fuel in tank (raw) — no row since 19/12/2026
+## TankL — fuel in tank (raw) — a row again from 10.0's file
 
 - **Source:** 0x320 byte 2, mask 0x7F
 - **Formula:** `raw & 0x7F` = litres directly, no conversion
@@ -391,7 +397,7 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 - **Historical note:** this byte was previously mislabelled as tank level.
   That was wrong and has been corrected.
 
-## FuelCntRaw — raw fuel counter — no row since 19/12/2026
+## FuelCntRaw — raw fuel counter — a row again from 10.0's file
 
 - **Source:** 0x480 bytes 2–3, little endian, mask 0x7FFF
 - **Yes, this is exactly what the ECU sends**, with no conversion.
@@ -432,7 +438,7 @@ themselves, byte by byte, are `canfuel/docs/firmware/frames.md`.
 
 **A figure under the row's possible range is "not known"**: −1 on the
 counts, grades, seconds and cylinder numbers, −1.0 on the misfires a minute,
-−0.02 on WeakBy, −0.75 °CA on the retards, −0.195 V on the probes, about
+−0.02 on DrvWeakBy, −0.75 °CA on the retards, −0.195 V on the probes, about
 −100.8 % on the adaptations, 0 on Altitude, −1 on CylConfig (a word, one
 up as a word). The converter sends every
 unsigned figure byte one up and "not known" as 0 (canfuel's `src/config.h`,
@@ -458,32 +464,31 @@ the engine running (aqyecu's `ecu/README.md`, *The ECU's own figures on the
 bus*): each cylinder's roughness evaluation (VCDS 202), its misfires, the
 knock control's retard by cylinder, the lambda controller, both probes, the
 adaptations 032.1/032.2, the altitude factor and the load axis. **On any
-other image every row fed from it reads "not known"**; IdleHealth, IdleSec,
+other image every row fed from it reads "not known"**; IdleHealth,
 IdleNow and the drives' IdleMin and Health come from 0x280 and read as
 before. canfuel's `docs/firmware/frames.md` has every byte and every rule;
 the short version:
 
 - **0x604, the idle**: IdleHealth (0–200, 100 = the engine before the
-  repair; lower is calmer) and IdleSec as before; **MisfIdle**, the four
-  cylinders' misfires in the last 60 idling seconds in which the ECU was
-  counting; **CylWeak**, the roughest cylinder over the last 60 idling
-  seconds (a second late), and **WeakBy**, by how much over the four's mean,
-  in the units of Rough; **Load**, the ECU's load in VCDS's per cent (from the converter's 4.0,
+  repair; lower is calmer); **Knock1–Knock4** and **Tire** (10.0, *The knocks
+  and the soft tyre*, below); **Load**, the ECU's load in VCDS's per cent (from the converter's 4.0,
   with a `-tel3` image: the cap it divides by is on the second frame; the
   raw `A6` before). Flags:
-  Counting (misfire detection on), MisfValid (both: MisfIdle and Misf1–4
+  Counting (misfire detection on), MisfValid (both: Misf1–4
   are being read); 0x604's Band1 bit (the crank wheel learnt) is read as
   **Learn**'s thousands since converter 9.0, from 0x609 b5-6 (its hundreds in
   8.0, its tens from 6.0 to 7.5, from 0x604 b6; *CylConfig*, below).
 - **0x605, Rough1–Rough4**: each cylinder's roughness, the last second's
   mean, in the order 1–4 — **higher is rougher**; read at any speed.
-- **0x606**: **Misf1–Misf4**, by cylinder over the last 60 idling seconds;
+- **0x606**: **Misf1–Misf4**, by cylinder over the last 60 seconds in which the
+  ECU counted, standing or moving (at the idle alone to 9.1);
   **DrvMisf1–DrvMisf4**, by cylinder through the drive (every counting
   second, idle or not).
 - **0x607**: **PullRetard / PullCyl**, the knock control's largest retard
   in the pull running or the last, and on which cylinder; **DrvRetard /
-  DrvRetCyl**, the largest of the drive's pulls; **Knocks**, every rise of
-  a cylinder's retard through the drive. 0 °CA is a clean pull. A pull is
+  DrvRetCyl**, the largest of the drive's pulls; **Knocks**, the knocks
+  of all the drive's pulls as the ECU decided them (to 9.1 every rise of a
+  cylinder's retard through the whole drive: the two are not compared). 0 °CA is a clean pull. A pull is
   the pedal on the floor for about a second.
 - **0x608, ten a second**: **Lambda**, the controller's correction, %;
   **Front** and **Rear**, the probes, V; **Adapt1** and **Adapt2**, 032.1
@@ -502,7 +507,7 @@ the short version:
 |---|---|---|---|
 | **DrvMisfIdle** (52) | the four cylinders together | warm idle alone (oil from 85 °C) | misfires **a minute**, one decimal; the figure drives are compared by |
 | **DrvMisf** (39) | the four cylinders together | **the whole drive**, idle and load, cold and warm | a **count**, from nought at every ignition-on, stopping at 254 |
-| Misf1–Misf4, MisfIdle | each cylinder; the four together | the last 60 s of idle | a count |
+| Misf1–Misf4 | each cylinder | the last 60 s in which the ECU counted, standing or moving (10.0; of the idle alone before) | a count |
 
 - **The name DrvMisf changed its meaning with 7.0** (the owner,
   23/12/2026): on photographs of the display before it, DrvMisf is what is
@@ -512,6 +517,26 @@ the short version:
   is a drive with no misfire.
 - **DrvMisf grows with the drive's length**: a long drive and a short one
   are not comparable by it.
+
+### The knocks and the soft tyre (converter firmware 10.0)
+
+- **Knock1 to Knock4 are the pull's**: nought at the start of a full-throttle
+  pull, counting through it, standing after it until the next. −1 until the
+  ECU has run for two seconds, and with an ECU before release 19 for good. What
+  the ECU counts is a knock its own knock control decided; a retard it only put
+  back from its memory is none. **Knocks is the same through all the drive's
+  pulls**, the four together.
+- **Tire names the one tyre softer than it was learnt**, from the wheels'
+  speeds; −1 not learnt, 0 none, 1 front left, 2 front right, 3 rear right,
+  4 rear left. It takes about 19 km over 50 km/h to learn and about 10 to say.
+  **A tyre blown harder than it was learnt shows as its neighbour on the
+  axle**, the softer of the two. All four soft alike it cannot see: the gauge
+  stays the measure.
+- **After other tyres, other places or another pressure they are kept at, it is
+  learnt anew**: the ignition on, the engine stopped, the accelerator held to
+  the floor and the brake pressed three times; Tire goes to −1. canfuel's
+  `frames.md`, *The tyres*.
+- **Tire is yellow at any wheel** (its Max is 0.5), a colour and no pop-up.
 
 What left with 3.0: Misfires, MisfAvg (the estimate from 0x280's dips),
 StartCrank, StartDip, StartClt, StartSeen, HealthLive, Cyl1–Cyl4 (the stroke
@@ -640,8 +665,7 @@ cylinders 1, 2, 3, 4 from the left, each its step from set B** (128 / 128
   checked the same day, the parking brake's gesture with it (the owner: "all ok
   and works"; the figures were not noted down). What the
   display draws for 9999 on a six-tile page is not seen yet.
-- **Uptime had this place** (0x603 b6-7, with JP1; on no page). The
-  converter still sends it.
+- **Uptime had this place** (0x603 b6-7, with JP1; on no page).
 
 **On page 3 from firmware 5.0's pages, in CylWeak's place** (the owner,
 20/12/2026; `docs/pages.md`, *With converter firmware 5.0*).

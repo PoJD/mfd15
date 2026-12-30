@@ -5,9 +5,10 @@ pages of at most six sensors is all it has). The first table is firmware
 3.0's; firmware 4.0's is below it (`git show 55d3637:tri/pages.json`), and
 then firmware 5.0's, one tile on from it and on the display since
 21/12/2026, and **7.0's, at the end, on the display since 23/12/2026**.
-`tri/pages.json` holds 7.0's for `tools/odss.py` (`docs/odss-script.md`);
-**`tri/S-AQY.TRI` is 9.0's** (on the display since 25/12/2026), whose pages are 7.0's: only what
-Learn reads is new (*With converter firmware 9.0*, at the end). In the
+**`tri/pages.json` and `tri/S-AQY.TRI` are 10.0's, not on the display**
+(*With converter firmware 10.0*, at the end), for `tools/odss.py`
+(`docs/odss-script.md`); what the display holds is 9.0's file with 7.0's pages
+(`git show 9692387:tri/pages.json`). In the
 tables before 7.0's **DrvMisf is what 7.0 calls DrvMisfIdle**.
 
 Tiles are given left to right, top to bottom. **Max** names the tiles that
@@ -159,3 +160,27 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   owner, 25/12/2026; 110 and 115 before), on page 1, whose tiles have
   Highlight on already. No lamp and no pop-up.
 - **Max and Highlight warnings stay off** for the tile, as for CylConfig.
+
+## With converter firmware 10.0 — the knocks by cylinder and the soft tyre (not on the display)
+
+**The owner's pages for firmware 10.0's file** (30/12/2026), in
+`tri/pages.json`: pages 1 and 5 change, the rest are 7.0's. They go up with
+10.0's TRI (`python tools/odss.py all`) the day the converter's 10.0 is flashed.
+
+| Page | Tiles | Max | What it is for |
+|---|---|---|---|
+| 1 | CLT, OilTemp, EcuVolt, IAT, **Tire**, **Knocks** | CLT, OilTemp, IAT | the car's state; the soft tyre, 0 when there is none; the knocks of all the drive's pulls |
+| 5 | **Knock1, Knock2, Knock3, Knock4**, DrvRetard, DrvRetCyl | Knock1 to Knock4 | the knock control: the pull's knocks by cylinder, and the drive's largest retard with the cylinder it was on |
+
+- **Tire and Knocks took the places of Unhealthy and RxLost**, which came from
+  0x603; the converter sends that frame no more.
+- **PullRetard stays on page 8**, where the pulls are watched; PullCyl and Load
+  leave page 5 and keep their rows.
+- **Max on Knock1 to Knock4** is the worst pull's of the drive, beside the
+  last pull's.
+- **Tire turns yellow at any wheel**, Highlight on; no pop-up.
+- **Page 4's Misf1 to Misf4 count while moving too**: the same tiles, no longer
+  the idle's alone.
+- **One without the other is wrong and does not look it**: 9.1 with this file
+  shows the idle's seconds and misfires as knocks, 10.0 with 9.0's file the
+  knocks as those.

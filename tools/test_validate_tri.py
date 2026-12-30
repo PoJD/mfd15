@@ -43,15 +43,15 @@ class TestRealFiles(unittest.TestCase):
         self.assertLessEqual(len(_names()), 63)
 
     def test_the_converter_rows_read_the_converter_s_bytes(self):
-        """Every row of 0x603 to 0x60A against canfuel's frames
+        """Every row of 0x604 to 0x609 against canfuel's frames
         (docs/firmware/frames.md; test/test_txframes.c pins the same table
         from its side): CanID, start byte, length, signed, shift, mask --
         `(raw & mask) >> shift`, the mask first (docs/tri-format.md)."""
         lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
         rows = {c[9]: c for c in (l[:-1].split(";") for l in lines[1:] if l.strip())}
-        want = {"RxLost": ("0603", 2, 1, 1, 0, "0000")}
-        for i, n in enumerate(("IdleHealth", "IdleSec", "MisfIdle", "CylWeak",
-                               "WeakBy", "Load")):
+        want = {}
+        for i, n in enumerate(("IdleHealth", "Knock1", "Knock2", "Knock3",
+                               "Knock4", "Load", "Tire")):
             want[n] = ("0604", i, 1, 1, 0, "0000")
         for n, bit in (("Counting", 3), ("MisfValid", 4)):
             want[n] = ("0604", 7, 1, 1, bit, "%04X" % (1 << bit))
@@ -77,7 +77,7 @@ class TestRealFiles(unittest.TestCase):
                              (cid, start, length, uns, shift, mask), name)
         conv = [n for n, r in rows.items() if r[1] in ("0604", "0605", "0606", "0607",
                                                        "0608", "0609", "060A")]
-        self.assertEqual(sorted(conv), sorted(n for n in want if n != "RxLost"))
+        self.assertEqual(sorted(conv), sorted(want))
 
     def test_every_figure_takes_the_wire_bias_off(self):
         """From converter firmware 3.0 every unsigned figure byte of 0x604 to
@@ -94,8 +94,8 @@ class TestRealFiles(unittest.TestCase):
             r = rows[name]
             return raw * float(r[10]) + float(r[11])
 
-        ones = ["IdleHealth", "IdleSec", "MisfIdle", "CylWeak", "Load",
-                "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth", "CylConfig",
+        ones = ["IdleHealth", "Knock1", "Knock2", "Knock3", "Knock4", "Tire",
+                "Load", "PullCyl", "DrvRetCyl", "Knocks", "DrvHealth", "CylConfig",
                 "DrvMisf"] + \
                ["Misf%d" % i for i in range(1, 5)]
         for n in ones:
@@ -104,7 +104,7 @@ class TestRealFiles(unittest.TestCase):
         for n in ("DrvMisfIdle",):                          # tenths, ten up
             self.assertAlmostEqual(shown(n, 10), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 25), 1.5, places=6, msg=n)
-        for n in ("WeakBy", "DrvWeakBy"):                    # 0.02 a step
+        for n in ("DrvWeakBy",):                              # 0.02 a step
             self.assertAlmostEqual(shown(n, 1), 0.0, places=6, msg=n)
             self.assertAlmostEqual(shown(n, 51), 1.0, places=6, msg=n)
         for n in ("PullRetard", "DrvRetard"):                # 0.75 degCA a step
@@ -138,7 +138,7 @@ class TestRealFiles(unittest.TestCase):
                     and r[5] == "1" and float(r[11]) != 0 and "Adapt" not in r[9]):
                 self.assertLess(float(r[18]), float(r[11]), r[9])
                 seen += 1
-        self.assertEqual(seen, 24)
+        self.assertEqual(seen, 25)
 
     def test_the_hot_limits_are_a_colour_alone(self):
         """The owner's, 25/12/2026: the coolant yellow from 105 C, the oil
@@ -181,9 +181,25 @@ class TestRealFiles(unittest.TestCase):
         self.assertLess(float(r[18]), -1.0)                     # Min under "not known"
         self.assertGreater(float(r[19]), 9999.0)                # Max over the largest
         self.assertEqual((r[23], r[24], r[25]), ("0", "0", "0"))    # no Pop, no Blink
-        # 0x603 keeps four rows; its Uptime is still sent, for a capture
-        self.assertEqual(sorted(n for n, c in rows.items() if c[1] == "0603"),
-                         ["CanRxErr", "CanTxErr", "RxLost", "Unhealthy"])
+        # 0x603 is sent no more from 10.0: a row of it would read 0 for good
+        self.assertEqual([n for n, c in rows.items() if c[1] == "0603"], [])
+
+    def test_the_soft_tyre_and_the_knocks_by_cylinder(self):
+        """Converter firmware 10.0 against canfuel's frames.md, *0x604*: b1 to
+        b4 the pull's knocks by cylinder, b6 the soft tyre, 0 none and 1 to 4
+        a wheel, each one up. Tire is yellow at any wheel, by its colour
+        alone; no knock is, whatever its count."""
+        lines = (TRI / "S-AQY.TRI").read_text(encoding="utf-8-sig").splitlines()
+        cols = [l[:-1].split(";") for l in lines[1:] if l.strip()]
+        rows = {c[9]: c for c in cols}
+        self.assertEqual([cols.index(rows[n]) + 1 for n in
+                          ("Tire", "Knock1", "Knock2", "Knock3", "Knock4")],
+                         [26, 34, 35, 36, 37])
+        tire = rows["Tire"]
+        self.assertLess(float(tire[18]), -1.0)      # "not learnt" is no warning
+        self.assertTrue(0.0 < float(tire[19]) < 1.0)
+        for n in ("Knock1", "Knock2", "Knock3", "Knock4", "Knocks"):
+            self.assertGreaterEqual(float(rows[n][19]), 254.0, n)
 
     def test_learn_reads_four_digits_each_1_or_2(self):
         """Learn (converter firmware 9.0), 0x609 b5-6 in row 40: one number
@@ -213,9 +229,9 @@ class TestRealFiles(unittest.TestCase):
         self.assertLess(float(r[18]), -1.0)                     # Min under "not known"
         self.assertGreater(float(r[19]), 2222.0)                # Max over the largest
         self.assertEqual((r[23], r[24], r[25]), ("0", "0", "0"))    # no Pop, no Blink
-        # its old byte is free: no row reads it
-        self.assertFalse([n for n, c in rows.items()
-                          if c[1] == "0604" and int(c[3]) == 6])
+        # its old byte is the soft tyre's from 10.0
+        self.assertEqual([n for n, c in rows.items()
+                          if c[1] == "0604" and int(c[3]) == 6], ["Tire"])
 
     def test_the_air_frame_rows(self):
         """0x60B (converter firmware 4.0) against canfuel's frames.md: the
@@ -293,7 +309,7 @@ class TestRealFiles(unittest.TestCase):
             can_id, fmt, length, name = cols[1].upper(), cols[2], cols[4], cols[9]
             if length == "1":
                 continue
-            if can_id in ("0600", "0601", "0602", "0603", "0604", "0605", "0606", "0607",
+            if can_id in ("0600", "0601", "0602", "0604", "0605", "0606", "0607",
                           "0608", "0609", "060A", "060B"):
                 self.assertEqual(fmt, "0", f"{name} should be big endian")
             elif can_id in ("0280", "01A0", "0480"):

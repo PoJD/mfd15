@@ -8,23 +8,19 @@ documentation for the format.
 
 ## Status
 
-**In the display: the TRI of firmware 5.0** (mfd15 `2d7f712`, uploaded
-21/12/2026 with its pages). The file is
+**In the display: the TRI of firmware 9.0** (mfd15 `9692387`, uploaded
+25/12/2026). The file is
 verified in the vehicle with the converter fitted and transmitting: every
 channel that reads the vehicle's bus shows correct values, and so do the
 converter's (`CLAUDE.md`, *What this repository holds*, says which rows
-are not yet checked against a running engine). **This tree is the TRI of firmware 5.0** (20/12/2026): 4.0's
-with CylConfig, 0x607 b5-6, in the place of Uptime; it went up together
-with that firmware, never one without the other. `tri/pages.json` is 5.0's
-as well: CylConfig on page 3, where CylWeak was (`docs/pages.md`). **Firmware 3.0 laid the file out anew**
-(19/12/2026): 0x603 b2 is RxLost, and 0x604 to 0x60A read the ECU's own
+are not yet checked against a running engine). **This tree is the TRI of firmware 10.0** (30/12/2026), not
+uploaded: the knocks by cylinder and the soft tyre, on pages 5 and 1
+(`docs/pages.md`); it goes up together with that firmware, never one without the
+other. **Firmware 3.0 laid the file out anew**
+(19/12/2026): 0x604 to 0x60A read the ECU's own
 frame 0x6B0. canfuel's
 [`docs/firmware/changelog.md`](https://github.com/PoJD/canfuel/blob/main/docs/firmware/changelog.md)
 maps every converter version to the TRI commit that goes with it.
-
-The four channels fed from frame 0x603 read 0 unless the converter's `DBG_EN`
-jumper (JP1) is fitted — that frame is not transmitted at all without it. Zero
-there is a missing jumper, not a fault.
 
 How the rows came, before firmware 3.0 (rows were only ever appended then):
 the engine-health rows of 0x604 (22/10/2026) and 0x605 to 0x607 (22/11/2026,
@@ -45,21 +41,17 @@ version of the converter.
 63 sensors — as many as the display's page editor offers — laid out with converter firmware 3.0 in the order of their
 sources (`docs/sensors.md` lists every one with its byte); the file of
 converter firmware 4.0 put seven rows of its own in the places
-of seven, 5.0's one (CylConfig). Eight read the car's powertrain CAN or the display itself and work
+of seven, 5.0's one (CylConfig), 10.0's eight. Ten read the car's powertrain CAN or the display itself and work
 on their own, with no converter present at all:
 
-RPM, Speed, CLT, OilTemp, AccelG, DisplayVolt, DisplayTemp, GearCalc
+RPM, Speed, CLT, OilTemp, AccelG, DisplayVolt, DisplayTemp, GearCalc,
+TankL, FuelCntRaw
 
-Ten are filled by the `canfuel` converter from frames 0x600, 0x601 and
+Eleven are filled by the `canfuel` converter from frames 0x600, 0x601 and
 0x602, which it transmits whenever it is powered:
 
 FuelNow, FuelAvg, FuelTank, Range, Power, Pedal, Torque, Flow, VddConv,
-TripDist
-
-Four decode the converter's diagnostic frame 0x603, which is **only
-transmitted while JP1 is fitted**:
-
-CanRxErr, CanTxErr, RxLost, Unhealthy
+TripDist, TripFuel
 
 The rest decode 0x604 to 0x609 and 0x60B, transmitted **whenever the converter is
 powered** — they are for a closed dashboard — and since firmware 3.0 read
@@ -68,10 +60,12 @@ mostly **the engine ECU's own frame 0x6B0**, which an ECU image ending in
 is **a figure under the row's possible range** — −1 on most rows — never
 zero (`docs/sensors.md`):
 
-- 0x604, the idle: IdleHealth, IdleSec, MisfIdle, CylWeak, WeakBy, Load,
-  Learn, Counting, MisfValid
+- 0x604: IdleHealth, Load, Counting, MisfValid, and from firmware 10.0 Knock1–Knock4
+  (the pull's knocks by cylinder, as the ECU decided them) and Tire (the soft
+  tyre, from the wheels' speeds)
 - 0x605, each cylinder's roughness (VCDS 202): Rough1–Rough4
-- 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute of idle)
+- 0x606, the misfires by cylinder: Misf1–Misf4 (the last minute
+  the ECU counted in)
 - 0x607, the knock control: PullRetard, PullCyl, DrvRetard, DrvRetCyl,
   Knocks — and CylConfig (firmware 5.0): which four idle fuel bytes the
   ECU uses, a digit a cylinder, from the status 0x6B2 an image ending in
@@ -79,7 +73,7 @@ zero (`docs/sensors.md`):
 - 0x608, ten a second: Lambda, Front, Rear, Adapt1, Adapt2, Altitude
 - 0x609, this drive: its warm idles in DrvIdleMin, DrvHealth, DrvMisfIdle,
   DrvWeakBy, DrvWeakCyl, and DrvMisf (firmware 7.0), every misfire of the
-  whole drive
+  whole drive; Learn (9.0)
 - 0x60B (firmware 4.0), the ECU's second frame 0x6B1, which an image ending
   in `-tel3` sends: Air, Plate, Spark, IAT, Fault (a fault's code), EcuVolt (the supply
   voltage the ECU measures)
@@ -152,12 +146,10 @@ rejoin until the display is asked for one.
 
 **6. Check it against the car.** The CAN icon must be **green** — that is the
 display saying it is seeing the bus — and the sensor list must match the
-sixty-three under *What the file does* above, showing live values for the seven
-that read the car directly. Until `canfuel` transmits, the eleven of 0x600 to
-0x602 read 0 and the rows of 0x604 to 0x609 their "not known" (−1 on most;
-on firmware 3.0); the eleven fed by 0x603 read 0 unless the
-converter's `DBG_EN` jumper is fitted. All of that is correct rather than a
-fault.
+sixty-three under *What the file does* above, showing live values for the ten
+that read the car or the display directly. Until `canfuel` transmits, the eleven of 0x600 to
+0x602 read 0 and the rows of 0x604 to 0x609 their "not known" (−1 on most).
+All of that is correct rather than a fault.
 
 **Confirming the upload alone, with no car:** `DisplayVolt` must show a
 realistic ~12–14 V. It is an internal sensor of the display, so it is live
@@ -260,9 +252,9 @@ owner, 22/11/2026, display firmware 4.112):
 
 With both cleared the gauge shows the current value and nothing else.
 **Clear both for values that are a state, not a measurement** —
-`CylWeak`, `DrvWeakCyl`, `CylConfig`, the flags — where a
-maximum means nothing and a value sitting on its Max is normal:
-`CylWeak` at 4 showed yellow until they were cleared.
+`DrvWeakCyl`, `CylConfig`, `Learn`, the flags — where a
+maximum means nothing and a value sitting on its Max is normal (`Tire` is meant
+to turn yellow, and keeps Highlight).
 Keep them for real measurements (oil temperature, `FuelTank`, `Range`).
 **This is the display's setting, not the file's**: the limits in the TRI
 file need no change for it.
