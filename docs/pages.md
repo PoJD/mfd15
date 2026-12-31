@@ -5,9 +5,9 @@ pages of at most six sensors is all it has). The first table is firmware
 3.0's; firmware 4.0's is below it (`git show 55d3637:tri/pages.json`), and
 then firmware 5.0's, one tile on from it and on the display since
 21/12/2026, and **7.0's, at the end, on the display since 23/12/2026**.
-**`tri/pages.json` and `tri/S-AQY.TRI` are 10.0's, not on the display**
+**`tri/pages.json` and `tri/S-AQY.TRI` are 10.0's, on the display since 31/12/2026**
 (*With converter firmware 10.0*, at the end), for `tools/odss.py`
-(`docs/odss-script.md`); what the display holds is 9.0's file with 7.0's pages
+(`docs/odss-script.md`); before them it held 9.0's file with 7.0's pages
 (`git show 9692387:tri/pages.json`). In the
 tables before 7.0's **DrvMisf is what 7.0 calls DrvMisfIdle**.
 
@@ -161,11 +161,13 @@ one tile changed (`git show 2d7f712:tri/pages.json`). They went up with 5.0's TR
   Highlight on already. No lamp and no pop-up.
 - **Max and Highlight warnings stay off** for the tile, as for CylConfig.
 
-## With converter firmware 10.0 — the knocks by cylinder and the soft tyre (not on the display)
+## With converter firmware 10.0 — the knocks by cylinder and the soft tyre (on the display since 31/12/2026)
 
 **The owner's pages for firmware 10.0's file** (30/12/2026), in
-`tri/pages.json`: pages 1 and 5 change, the rest are 7.0's. They go up with
-10.0's TRI (`python tools/odss.py all`) the day the converter's 10.0 is flashed.
+`tri/pages.json`: pages 1 and 5 change, the rest are 7.0's. They went up with
+10.0's TRI (`python tools/odss.py all`) the day the converter's 10.0 was flashed,
+31/12/2026, and the owner found everything in order; the knocks he confirms once
+more on a drive.
 
 | Page | Tiles | Max | What it is for |
 |---|---|---|---|

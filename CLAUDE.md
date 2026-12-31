@@ -26,8 +26,8 @@ rows read the car or the display; the other fifty-three then read zero or
 
 **`tri/S-AQY.TRI` is verified on a real display**, uploaded through oDSS and
 checked in the vehicle with the converter fitted and transmitting. **The
-display carries the file of firmware 9.0**, uploaded on 25/12/2026 by
-`tools/odss.py`, its pages 7.0's; **this tree is 10.0's, not uploaded** — canfuel's `docs/firmware/changelog.md`,
+display carries the file and the pages of firmware 10.0**, this tree's, uploaded on 31/12/2026 by
+`tools/odss.py` and read back — canfuel's `docs/firmware/changelog.md`,
 *Versions*, says which firmware is in the car. The rows of 0x60B (Air, Plate,
 Spark, IAT, Fault, EcuVolt) and GearCalc are not yet checked against a
 running engine.
@@ -81,7 +81,7 @@ not known (`docs/sensors.md`, *CylConfig*). One without the other reads −1
 there and nothing else is touched. 8.0's file is `git show
 cb0fd07:tri/S-AQY.TRI`; `tri/pages.json` is unchanged.
 
-**Firmware 10.0's file** (written 30/12/2026, **not uploaded**): eight rows
+**Firmware 10.0's file** (written 30/12/2026, uploaded 31/12/2026, read back: 63 sensors and the pages): eight rows
 change in their places — **Knock1 to Knock4** (0x604 b1–b4, the pull's knocks by
 cylinder as the ECU decided them), **Tire** (0x604 b6, the soft tyre), and TankL,
 FuelCntRaw and TripFuel where 0x603's rows were, which the converter sends no
@@ -125,8 +125,8 @@ reference files, all tests green.
 
 ### No work is outstanding here
 
-The TRI file is written for firmware 9.0, 63 rows (25/12/2026), and the
-display holds it since the same day; `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
+The TRI file is written for firmware 10.0, 63 rows (30/12/2026), and the
+display holds it since 31/12/2026; `docs/pages.md` has the owner's pages. Do not change it speculatively — but it is no longer
 frozen against the converter: a new field in
 `canfuel/docs/firmware/frames.md` that is wanted on the display needs a row in the
 same breath, in the place of one given up (63 is the limit, below).

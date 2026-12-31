@@ -13,9 +13,9 @@ documentation for the format.
 verified in the vehicle with the converter fitted and transmitting: every
 channel that reads the vehicle's bus shows correct values, and so do the
 converter's (`CLAUDE.md`, *What this repository holds*, says which rows
-are not yet checked against a running engine). **This tree is the TRI of firmware 10.0** (30/12/2026), not
-uploaded: the knocks by cylinder and the soft tyre, on pages 5 and 1
-(`docs/pages.md`); it goes up together with that firmware, never one without the
+are not yet checked against a running engine). **This tree is the TRI of firmware 10.0** (30/12/2026), on
+the display since 31/12/2026: the knocks by cylinder and the soft tyre, on pages 5 and 1
+(`docs/pages.md`); it went up together with that firmware, never one without the
 other. **Firmware 3.0 laid the file out anew**
 (19/12/2026): 0x604 to 0x60A read the ECU's own
 frame 0x6B0. canfuel's

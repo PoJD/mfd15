@@ -128,7 +128,7 @@ since the same day; 8.0's is `git show cb0fd07:tri/S-AQY.TRI`) gives up no row e
 they are over a byte; its Max is 2223 (*CylConfig*, below). The pages are
 7.0's.
 
-**Converter firmware 10.0's file** (written 30/12/2026, **not on the display**;
+**Converter firmware 10.0's file** (written 30/12/2026, on the display since 31/12/2026;
 9.0's is `git show 9692387:tri/S-AQY.TRI`) gives up eight rows: **Knock1 to
 Knock4** (34–37) for IdleSec, MisfIdle, CylWeak and WeakBy, **Tire** (26) for
 Unhealthy, and in the places of 0x603's other three (21–23), which the converter
